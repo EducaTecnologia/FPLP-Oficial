@@ -1,0 +1,8 @@
+{
+  "name": "FPLP Oficial",
+  "description": "Site institucional oficial da FPLP, inspirado na World Karate Federation, com foco em modalidades de luta, competições, rankings e inclusão no paradesporto no estado do Pará.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
