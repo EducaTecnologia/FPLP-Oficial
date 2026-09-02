@@ -1,23 +1,21 @@
 import React, { useState } from 'react';
 import { 
   Bell, 
-  Menu, 
   QrCode, 
   LogOut, 
   ChevronDown, 
   User, 
-  ExternalLink,
-  PanelLeftClose,
-  PanelLeftOpen
+  ExternalLink
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AthleteData } from '../../data/mockAthleteData';
+import { LOGO_URL } from '../../constants';
 
 interface DashboardHeaderProps {
   athlete: AthleteData;
   onOpenCardModal: () => void;
   onOpenVLibras: () => void;
-  onToggleSidebarMobile: () => void;
+  onToggleSidebarMobile?: () => void;
   isSidebarCollapsed?: boolean;
   onToggleCollapseSidebar?: () => void;
   unreadNotificationsCount: number;
@@ -54,51 +52,32 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           ? 'bg-[#080d1a]/95 backdrop-blur-md border-white/10 text-white'
           : 'bg-white/95 backdrop-blur-md border-slate-200 text-slate-900 shadow-xs'
     }`}>
-      <div className="px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div className="px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         
-        {/* Left Side: Desktop Collapse Toggle + Mobile Menu + Title (No Logo) */}
-        <div className="flex items-center space-x-2 sm:space-x-3.5">
-          {/* Mobile Sidebar Menu Button */}
-          <button
-            onClick={onToggleSidebarMobile}
-            className={`lg:hidden p-2 rounded-xl transition-colors ${
-              theme === 'contrast'
-                ? 'text-yellow-400 hover:bg-neutral-900'
-                : theme === 'dark'
-                  ? 'text-gray-300 hover:bg-white/10'
-                  : 'text-slate-700 hover:bg-slate-100'
-            }`}
-            title="Abrir Menu Lateral"
-            aria-label="Abrir Menu Lateral"
+        {/* Left Side: FPLP Logo (Mobile & Tablet only) + Title */}
+        <div className="flex items-center space-x-2 sm:space-x-3">
+          {/* FPLP Official Logo - Visível em Mobile e Tablet, oculta no Desktop */}
+          <Link
+            to="/"
+            title="Ir para o Portal Oficial FPLP"
+            className="flex lg:hidden items-center shrink-0 group transition-transform active:scale-95"
+            aria-label="Logo FPLP - Início"
           >
-            <Menu size={20} />
-          </button>
+            <img 
+              src={LOGO_URL} 
+              alt="Logo FPLP" 
+              referrerPolicy="no-referrer"
+              className="h-8 sm:h-9 md:h-10 w-auto max-w-[38px] sm:max-w-[44px] md:max-w-[50px] object-contain drop-shadow-xs transition-transform duration-200 group-hover:scale-105"
+            />
+          </Link>
 
-          {/* Desktop Sidebar Collapse / Expand Toggle Button */}
-          {onToggleCollapseSidebar && (
-            <button
-              onClick={onToggleCollapseSidebar}
-              className={`hidden lg:flex items-center justify-center p-2 rounded-xl transition-all ${
-                theme === 'contrast'
-                  ? 'bg-yellow-400 text-black hover:bg-yellow-300 font-black'
-                  : theme === 'dark'
-                    ? 'bg-white/5 hover:bg-white/15 text-gray-300 hover:text-white border border-white/10'
-                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-2xs'
-              }`}
-              title={isSidebarCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
-              aria-label={isSidebarCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
-            >
-              {isSidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-            </button>
-          )}
-
-          <div className="flex flex-col">
-            <span className={`font-oswald font-black text-xs sm:text-sm uppercase tracking-wider block leading-tight ${
+          <div className="flex flex-col min-w-0">
+            <span className={`font-oswald font-black text-xs sm:text-sm uppercase tracking-wider block leading-tight truncate ${
               theme === 'dark' ? 'text-white' : 'text-slate-900'
             }`}>
               Área do Paratleta
             </span>
-            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">
+            <span className="text-[8px] sm:text-[9px] font-bold text-slate-400 uppercase tracking-widest block truncate">
               Temporada Oficial 2026
             </span>
           </div>
