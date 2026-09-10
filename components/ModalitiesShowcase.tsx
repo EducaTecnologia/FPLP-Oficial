@@ -161,15 +161,13 @@ const ModalitiesShowcase: React.FC = () => {
   };
 
   return (
-    <section className="relative bg-[#E8EBF2] text-gray-900 py-20 md:py-28 overflow-hidden border-y-4 border-fplp-red shadow-inner">
+    <section className="relative bg-[#E8EBF2] text-gray-900 pt-16 pb-12 md:pt-20 md:pb-14 overflow-hidden border-t-2 border-gray-200">
       
-      {/* High-Tech Slanted Background Patterns (Exact Street Fighter / Capcom Style) */}
+      {/* High-Tech Slanted Background Patterns (Street Fighter / Capcom Style) */}
       <div className="absolute inset-0 bg-[linear-gradient(115deg,#e1e6f0_25%,transparent_25%),linear-gradient(295deg,#e1e6f0_25%,transparent_25%)] bg-[size:3rem_3rem] opacity-40 pointer-events-none"></div>
       
       {/* Dynamic angled polygon stripes in background */}
       <div className="absolute -top-12 -left-20 w-[600px] h-64 bg-white/70 transform -skew-x-12 pointer-events-none shadow-sm"></div>
-      <div className="absolute bottom-0 right-0 w-[800px] h-40 bg-gradient-to-r from-transparent via-red-100/40 to-orange-100/50 transform -skew-x-12 pointer-events-none"></div>
-      <div className="absolute bottom-24 left-0 right-0 h-1.5 bg-gradient-to-r from-red-600 via-orange-500 to-red-600 opacity-80 pointer-events-none"></div>
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 lg:px-16 relative z-10">
         
