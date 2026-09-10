@@ -30,6 +30,9 @@ export interface AthleteData {
   city: string;
   state: string;
   address: string;
+  addressNumber?: string;
+  neighborhood?: string;
+  complement?: string;
   cep: string;
   instagram: string;
   strava?: string;
@@ -68,7 +71,10 @@ export const MOCK_ATHLETE: AthleteData = {
   phone: '(91) 98144-8822',
   city: 'Belém',
   state: 'PA',
-  address: 'Travessa Mauriti, 2450 - Marco',
+  address: 'Travessa Mauriti',
+  addressNumber: '2450',
+  neighborhood: 'Marco',
+  complement: 'Apto 402',
   cep: '66093-180',
   instagram: '@lucassilva.bjj_para',
   club: 'Centro de Treinamento Marajó Fight / UEPA Paradesporto',
