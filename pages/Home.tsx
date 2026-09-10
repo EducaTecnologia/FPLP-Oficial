@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { MOCK_NEWS, LOGO_URL, HERO_SLIDES, MOCK_VIDEOS, TAB_COMPETITIONS, PARTNER_LOGOS, USEFUL_LINKS_LOGOS } from '../constants';
 import { ChevronRight, Play, ChevronLeft, User, Filter, Search } from 'lucide-react';
 import ModalitiesShowcase from '../components/ModalitiesShowcase';
+import { useAdminData } from '../context/AdminDataContext';
 
 const Countdown: React.FC = () => {
   const [timeLeft, setTimeLeft] = useState({ dias: 6, horas: 9, minutos: 9, segundos: 56 });
@@ -69,6 +70,7 @@ const RANKING_DATA = [
 ];
 
 const Home: React.FC = () => {
+  const { newsList } = useAdminData();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeTab, setActiveTab] = useState('Ao Vivo e Próximos');
   const navigate = useNavigate();
@@ -232,18 +234,59 @@ const Home: React.FC = () => {
 
       {/* Latest News Grid - With Specific Images */}
       <section className="max-w-7xl mx-auto px-6 md:px-16 py-20">
-         <h2 className="text-3xl font-oswald font-bold uppercase text-[#800] mb-12 tracking-tight">ÚLTIMAS NOTÍCIAS</h2>
+         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+            <div>
+              <h2 className="text-3xl font-oswald font-bold uppercase text-[#800] tracking-tight">ÚLTIMAS NOTÍCIAS</h2>
+              <p className="text-xs text-gray-500 uppercase tracking-wider mt-1">Acompanhe as reportagens e comunicados oficiais da FPLP</p>
+            </div>
+            <button 
+              onClick={() => navigate('/noticias')}
+              className="text-xs font-bold uppercase tracking-wider text-fplp-blue hover:text-fplp-red flex items-center gap-1 transition-colors"
+            >
+              Ver Todas as Notícias <ChevronRight size={14} />
+            </button>
+         </div>
+
          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {MOCK_NEWS.map(news => (
-              <article key={news.id} className="group cursor-pointer">
-                 <div className="aspect-[16/10] overflow-hidden mb-6 relative rounded-sm shadow-sm">
-                    <img src={news.imageUrl} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt={news.title} />
+            {(newsList || MOCK_NEWS).slice(0, 4).map(news => (
+              <article 
+                key={news.id} 
+                onClick={() => navigate(`/noticias/${news.id}`)}
+                className="group cursor-pointer flex flex-col justify-between h-full bg-white rounded-sm overflow-hidden border border-gray-100/60 p-3 hover:shadow-lg transition-all"
+              >
+                 <div>
+                   <div className="aspect-[16/10] overflow-hidden mb-4 relative rounded-sm shadow-xs bg-gray-100">
+                      <img 
+                        src={news.imageUrl} 
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                        alt={news.title} 
+                      />
+                      <span className="absolute top-2 left-2 bg-fplp-red text-white text-[9px] font-bold px-2 py-0.5 rounded-xs uppercase tracking-wider shadow-xs">
+                        {news.category}
+                      </span>
+                   </div>
+                   <h3 className="text-base font-bold text-gray-800 leading-tight mb-2 group-hover:text-fplp-red transition-colors uppercase font-oswald line-clamp-2">
+                     {news.title}
+                   </h3>
+                   <p className="text-xs text-gray-500 line-clamp-2 mb-4 leading-relaxed">
+                     {news.excerpt}
+                   </p>
                  </div>
-                 <h3 className="text-base md:text-lg font-bold text-gray-800 leading-tight mb-4 group-hover:text-fplp-red transition-colors uppercase font-oswald">{news.title}</h3>
-                 <p className="text-[10px] font-bold text-gray-400 mb-6 uppercase tracking-wider">{news.date} | {news.category}</p>
-                 <button className="bg-fplp-red text-white px-6 py-2 rounded-sm text-[10px] font-bold uppercase tracking-widest hover:bg-red-800 transition-colors">
-                    LER NOTÍCIA
-                 </button>
+                 <div>
+                   <p className="text-[10px] font-bold text-gray-400 mb-3 uppercase tracking-wider">
+                     {news.date}
+                   </p>
+                   <button 
+                     onClick={(e) => {
+                       e.stopPropagation();
+                       navigate(`/noticias/${news.id}`);
+                     }}
+                     className="w-full bg-fplp-red text-white py-2 px-4 rounded-sm text-[10px] font-bold uppercase tracking-widest hover:bg-red-800 transition-colors flex items-center justify-between shadow-xs"
+                   >
+                     <span>LEIA MAIS</span>
+                     <ChevronRight size={12} />
+                   </button>
+                 </div>
               </article>
             ))}
          </div>

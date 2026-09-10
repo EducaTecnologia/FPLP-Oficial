@@ -1,15 +1,16 @@
 
 import React, { useState } from 'react';
-import { MOCK_GALLERY } from '../constants';
+import { useAdminData } from '../context/AdminDataContext';
 import { Camera, Video, Play, Maximize2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const Gallery: React.FC = () => {
+  const { galleryItems } = useAdminData();
   const [filter, setFilter] = useState<'all' | 'photo' | 'video'>('all');
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
   const filteredMedia = filter === 'all' 
-    ? MOCK_GALLERY 
-    : MOCK_GALLERY.filter(m => m.type === filter);
+    ? galleryItems 
+    : galleryItems.filter(m => m.type === filter);
 
   const openLightbox = (index: number) => {
     setSelectedImageIndex(index);

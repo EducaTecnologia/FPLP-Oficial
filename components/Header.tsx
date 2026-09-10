@@ -2,7 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { NAV_ITEMS, LOGO_URL } from '../constants';
-import { Menu, X, ChevronDown, Search, BarChart2, Calendar, Facebook, Instagram, Twitter, Youtube, Linkedin, ArrowRight, Shield, Award, Flame } from 'lucide-react';
+import { Menu, X, ChevronDown, Search, BarChart2, Calendar, Facebook, Instagram, Twitter, Youtube, Linkedin, ArrowRight, Shield, Award, Flame, MessageCircle, Globe } from 'lucide-react';
+import { useAdminData } from '../context/AdminDataContext';
 
 const Header: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -10,6 +11,22 @@ const Header: React.FC = () => {
   const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({});
   const [showSearch, setShowSearch] = useState(false);
   const navigate = useNavigate();
+  const { socialLinks } = useAdminData();
+
+  const getSocialIcon = (platform: string, size = 12) => {
+    switch (platform) {
+      case 'instagram': return <Instagram size={size} />;
+      case 'facebook': return <Facebook size={size} fill="currentColor" />;
+      case 'youtube': return <Youtube size={size} />;
+      case 'whatsapp': return <MessageCircle size={size} />;
+      case 'twitter': return <Twitter size={size} fill="currentColor" />;
+      case 'tiktok': return <span className="font-bold text-[9px] tracking-tight">TIK</span>;
+      case 'linkedin': return <Linkedin size={size} fill="currentColor" />;
+      default: return <Globe size={size} />;
+    }
+  };
+
+  const headerSocials = socialLinks.filter(s => s.isActive && s.showInHeader);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -60,13 +77,19 @@ const Header: React.FC = () => {
 
       {/* Social Top Bar */}
       <div className="bg-black/50 py-1 hidden md:block border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-6 md:px-12 flex justify-end items-center space-x-3">
-          <a href="#" className="hover:text-fplp-red transition-colors bg-white/10 p-1.5 rounded-full text-white"><Facebook size={12} fill="currentColor" /></a>
-          <a href="#" className="hover:text-fplp-red transition-colors bg-white/10 p-1.5 rounded-full text-white"><Instagram size={12} /></a>
-          <a href="#" className="hover:text-fplp-red transition-colors bg-white/10 p-1.5 rounded-full text-white"><Twitter size={12} fill="currentColor" /></a>
-          <a href="#" className="hover:text-fplp-red transition-colors bg-white/10 p-1.5 rounded-full text-white font-bold text-[9px] tracking-tight">TIK</a>
-          <a href="#" className="hover:text-fplp-red transition-colors bg-white/10 p-1.5 rounded-full text-white"><Youtube size={12} /></a>
-          <a href="#" className="hover:text-fplp-red transition-colors bg-white/10 p-1.5 rounded-full text-white"><Linkedin size={12} fill="currentColor" /></a>
+        <div className="max-w-7xl mx-auto px-6 md:px-12 flex justify-end items-center space-x-2.5">
+          {headerSocials.map(social => (
+            <a 
+              key={social.id}
+              href={social.url}
+              target="_blank"
+              rel="noreferrer"
+              title={`${social.label} (${social.handle})`}
+              className="hover:text-fplp-red transition-colors bg-white/10 hover:bg-fplp-red p-1.5 rounded-full text-white flex items-center justify-center"
+            >
+              {getSocialIcon(social.platform, 12)}
+            </a>
+          ))}
         </div>
       </div>
 
@@ -321,10 +344,19 @@ const Header: React.FC = () => {
               <h4 className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Siga a FPLP</h4>
               <p className="text-[8px] text-gray-500 uppercase mt-0.5">Pará em Ação</p>
             </div>
-            <div className="flex space-x-3 text-white/70">
-              <a href="#" className="p-2 bg-white/5 rounded-full hover:text-fplp-red transition-colors"><Instagram size={17} /></a>
-              <a href="#" className="p-2 bg-white/5 rounded-full hover:text-fplp-red transition-colors"><Facebook size={17} fill="currentColor" /></a>
-              <a href="#" className="p-2 bg-white/5 rounded-full hover:text-fplp-red transition-colors"><Youtube size={17} /></a>
+            <div className="flex space-x-2.5 text-white/70">
+              {headerSocials.slice(0, 4).map(social => (
+                <a 
+                  key={social.id} 
+                  href={social.url} 
+                  target="_blank" 
+                  rel="noreferrer" 
+                  title={social.label}
+                  className="p-2 bg-white/5 rounded-full hover:text-fplp-red transition-colors flex items-center justify-center"
+                >
+                  {getSocialIcon(social.platform, 15)}
+                </a>
+              ))}
             </div>
           </div>
         </div>

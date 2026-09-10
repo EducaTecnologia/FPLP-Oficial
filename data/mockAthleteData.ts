@@ -16,32 +16,32 @@ import {
 export interface AthleteData {
   id: string;
   name: string;
-  nickname: string;
+  nickname?: string;
   photoUrl: string;
   federationCode: string;
   cpf: string;
-  rg: string;
-  birthDate: string;
-  gender: string;
-  affiliationYear: number;
+  rg?: string;
+  birthDate?: string;
+  gender?: string;
+  affiliationYear?: number;
   affiliationStatus: 'active' | 'pending' | 'suspended';
   email: string;
   phone: string;
-  city: string;
-  state: string;
+  city?: string;
+  state?: string;
   address: string;
   addressNumber?: string;
   neighborhood?: string;
   complement?: string;
-  cep: string;
-  instagram: string;
+  cep?: string;
+  instagram?: string;
   strava?: string;
   club: string;
   coach: string;
-  academicDegree: string;
-  profession: string;
-  organization: string;
-  socialProjects: string;
+  academicDegree?: string;
+  profession?: string;
+  organization?: string;
+  socialProjects?: string;
   modalities: SportModalityItem[];
   medals: MedalAchievement[];
   documents: MedicalDocument[];
@@ -53,6 +53,27 @@ export interface AthleteData {
   stats?: AthleteStats;
   rankings?: AthleteRankingEntry[];
   professionalProfile?: ProfessionalProfile;
+
+  // Admin and alias fields
+  registrationNumber?: string;
+  modality?: string;
+  belt?: string;
+  functionalClassification?: string;
+  functionalClass?: string;
+  isParathlete?: boolean;
+  disabilityType?: string;
+  medicalStatus?: string;
+  medicalDocuments?: any[];
+  validUntil?: string;
+  avatarUrl?: string;
+  avatar?: string;
+  points?: number;
+  status?: 'active' | 'pending' | 'suspended';
+  medicalCertificateExpiry?: string;
+  bloodType?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  emergencyContactRelation?: string;
 }
 
 export const MOCK_ATHLETE: AthleteData = {
@@ -61,6 +82,17 @@ export const MOCK_ATHLETE: AthleteData = {
   nickname: 'Lucas "Guerreiro" Silva',
   photoUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
   federationCode: 'FPLP-PA-2026-0847',
+  registrationNumber: 'FPLP-PA-2026-0847',
+  modality: 'Para-Jiu-Jitsu CBJJO/SJJIF',
+  belt: 'Faixa Marrom 2º Grau',
+  functionalClassification: 'F32 (Paratleta)',
+  status: 'active',
+  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+  medicalCertificateExpiry: '15/12/2026',
+  bloodType: 'O+',
+  emergencyContactName: 'Dona Maria de Lourdes',
+  emergencyContactPhone: '(91) 98822-1100',
+  emergencyContactRelation: 'Mãe',
   cpf: '784.***.***-45',
   rg: '6.452.890 - SEGUP/PA',
   birthDate: '14/08/1996 (29 anos)',

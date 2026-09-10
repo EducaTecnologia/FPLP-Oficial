@@ -1,0 +1,90 @@
+import React, { useState } from 'react';
+import { AdminLayout } from '../../components/admin/AdminLayout';
+import { AdminDashboardOverview } from './AdminDashboardOverview';
+import { AdminHomeManagement } from './AdminHomeManagement';
+import { AdminAthleteManagementHub } from './AdminAthleteManagementHub';
+import { AdminFederation } from './AdminFederation';
+import { AdminModalities } from './AdminModalities';
+import { AdminCompetitions } from './AdminCompetitions';
+import { AdminNews } from './AdminNews';
+import { AdminGallery } from './AdminGallery';
+import { AdminContact } from './AdminContact';
+import { AdminAthletes } from './AdminAthletes';
+import { AdminSocialMedia } from './AdminSocialMedia';
+import { AdminParathletesArea } from './AdminParathletesArea';
+import { AdminSettings } from './AdminSettings';
+import { Toast, ToastMessage } from '../../components/dashboard/Toast';
+
+export const AdminPlatform: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<string>('overview');
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const showToast = (type: 'success' | 'warning' | 'info' | 'error', title: string, message: string) => {
+    setToast({
+      id: Date.now().toString(),
+      type,
+      title,
+      message
+    });
+  };
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'overview':
+        return <AdminDashboardOverview onNavigateTab={(tab) => setActiveTab(tab)} />;
+      case 'home-management':
+        return <AdminHomeManagement onShowToast={showToast} onNavigateTab={(tab) => setActiveTab(tab)} />;
+      case 'portal-redes-sociais':
+        return <AdminSocialMedia onShowToast={showToast} />;
+      case 'federacao':
+        return <AdminFederation onShowToast={showToast} />;
+      case 'modalidades':
+        return <AdminModalities onShowToast={showToast} />;
+      case 'competicoes':
+        return <AdminCompetitions onShowToast={showToast} />;
+      case 'noticias':
+        return <AdminNews onShowToast={showToast} />;
+      case 'galeria':
+        return <AdminGallery onShowToast={showToast} />;
+      case 'contato':
+        return <AdminContact onShowToast={showToast} />;
+      
+      // Gestão do Atleta & Paratleta (6 Módulos solicitados)
+      case 'atleta-visao-geral':
+        return <AdminAthleteManagementHub initialTab="visao-geral" onShowToast={showToast} />;
+      case 'atleta-perfil-rankings':
+        return <AdminAthleteManagementHub initialTab="perfil" onShowToast={showToast} />;
+      case 'atleta-medico-laudos':
+        return <AdminAthleteManagementHub initialTab="medico" onShowToast={showToast} />;
+      case 'atleta-competicoes':
+        return <AdminAthleteManagementHub initialTab="competicoes" onShowToast={showToast} />;
+      case 'atleta-financeiro':
+        return <AdminAthleteManagementHub initialTab="financeiro" onShowToast={showToast} />;
+      case 'atleta-suporte':
+        return <AdminAthleteManagementHub initialTab="suporte" onShowToast={showToast} />;
+      
+      // Retrocompatibilidade
+      case 'atletas':
+        return <AdminAthletes onShowToast={showToast} />;
+      case 'gestao-paratletas':
+        return <AdminParathletesArea onShowToast={showToast} />;
+
+      case 'configuracoes':
+        return <AdminSettings onShowToast={showToast} />;
+      default:
+        return <AdminDashboardOverview onNavigateTab={(tab) => setActiveTab(tab)} />;
+    }
+  };
+
+  return (
+    <AdminLayout activeTab={activeTab} setActiveTab={setActiveTab}>
+      {renderContent()}
+
+      <Toast
+        toast={toast}
+        onClose={() => setToast(null)}
+      />
+    </AdminLayout>
+  );
+};
+

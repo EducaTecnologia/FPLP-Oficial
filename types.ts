@@ -3,6 +3,11 @@ export interface NewsItem {
   id: string;
   title: string;
   excerpt: string;
+  content?: string;
+  author?: string;
+  readTime?: string;
+  tags?: string[];
+  featured?: boolean;
   date: string;
   category: string;
   imageUrl: string;

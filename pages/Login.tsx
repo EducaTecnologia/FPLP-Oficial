@@ -8,6 +8,7 @@ const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isFormLoading, setIsFormLoading] = useState(false);
+  const [isAdminLoading, setIsAdminLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = (e: React.FormEvent) => {
@@ -25,6 +26,14 @@ const Login: React.FC = () => {
       setIsGoogleLoading(false);
       navigate('/dashboard');
     }, 1000);
+  };
+
+  const handleAdminAccess = () => {
+    setIsAdminLoading(true);
+    setTimeout(() => {
+      setIsAdminLoading(false);
+      navigate('/admin');
+    }, 600);
   };
 
   const BACKGROUND_IMAGE = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgGWXKPR_nM0pokAH91_L8Pjxf40W5l0iT7INIYTxwDHucSPfS93TCmpaZ2CwqBYCCUi8zGxh8a2n_RpBqfD_XIH8m-w7oQB3mBTp_kHIJwtCQMHcUgU4MlMYt6fM-0YXoz8iJo5EJ7sgs_/s1600/esta%25C3%25A7%25C3%25A3o-das-docas-belem-do-para.jpg";
@@ -179,6 +188,38 @@ const Login: React.FC = () => {
                      <span className="hidden sm:inline-block ml-auto text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-black uppercase tracking-wider">
                        Mock Auth
                      </span>
+                   </>
+                 )}
+              </button>
+
+              {/* Botão de Acesso à Plataforma Administrativa */}
+              <button 
+                id="admin-platform-access-button"
+                type="button" 
+                onClick={handleAdminAccess}
+                disabled={isAdminLoading || isGoogleLoading || isFormLoading}
+                className="w-full flex items-center justify-between gap-3 bg-gradient-to-r from-[#050511] via-fplp-blue to-[#002244] text-white hover:brightness-110 border border-blue-900/60 font-bold rounded-xl text-xs sm:text-sm px-4 sm:px-5 py-3.5 shadow-md active:scale-98 disabled:opacity-75 cursor-pointer relative overflow-hidden transition-all group"
+              >
+                 {isAdminLoading ? (
+                   <div className="flex items-center justify-center space-x-2 py-0.5 w-full">
+                     <Loader2 size={18} className="animate-spin text-amber-400" />
+                     <span className="text-white font-bold">Acessando Plataforma Administrativa...</span>
+                   </div>
+                 ) : (
+                   <>
+                     <div className="flex items-center gap-3 min-w-0">
+                       <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform shrink-0">
+                         <ShieldCheck size={18} />
+                       </div>
+                       <div className="text-left min-w-0">
+                         <p className="font-bold text-white text-xs sm:text-sm leading-tight truncate">Plataforma Administrativa</p>
+                         <p className="text-[10px] text-blue-200 font-normal truncate">Gestão do Site, Modalidades, Notícias &amp; Paratletas</p>
+                       </div>
+                     </div>
+                     <div className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-300 bg-amber-400/10 border border-amber-400/20 px-2.5 py-1 rounded-md shrink-0 ml-2">
+                       <span>Acessar</span>
+                       <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+                     </div>
                    </>
                  )}
               </button>

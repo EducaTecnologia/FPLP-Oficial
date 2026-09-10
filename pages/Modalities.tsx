@@ -1,9 +1,12 @@
 
 import React from 'react';
-import { MOCK_MODALITIES } from '../constants';
+import { useAdminData } from '../context/AdminDataContext';
 import { ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Modalities: React.FC = () => {
+  const { modalities } = useAdminData();
+
   return (
     <div className="pb-20">
       <div className="bg-gray-900 text-white py-20">
@@ -15,33 +18,33 @@ const Modalities: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-6 md:px-16 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {MOCK_MODALITIES.map((mod) => (
-            <div key={mod.id} className="group relative overflow-hidden bg-white shadow-lg rounded-lg">
-              <div className="aspect-[4/3] overflow-hidden">
-                <img 
-                  src={mod.imageUrl} 
-                  alt={mod.name} 
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
-                />
+          {modalities.map((mod) => (
+            <div key={mod.id} className="group relative overflow-hidden bg-white shadow-lg rounded-xl border border-gray-100 flex flex-col justify-between">
+              <div>
+                <div className="aspect-[4/3] overflow-hidden">
+                  <img 
+                    src={mod.imageUrl} 
+                    alt={mod.name} 
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
+                  />
+                </div>
+                <div className="p-6">
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-2xl font-oswald font-bold uppercase text-fplp-blue">{mod.name}</h3>
+                    {mod.isPara && (
+                      <span className="bg-fplp-red text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Paradesporto</span>
+                    )}
+                  </div>
+                  <p className="text-gray-600 text-sm mb-6 leading-relaxed">
+                    {mod.description} No Pará, a modalidade conta com estrutura sólida de arbitragem e ensino técnico homologados pela FPLP.
+                  </p>
+                </div>
               </div>
-              <div className="p-6">
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-2xl font-oswald font-bold uppercase text-fplp-blue">{mod.name}</h3>
-                  {mod.isPara && (
-                    <span className="bg-fplp-red text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">Paradesporto</span>
-                  )}
-                </div>
-                <p className="text-gray-600 text-sm mb-6 leading-relaxed">
-                  {mod.description} No Pará, o {mod.name} possui mais de 2.000 atletas federados e uma estrutura sólida de arbitragem e ensino técnico.
-                </p>
-                <div className="flex flex-col space-y-2">
-                  <button className="w-full py-2 bg-gray-100 text-gray-800 font-bold text-xs uppercase rounded hover:bg-fplp-blue hover:text-white transition-colors flex justify-between items-center px-4">
-                    Ver Regulamento <ChevronRight size={14} />
-                  </button>
-                  <button className="w-full py-2 bg-gray-100 text-gray-800 font-bold text-xs uppercase rounded hover:bg-fplp-blue hover:text-white transition-colors flex justify-between items-center px-4">
-                    Rankings Estaduais <ChevronRight size={14} />
-                  </button>
-                </div>
+
+              <div className="p-6 pt-0 flex flex-col">
+                <Link to="/filiacao" className="w-full py-2.5 bg-fplp-blue text-white font-bold text-xs uppercase rounded-lg hover:bg-blue-800 transition-colors flex justify-between items-center px-4 shadow-sm">
+                  Filiação de Atletas e Clubes <ChevronRight size={14} />
+                </Link>
               </div>
             </div>
           ))}

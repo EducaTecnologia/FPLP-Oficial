@@ -18,14 +18,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   { 
     label: 'Modalidades', 
-    path: '/modalidades',
-    children: [
-      { label: 'Karatê', path: '/modalidades' },
-      { label: 'Judô', path: '/modalidades' },
-      { label: 'Jiu-Jitsu', path: '/modalidades' },
-      { label: 'Boxe', path: '/modalidades' },
-      { label: 'Wrestling', path: '/modalidades' }
-    ]
+    path: '/modalidades'
   },
   { 
     label: 'Competições', 
@@ -76,6 +69,22 @@ export const MOCK_NEWS: NewsItem[] = [
     id: '1',
     title: 'Karatê One Premier League 2026 abre temporada em Belém',
     excerpt: 'Atletas de todo o mundo se preparam para a maior competição de Karatê já vista na região Norte.',
+    content: `A Federação Paraense de Lutas e Paradesportos (FPLP) confirma a realização histórica da Karatê One Premier League 2026 na Arena Guilherme Paraense (Mangueirinho), em Belém. O evento reunirá mais de 800 atletas de 32 países em disputas de alto nível técnico nas modalidades Kata e Kumite individual e por equipes.
+
+### Estrutura Internacional de Tatames
+A organização do evento contará com tatames oficiais homologados pela World Karate Federation (WKF) e transmissão ao vivo para mais de 50 países. A arena receberá atletas olímpicos e mundiais, além da forte delegação paraense que conquistou vagas na seletiva estadual.
+
+> "Belém entra em definitivo no mapa mundial das grandes competições de artes marciais. Nossos atletas terão a chance de lutar em casa com apoio da torcida paraense e somar pontos preciosos no ranking internacional." — Diretoria Técnica da FPLP.
+
+### Acessibilidade e Parakaratê em Destaque
+Um dos momentos mais esperados será o torneio de Parakaratê, com categorias dedicadas para atletas em cadeira de rodas, deficientes visuais e atletas com deficiência intelectual. A FPLP preparou acessibilidade completa, intérpretes de Libras e suporte médico especializado.
+
+### Retirada de Ingressos e Credenciamento
+O credenciamento de técnicos e atletas inicia nesta quinta-feira na sede da FPLP. A entrada para o público geral será mediante doação de 1kg de alimento não perecível destinado a instituições sociais de Belém e Ananindeua.`,
+    author: 'Assessoria de Imprensa FPLP',
+    readTime: '4 min',
+    tags: ['Karatê', 'PremierLeague', 'Belém', 'WKF', 'Mangueirinho'],
+    featured: true,
     date: '16/01/2026',
     category: 'Karatê One Premier League',
     imageUrl: 'https://www.guaranyjunior.com.br/wp-content/uploads/2024/12/Academia-Machida-no-Campeonato-Paraense-de-Karate-1.jpg'
@@ -84,6 +93,19 @@ export const MOCK_NEWS: NewsItem[] = [
     id: '2',
     title: 'FPLP realiza encontro com técnicos para temporada 2026',
     excerpt: 'Evento visa alinhar as novas diretrizes técnicas e de arbitragem para o ciclo esportivo atual.',
+    content: `Com a presença de mais de 120 professores, mestres e técnicos das cinco modalidades filiadas à FPLP, foi realizado no auditório do Hangar Centro de Convenções o Congresso Técnico Anual 2026.
+
+### Novas Regras de Arbitragem e Segurança
+O encontro abordou as atualizações dos livros de regras da Confederação Brasileira de Judô (CBJ), Confederação Brasileira de Karatê (CBK) e Confederação Brasileira de Wrestling (CBW). Foram detalhados os protocolos de concussão e segurança preventiva nos combates.
+
+> "A qualificação contínua dos nossos treinadores garante que os atletas da base até a categoria master treinem sob padrões modernos e seguros." — Coordenação de Arbitragem.
+
+### Digitalização e Carteira do Atleta
+Durante o congresso, foi lançada oficialmente a nova Área do Atleta e Paratleta Digital, que possibilita inscrições em 1 clique, validação de exames médicos e acompanhamento em tempo real do ranking estadual.`,
+    author: 'Diretoria de Arbitragem',
+    readTime: '3 min',
+    tags: ['Capacitação', 'Congresso', 'Técnicos', 'Arbitragem'],
+    featured: true,
     date: '14/01/2026',
     category: 'Institucional',
     imageUrl: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=800&auto=format&fit=crop'
@@ -92,6 +114,17 @@ export const MOCK_NEWS: NewsItem[] = [
     id: '3',
     title: 'Governo do Pará recebe presidente da FPLP para novos projetos',
     excerpt: 'Parceria visa o fomento de novos centros de treinamento de lutas e paradesporto em todo o estado.',
+    content: `Em audiência oficial no Palácio do Governo em Belém, o Presidente da FPLP reuniu-se com a cúpula da Secretaria de Estado de Esporte e Lazer (SEEL) para alinhar a expansão do programa "Lutas pela Cidadania".
+
+### Centros de Treinamento Regionalizados
+O projeto prevê a instalação de polos de treinamento equipados em municípios estratégicos: Marabá, Santarém, Parauapebas, Castanhal e Soure no Arquipélago do Marajó. Cada centro receberá tatames olímpicos, sacos de pancada e kits de proteção.
+
+### Bolsa Atleta e Incentivo aos Paratletas
+Também foram discutidos os novos editais do Bolsa Talento Estadual com reserva especial de vagas para praticantes de artes marciais e paratletas com classificação funcional comprovada pela junta da FPLP.`,
+    author: 'Presidência FPLP',
+    readTime: '3 min',
+    tags: ['GovernoDoPará', 'SEEL', 'BolsaAtleta', 'Cidadania'],
+    featured: false,
     date: '13/01/2026',
     category: 'Parceria',
     imageUrl: 'https://www.agenciapara.com.br/midias/2017/grandes/82175_262841.jpg'
@@ -100,6 +133,17 @@ export const MOCK_NEWS: NewsItem[] = [
     id: '4',
     title: 'Seleção Paraense de Judô se prepara para o Brasileiro',
     excerpt: 'Atletas intensificam treinos no CT da FPLP visando a conquista de medalhas no nacional.',
+    content: `A equipe paraense de Judô Sub-18 e Sub-21 realizou no último fim de semana o último simulado de lutas antes do embarque para o Campeonato Brasileiro Interclubes.
+
+### Treinamento Integrado de Força e Estratégia
+Sob comando da comissão técnica da FPLP, 28 judocas paraenses participaram de sessões de randori intensivo, preparação física específica e análise de vídeo dos principais adversários dos estados de São Paulo, Rio Grande do Sul e Minas Gerais.
+
+### Apoio Psicológico e Nutricional
+A federação disponibilizou equipe multidisciplinar com nutricionistas e psicólogos esportivos para acompanhamento dos atletas durante a fase de corte de peso e concentração pré-competição.`,
+    author: 'Assessoria Técnica',
+    readTime: '2 min',
+    tags: ['Judô', 'SeleçãoParaense', 'Brasileiro', 'AltoRendimento'],
+    featured: false,
     date: '10/01/2026',
     category: 'Competição',
     imageUrl: 'https://s2-ge.glbimg.com/3ilbsPi2b5N6X3D61v0R3-4weLU=/0x0:1600x1132/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2024/d/S/UrzVwhT3aB4PGhxVbyEQ/whatsapp-image-2024-04-09-at-15.54.53.jpeg'

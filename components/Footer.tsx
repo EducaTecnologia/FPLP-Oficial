@@ -1,12 +1,46 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, Instagram, Twitter, Youtube, Linkedin, Mail, Phone, MapPin } from 'lucide-react';
+import { Facebook, Instagram, Twitter, Youtube, Linkedin, Mail, Phone, MapPin, MessageCircle, Globe } from 'lucide-react';
 import { LOGO_URL } from '../constants';
+import { useAdminData } from '../context/AdminDataContext';
 
 const Footer: React.FC = () => {
+  const { socialLinks, platformSettings } = useAdminData();
+
+  const getSocialIcon = (platform: string, size = 16) => {
+    switch (platform) {
+      case 'instagram': return <Instagram size={size} />;
+      case 'facebook': return <Facebook size={size} fill="currentColor" />;
+      case 'youtube': return <Youtube size={size} />;
+      case 'whatsapp': return <MessageCircle size={size} />;
+      case 'twitter': return <Twitter size={size} fill="currentColor" />;
+      case 'tiktok': return <span className="font-black text-[9px] tracking-tight">TIK</span>;
+      case 'linkedin': return <Linkedin size={size} fill="currentColor" />;
+      default: return <Globe size={size} />;
+    }
+  };
+
+  const footerSocials = socialLinks.filter(s => s.isActive && s.showInFooter);
+
   return (
-    <footer className="bg-[#141417] text-white pt-16 md:pt-20 pb-12 border-t-2 border-white/10">
+    <footer className="bg-[#141417] text-white pt-16 md:pt-20 pb-12 border-t-2 border-white/10 relative">
+      {/* Floating WhatsApp Button on Portal if enabled in Settings */}
+      {platformSettings.enableFloatingWhatsApp && (
+        <a
+          href={`https://wa.me/${platformSettings.floatingWhatsAppNumber}?text=${encodeURIComponent(platformSettings.floatingWhatsAppDefaultMessage)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="fixed bottom-6 right-6 z-40 bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center gap-2 group"
+          title="Fale Conosco pelo WhatsApp Oficial"
+        >
+          <MessageCircle size={24} />
+          <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 ease-in-out whitespace-nowrap text-xs font-bold pl-0 group-hover:pl-1">
+            WhatsApp FPLP
+          </span>
+        </a>
+      )}
+
       <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-12 lg:px-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 mb-14">
           
@@ -25,13 +59,21 @@ const Footer: React.FC = () => {
               </span>
             </div>
             <p className="text-gray-400 text-xs font-semibold leading-relaxed uppercase tracking-wider max-w-sm">
-              Federação Paraense de Lutas e Paradesportos. Unindo força, disciplina e inclusão através do esporte no Estado do Pará.
+              {platformSettings.legalName || 'Federação Paraense de Lutas e Paradesportos'}. Unindo força, disciplina e inclusão através do esporte no Estado do Pará.
             </p>
-            <div className="flex space-x-3 pt-1">
-              <a href="#" className="bg-white/5 p-2.5 rounded-full hover:bg-fplp-red hover:text-white text-gray-400 transition-all shadow-sm" aria-label="Instagram"><Instagram size={17} /></a>
-              <a href="#" className="bg-white/5 p-2.5 rounded-full hover:bg-fplp-red hover:text-white text-gray-400 transition-all shadow-sm" aria-label="Facebook"><Facebook size={17} fill="currentColor" /></a>
-              <a href="#" className="bg-white/5 p-2.5 rounded-full hover:bg-fplp-red hover:text-white text-gray-400 transition-all shadow-sm" aria-label="Twitter"><Twitter size={17} fill="currentColor" /></a>
-              <a href="#" className="bg-white/5 p-2.5 rounded-full hover:bg-fplp-red hover:text-white text-gray-400 transition-all shadow-sm" aria-label="YouTube"><Youtube size={17} /></a>
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              {footerSocials.map(s => (
+                <a 
+                  key={s.id} 
+                  href={s.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={`${s.label} (${s.handle})`}
+                  className="bg-white/5 p-2.5 rounded-full hover:bg-fplp-red hover:text-white text-gray-400 transition-all shadow-sm flex items-center justify-center"
+                >
+                  {getSocialIcon(s.platform, 16)}
+                </a>
+              ))}
             </div>
           </div>
 
@@ -49,6 +91,7 @@ const Footer: React.FC = () => {
                 <li><Link to="/competicoes" className="text-gray-400 hover:text-white transition-colors block py-0.5">Calendário Oficial</Link></li>
                 <li><Link to="/noticias" className="text-gray-400 hover:text-white transition-colors block py-0.5">Central de Notícias</Link></li>
                 <li><Link to="/galeria" className="text-gray-400 hover:text-white transition-colors block py-0.5">Mídia e Galeria</Link></li>
+                <li><Link to="/admin" className="text-gray-400 hover:text-fplp-red transition-colors block py-0.5 flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-fplp-red/70"></span>Área Administrativa</Link></li>
               </ul>
             </div>
 
@@ -63,7 +106,7 @@ const Footer: React.FC = () => {
                 <li><Link to="/lgpd" className="text-gray-400 hover:text-white transition-colors block py-0.5">LGPD</Link></li>
                 <li><Link to="/termos" className="text-gray-400 hover:text-white transition-colors block py-0.5">Termos de Uso</Link></li>
                 <li><Link to="/contato" className="text-gray-400 hover:text-white transition-colors block py-0.5">Contato Oficial</Link></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors block py-0.5">Ouvidoria</a></li>
+                <li><Link to="/contato" className="text-gray-400 hover:text-white transition-colors block py-0.5">Ouvidoria</Link></li>
               </ul>
             </div>
           </div>
@@ -77,24 +120,24 @@ const Footer: React.FC = () => {
             <ul className="space-y-4 text-[10px] font-bold uppercase tracking-wider">
               <li className="flex items-start space-x-3 text-gray-400">
                 <MapPin size={16} className="text-fplp-red shrink-0 mt-0.5" />
-                <span>Av. Magalhães Barata, 1234 - Nazaré, Belém - PA</span>
+                <span>{platformSettings.headquartersAddress}</span>
               </li>
               <li className="flex items-center space-x-3 text-gray-400">
                 <Phone size={16} className="text-fplp-red shrink-0" />
-                <span>(91) 3222-1234</span>
+                <span>{platformSettings.officialPhone} / {platformSettings.officialWhatsapp}</span>
               </li>
               <li className="flex items-center space-x-3 text-gray-400">
                 <Mail size={16} className="text-fplp-red shrink-0" />
-                <span>contato@fplp.com.br</span>
+                <span>{platformSettings.officialEmail}</span>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center text-[9.5px] font-bold uppercase tracking-[0.15em] text-gray-500 space-y-4 md:space-y-0">
-          <p>© 2026 Federação Paraense de Lutas e Paradesportos. Todos os direitos reservados.</p>
+          <p>© {platformSettings.currentSeasonYear} {platformSettings.legalName}. Todos os direitos reservados.</p>
           <div className="flex flex-wrap items-center gap-6">
-             <span className="text-white/30 hidden sm:inline">Excelência Esportiva no Pará</span>
+             <span className="text-white/30 hidden sm:inline">Excelência Esportiva no Pará • CNPJ {platformSettings.cnpj}</span>
              <Link to="/termos" className="hover:text-white transition-colors">Termos de Serviço</Link>
              <Link to="/privacidade" className="hover:text-white transition-colors">Política de Privacidade</Link>
           </div>
