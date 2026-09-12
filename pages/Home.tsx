@@ -70,7 +70,7 @@ const RANKING_DATA = [
 ];
 
 const Home: React.FC = () => {
-  const { newsList } = useAdminData();
+  const { newsList, rankings } = useAdminData();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeTab, setActiveTab] = useState('Ao Vivo e Próximos');
   const navigate = useNavigate();
@@ -88,13 +88,13 @@ const Home: React.FC = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // Filter Ranking Logic
-  const filteredRanking = RANKING_DATA.filter(athlete => {
+  // Filter Ranking Logic using synchronized rankings from context
+  const filteredRanking = (rankings && rankings.length > 0 ? rankings : RANKING_DATA).filter(athlete => {
     const matchSearch = athlete.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                         athlete.club.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchModality = selectedModality === 'Todas' || athlete.modality === selectedModality;
+    const matchModality = selectedModality === 'Todas' || athlete.modality.toLowerCase() === selectedModality.toLowerCase();
     const matchSex = selectedSex === 'Todos' || athlete.sex === selectedSex;
-    const matchCategory = selectedCategory === 'Todas' || athlete.category === selectedCategory;
+    const matchCategory = selectedCategory === 'Todas' || athlete.category.toLowerCase() === selectedCategory.toLowerCase();
 
     return matchSearch && matchModality && matchSex && matchCategory;
   });

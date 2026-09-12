@@ -56,7 +56,7 @@ const Contact: React.FC = () => {
               <h2 className="text-2xl font-oswald font-bold uppercase mb-6 flex items-center">
                  <MessageSquare className="mr-3 text-fplp-red" /> Fale Conosco
               </h2>
-              <p className="text-gray-600 mb-8">{contactSettings.openingHours}</p>
+              <p className="text-gray-600 mb-8">{contactSettings.workingHours || contactSettings.openingHours || 'Segunda a Sexta: 08h às 18h'}</p>
               
               <div className="space-y-6">
                 <div className="flex items-start space-x-4">
@@ -65,7 +65,7 @@ const Contact: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="font-bold text-gray-900">Telefones</h4>
-                    <p className="text-sm text-gray-600">{contactSettings.phone} / {contactSettings.whatsapp}</p>
+                    <p className="text-sm text-gray-600">{contactSettings.phone1 || contactSettings.phone || '(91) 3244-8900'} / {contactSettings.phone2 || contactSettings.whatsapp || '(91) 98123-4567'}</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
@@ -74,8 +74,8 @@ const Contact: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="font-bold text-gray-900">E-mail</h4>
-                    <p className="text-sm text-gray-600">{contactSettings.email}</p>
-                    <p className="text-sm text-gray-600">{contactSettings.affiliationEmail}</p>
+                    <p className="text-sm text-gray-600">{contactSettings.emailContact || contactSettings.email || 'contato@fplp.com.br'}</p>
+                    <p className="text-sm text-gray-600">{contactSettings.emailAffiliation || contactSettings.affiliationEmail || 'filiacao@fplp.com.br'}</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
@@ -84,8 +84,8 @@ const Contact: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="font-bold text-gray-900">Sede Administrativa</h4>
-                    <p className="text-sm text-gray-600">{contactSettings.address}</p>
-                    <p className="text-sm text-gray-600">{contactSettings.cityState}</p>
+                    <p className="text-sm text-gray-600">{contactSettings.addressStreet || contactSettings.address || 'Av. Visconde de Souza Franco, 776'}</p>
+                    <p className="text-sm text-gray-600">{contactSettings.addressCityStateZip || contactSettings.cityState || 'Reduto • Belém / PA • CEP 66053-000'}</p>
                   </div>
                 </div>
               </div>
@@ -95,10 +95,10 @@ const Contact: React.FC = () => {
                <h4 className="font-oswald font-bold uppercase mb-3 text-lg">Ouvidoria & Ética</h4>
                <p className="text-sm opacity-90 mb-4">Canal direto e seguro para denúncias, reclamações ou sugestões oficiais.</p>
                <a 
-                 href={`mailto:${contactSettings.ombudsmanEmail}`} 
+                 href={`mailto:${contactSettings.ombudsmanEmail || 'ouvidoria@fplp.com.br'}`} 
                  className="inline-block bg-white text-fplp-red px-5 py-2.5 rounded-lg font-bold text-xs uppercase hover:bg-gray-100 transition-colors"
                >
-                 {contactSettings.ombudsmanEmail}
+                 {contactSettings.ombudsmanEmail || 'ouvidoria@fplp.com.br'}
                </a>
             </div>
           </div>

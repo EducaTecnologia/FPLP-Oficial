@@ -81,25 +81,27 @@ const Competitions: React.FC = () => {
                   <p className="text-gray-400 mt-1 text-sm max-w-2xl">Pontuação homologada de atletas regularizados pela FPLP em etapas oficiais.</p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button 
-                    onClick={() => setRankingFilter('all')} 
-                    className={`px-3 py-1 rounded-lg text-xs font-bold uppercase transition-colors ${rankingFilter === 'all' ? 'bg-fplp-red text-white' : 'bg-white/10 text-gray-300'}`}
-                  >
-                    Geral
-                  </button>
-                  <button 
-                    onClick={() => setRankingFilter('karatê')} 
-                    className={`px-3 py-1 rounded-lg text-xs font-bold uppercase transition-colors ${rankingFilter === 'karatê' ? 'bg-fplp-red text-white' : 'bg-white/10 text-gray-300'}`}
-                  >
-                    Karatê
-                  </button>
-                  <button 
-                    onClick={() => setRankingFilter('judô')} 
-                    className={`px-3 py-1 rounded-lg text-xs font-bold uppercase transition-colors ${rankingFilter === 'judô' ? 'bg-fplp-red text-white' : 'bg-white/10 text-gray-300'}`}
-                  >
-                    Judô
-                  </button>
+                <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
+                  {[
+                    { id: 'all', label: 'Geral' },
+                    { id: 'karatê', label: 'Karatê' },
+                    { id: 'judô', label: 'Judô' },
+                    { id: 'jiu-jitsu', label: 'Jiu-Jitsu' },
+                    { id: 'wrestling', label: 'Wrestling' },
+                    { id: 'boxe', label: 'Boxe' },
+                  ].map((tab) => (
+                    <button 
+                      key={tab.id}
+                      onClick={() => setRankingFilter(tab.id)} 
+                      className={`px-3 py-1 rounded-lg text-xs font-bold uppercase transition-colors ${
+                        rankingFilter.toLowerCase() === tab.id.toLowerCase() 
+                          ? 'bg-fplp-red text-white shadow-xs' 
+                          : 'bg-white/10 text-gray-300 hover:bg-white/20'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 

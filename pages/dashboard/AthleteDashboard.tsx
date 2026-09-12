@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MOCK_ATHLETE, AthleteData } from '../../data/mockAthleteData';
 import { AccessibilityBar } from '../../components/dashboard/AccessibilityBar';
 import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
@@ -14,6 +14,7 @@ import { DeleteConfirmModal } from '../../components/dashboard/DeleteConfirmModa
 import { ShareModal } from '../../components/dashboard/ShareModal';
 import { EventDetailsModal } from '../../components/dashboard/EventDetailsModal';
 import { Toast, ToastMessage } from '../../components/dashboard/Toast';
+import { useAdminData } from '../../context/AdminDataContext';
 
 import { DashboardOverview } from './DashboardOverview';
 import { AthleteProfile } from './AthleteProfile';
@@ -24,15 +25,35 @@ import { SettingsSupport } from './SettingsSupport';
 import { MedicalDocument, EmergencyInfo, AthleteEvent } from '../../types';
 
 export const AthleteDashboard: React.FC = () => {
-  const [athlete, setAthlete] = useState<AthleteData>(MOCK_ATHLETE);
+  const { selectedAthlete, updateAthlete, theme: globalTheme, setTheme: setGlobalTheme } = useAdminData();
+  const [athlete, setAthlete] = useState<AthleteData>(selectedAthlete || MOCK_ATHLETE);
   const [activeTab, setActiveTab] = useState<string>('visao-geral');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   
-  // Theme state: Default is "light" as requested by the user
-  const [theme, setTheme] = useState<'light' | 'dark' | 'contrast'>('light');
+  // Theme state synced with global context
+  const [theme, setTheme] = useState<'light' | 'dark' | 'contrast'>(globalTheme || 'light');
   const [fontSizeLevel, setFontSizeLevel] = useState(0); // -1, 0, 1, 2
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  useEffect(() => {
+    if (globalTheme) {
+      setTheme(globalTheme);
+    }
+  }, [globalTheme]);
+
+  useEffect(() => {
+    if (selectedAthlete) {
+      setAthlete(selectedAthlete);
+    }
+  }, [selectedAthlete]);
+
+  const handleThemeChange = (newTheme: 'light' | 'dark' | 'contrast') => {
+    setTheme(newTheme);
+    if (setGlobalTheme) {
+      setGlobalTheme(newTheme);
+    }
+  };
 
   // Modals state
   const [isCardModalOpen, setIsCardModalOpen] = useState(false);
@@ -62,57 +83,81 @@ export const AthleteDashboard: React.FC = () => {
     });
   };
 
-  // CRUD Handlers
+  // CRUD Handlers with context synchronization
   const handleSaveProfile = (updatedProfile: Partial<AthleteData>) => {
-    setAthlete(prev => ({
-      ...prev,
-      ...updatedProfile,
-      professionalProfile: updatedProfile.professionalProfile 
-        ? { ...prev.professionalProfile, ...updatedProfile.professionalProfile }
-        : prev.professionalProfile
-    }));
+    setAthlete(prev => {
+      const merged: AthleteData = {
+        ...prev,
+        ...updatedProfile,
+        professionalProfile: updatedProfile.professionalProfile 
+          ? { ...prev.professionalProfile, ...updatedProfile.professionalProfile }
+          : prev.professionalProfile
+      };
+      updateAthlete(prev.id, merged);
+      return merged;
+    });
     showToast('Perfil Atualizado', 'Seus dados cadastrais foram salvos com sucesso.', 'success');
   };
 
   const handleUpdateAthlete = (updated: Partial<AthleteData>) => {
-    setAthlete(prev => ({
-      ...prev,
-      ...updated,
-      professionalProfile: updated.professionalProfile !== undefined
-        ? updated.professionalProfile
-        : prev.professionalProfile
-    }));
+    setAthlete(prev => {
+      const merged: AthleteData = {
+        ...prev,
+        ...updated,
+        professionalProfile: updated.professionalProfile !== undefined
+          ? updated.professionalProfile
+          : prev.professionalProfile
+      };
+      updateAthlete(prev.id, merged);
+      return merged;
+    });
   };
 
   const handleSaveEmergency = (updatedInfo: EmergencyInfo) => {
-    setAthlete(prev => ({
-      ...prev,
-      emergencyInfo: updatedInfo
-    }));
+    setAthlete(prev => {
+      const merged: AthleteData = {
+        ...prev,
+        emergencyInfo: updatedInfo
+      };
+      updateAthlete(prev.id, merged);
+      return merged;
+    });
     showToast('Ficha de Emergência Atualizada', 'Informações médicas e contatos atualizados.', 'success');
   };
 
   const handleAddDocument = (newDoc: MedicalDocument) => {
-    setAthlete(prev => ({
-      ...prev,
-      documents: [newDoc, ...prev.documents]
-    }));
+    setAthlete(prev => {
+      const merged: AthleteData = {
+        ...prev,
+        documents: [newDoc, ...prev.documents]
+      };
+      updateAthlete(prev.id, merged);
+      return merged;
+    });
   };
 
   const handleSaveDocEdit = (updatedDoc: MedicalDocument) => {
-    setAthlete(prev => ({
-      ...prev,
-      documents: prev.documents.map(d => d.id === updatedDoc.id ? updatedDoc : d)
-    }));
+    setAthlete(prev => {
+      const merged: AthleteData = {
+        ...prev,
+        documents: prev.documents.map(d => d.id === updatedDoc.id ? updatedDoc : d)
+      };
+      updateAthlete(prev.id, merged);
+      return merged;
+    });
     showToast('Documento Atualizado', `O laudo "${updatedDoc.title}" foi editado com sucesso.`, 'success');
   };
 
   const handleConfirmDeleteDoc = () => {
     if (docToDelete) {
-      setAthlete(prev => ({
-        ...prev,
-        documents: prev.documents.filter(d => d.id !== docToDelete.id)
-      }));
+      setAthlete(prev => {
+        const merged: AthleteData = {
+          ...prev,
+          documents: prev.documents.filter(d => d.id !== docToDelete.id)
+        };
+        updateAthlete(prev.id, merged);
+        return merged;
+      });
       showToast('Documento Removido', `O documento "${docToDelete.title}" foi excluído do Vault.`, 'info');
       setDocToDelete(null);
       setIsDeleteDocOpen(false);
@@ -120,19 +165,23 @@ export const AthleteDashboard: React.FC = () => {
   };
 
   const handleRegisterEvent = (eventId: string) => {
-    setAthlete(prev => ({
-      ...prev,
-      events: prev.events.map(ev => {
-        if (ev.id === eventId) {
-          return {
-            ...ev,
-            status: 'registered' as const,
-            result: 'Inscrição Confirmada • Chave de Luta'
-          };
-        }
-        return ev;
-      })
-    }));
+    setAthlete(prev => {
+      const merged: AthleteData = {
+        ...prev,
+        events: prev.events.map(ev => {
+          if (ev.id === eventId) {
+            return {
+              ...ev,
+              status: 'registered' as const,
+              result: 'Inscrição Confirmada • Chave de Luta'
+            };
+          }
+          return ev;
+        })
+      };
+      updateAthlete(prev.id, merged);
+      return merged;
+    });
     showToast('Inscrição Realizada!', 'Sua vaga no torneio foi homologada com atestado e peso confirmados.', 'success');
   };
 
@@ -227,7 +276,7 @@ export const AthleteDashboard: React.FC = () => {
         {/* Top Accessibility Bar */}
         <AccessibilityBar
           theme={theme}
-          setTheme={setTheme}
+          setTheme={handleThemeChange}
           fontSizeLevel={fontSizeLevel}
           setFontSizeLevel={setFontSizeLevel}
           onOpenVLibras={() => setIsVLibrasModalOpen(true)}
@@ -246,7 +295,7 @@ export const AthleteDashboard: React.FC = () => {
           unreadNotificationsCount={athlete.notifications.filter(n => !n.read).length}
           onNavigateTab={(tab) => setActiveTab(tab)}
           theme={theme}
-          setTheme={setTheme}
+          setTheme={handleThemeChange}
         />
 
         {/* Dynamic Main Workspace: Expands efficiently and naturally across the whole available screen */}
