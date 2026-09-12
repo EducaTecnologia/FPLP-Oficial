@@ -161,7 +161,7 @@ const ModalitiesShowcase: React.FC = () => {
   };
 
   return (
-    <section className="relative bg-[#E8EBF2] text-gray-900 pt-16 pb-12 md:pt-20 md:pb-14 overflow-hidden border-t-2 border-gray-200">
+    <section className="relative bg-[#E8EBF2] text-gray-900 pt-14 pb-8 md:pt-16 md:pb-10 overflow-hidden border-t-2 border-gray-200">
       
       {/* High-Tech Slanted Background Patterns (Street Fighter / Capcom Style) */}
       <div className="absolute inset-0 bg-[linear-gradient(115deg,#e1e6f0_25%,transparent_25%),linear-gradient(295deg,#e1e6f0_25%,transparent_25%)] bg-[size:3rem_3rem] opacity-40 pointer-events-none"></div>
@@ -403,26 +403,15 @@ const ModalitiesShowcase: React.FC = () => {
           </div>
         </div>
 
-        {/* Footer info strip of the Modalities section */}
-        <div className="mt-8 pt-6 border-t-2 border-gray-300/80 flex flex-col md:flex-row items-center justify-between text-[11px] font-bold uppercase tracking-wider text-gray-700 gap-4">
-          <div className="flex flex-wrap items-center gap-6">
-            <span className="flex items-center text-gray-900 font-extrabold">
-              <Shield size={16} className="text-fplp-red mr-2" />
-              Atletas e Academias Licenciadas no Pará
-            </span>
-            <span className="flex items-center text-gray-900 font-extrabold">
-              <Award size={16} className="text-orange-600 mr-2" />
-              Ranking Oficial Unificado de Lutas
-            </span>
-          </div>
-
+        {/* Action Button: Ver Todas as Modalidades (sem faixa sem funcionalidade) */}
+        <div className="mt-8 flex justify-center">
           <Link 
             to="/modalidades" 
-            className="inline-flex items-center bg-gray-900 hover:bg-fplp-red text-white px-7 py-3 rounded text-[10.5px] font-black uppercase tracking-widest transition-all duration-300 hover:scale-105 shadow-md transform -skew-x-6"
+            className="inline-flex items-center bg-gray-900 hover:bg-fplp-red text-white px-8 py-3.5 rounded text-[11px] font-black uppercase tracking-widest transition-all duration-300 hover:scale-105 shadow-md transform -skew-x-6"
           >
             <span className="inline-block transform skew-x-6 flex items-center">
               VER TODAS AS MODALIDADES DA FPLP
-              <ChevronRight size={14} className="ml-1" />
+              <ChevronRight size={15} className="ml-1.5" />
             </span>
           </Link>
         </div>

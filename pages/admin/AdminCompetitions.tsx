@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAdminData, RankingEntry, ResultsDoc } from '../../context/AdminDataContext';
+import { getAdminTheme } from '../../components/admin/adminTheme';
 import { Competition } from '../../types';
 import { 
   Trophy, 
@@ -33,8 +34,11 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
     resultsDocs,
     addResultsDoc,
     deleteResultsDoc,
-    modalities
+    modalities,
+    theme
   } = useAdminData();
+
+  const themeConfig = getAdminTheme(theme);
 
   const [activeTab, setActiveTab] = useState<'calendario' | 'rankings' | 'atas'>('calendario');
   const [search, setSearch] = useState('');
@@ -187,23 +191,25 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       {/* Top Header and Sub-tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-4">
+      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b ${themeConfig.border} pb-4`}>
         <div>
-          <h2 className="text-2xl font-oswald font-bold uppercase text-gray-900 flex items-center gap-2">
-            <Trophy className="text-amber-600" size={24} />
+          <h2 className={`text-2xl font-oswald font-bold uppercase ${themeConfig.textPrimary} flex items-center gap-2`}>
+            <Trophy className={themeConfig.isContrast ? 'text-yellow-400' : 'text-amber-500'} size={24} />
             Gestão de Competições, Calendário & Rankings
           </h2>
-          <p className="text-xs text-gray-500">
+          <p className={`text-xs ${themeConfig.textMuted}`}>
             Administre os torneios oficiais, quadro de medalhas, pontuações do ranking paraense e atas de homologação.
           </p>
         </div>
 
         {/* Sub-tabs switch */}
-        <div className="flex items-center bg-gray-100 p-1 rounded-xl">
+        <div className={`flex items-center p-1 rounded-xl ${themeConfig.isContrast ? 'bg-black border border-yellow-400' : themeConfig.isDark ? 'bg-slate-900 border border-slate-800' : 'bg-slate-100'}`}>
           <button
             onClick={() => setActiveTab('calendario')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
-              activeTab === 'calendario' ? 'bg-white text-fplp-blue shadow-sm' : 'text-gray-500 hover:text-gray-900'
+              activeTab === 'calendario'
+                ? (themeConfig.isContrast ? 'bg-yellow-400 text-black' : themeConfig.isDark ? 'bg-slate-800 text-white shadow-xs' : 'bg-white text-fplp-blue shadow-xs')
+                : (themeConfig.isContrast ? 'text-yellow-300 hover:text-white' : themeConfig.isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900')
             }`}
           >
             Calendário ({competitions.length})
@@ -211,7 +217,9 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
           <button
             onClick={() => setActiveTab('rankings')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
-              activeTab === 'rankings' ? 'bg-white text-fplp-blue shadow-sm' : 'text-gray-500 hover:text-gray-900'
+              activeTab === 'rankings'
+                ? (themeConfig.isContrast ? 'bg-yellow-400 text-black' : themeConfig.isDark ? 'bg-slate-800 text-white shadow-xs' : 'bg-white text-fplp-blue shadow-xs')
+                : (themeConfig.isContrast ? 'text-yellow-300 hover:text-white' : themeConfig.isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900')
             }`}
           >
             Rankings ({rankings.length})
@@ -219,10 +227,12 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
           <button
             onClick={() => setActiveTab('atas')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
-              activeTab === 'atas' ? 'bg-white text-fplp-blue shadow-sm' : 'text-gray-500 hover:text-gray-900'
+              activeTab === 'atas'
+                ? (themeConfig.isContrast ? 'bg-yellow-400 text-black' : themeConfig.isDark ? 'bg-slate-800 text-white shadow-xs' : 'bg-white text-fplp-blue shadow-xs')
+                : (themeConfig.isContrast ? 'text-yellow-300 hover:text-white' : themeConfig.isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900')
             }`}
           >
-            Atas de Resultados ({resultsDocs.length})
+            Atas ({resultsDocs.length})
           </button>
         </div>
       </div>
@@ -230,21 +240,21 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
       {/* TAB 1: CALENDÁRIO DE COMPETIÇÕES */}
       {activeTab === 'calendario' && (
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
+          <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl ${themeConfig.cardBg}`}>
             <div className="relative w-full sm:w-80">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Search size={16} className={`absolute left-3 top-1/2 -translate-y-1/2 ${themeConfig.textMuted}`} />
               <input
                 type="text"
                 placeholder="Buscar torneio ou cidade..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-fplp-blue"
+                className={`w-full pl-9 pr-4 py-2 rounded-xl text-xs focus:outline-none ${themeConfig.inputBg}`}
               />
             </div>
 
             <button
               onClick={() => handleOpenCompModal()}
-              className="flex items-center gap-2 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-blue-800 transition-all shadow-sm whitespace-nowrap"
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-xs whitespace-nowrap ${themeConfig.btnPrimary}`}
             >
               <Plus size={16} /> Agendar Nova Competição
             </button>
@@ -256,36 +266,40 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
               .map((comp) => (
                 <div 
                   key={comp.id}
-                  className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                  className={`p-5 rounded-2xl transition-all flex flex-col justify-between space-y-4 ${themeConfig.cardBg}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2 mb-1.5">
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
-                          comp.status === 'finished' ? 'bg-gray-100 text-gray-500' :
-                          comp.status === 'ongoing' ? 'bg-amber-100 text-amber-800 animate-pulse' :
-                          'bg-red-50 text-fplp-red'
+                          comp.status === 'finished' 
+                            ? (themeConfig.isContrast ? 'bg-black text-yellow-300 border border-yellow-400' : 'bg-slate-800 text-slate-400')
+                            : comp.status === 'ongoing' 
+                            ? (themeConfig.isContrast ? 'bg-black text-yellow-400 border border-yellow-400 animate-pulse' : 'bg-amber-500/20 text-amber-400 animate-pulse')
+                            : (themeConfig.isContrast ? 'bg-black text-white border border-white' : 'bg-red-500/20 text-red-400')
                         }`}>
                           {comp.status === 'finished' ? 'Encerrado' : comp.status === 'ongoing' ? 'Ao Vivo' : 'Agendado'}
                         </span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-fplp-blue uppercase">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
+                          themeConfig.isContrast ? 'bg-black text-yellow-300 border border-yellow-400' : 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
+                        }`}>
                           {comp.modality}
                         </span>
                       </div>
-                      <h3 className="font-oswald font-bold text-lg text-gray-900 leading-tight">{comp.title}</h3>
+                      <h3 className={`font-oswald font-bold text-lg leading-tight ${themeConfig.textPrimary}`}>{comp.title}</h3>
                     </div>
 
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => handleOpenCompModal(comp)}
-                        className="p-1.5 bg-blue-50 text-fplp-blue hover:bg-blue-100 rounded-lg text-xs font-bold transition-colors"
+                        className={`p-1.5 rounded-lg text-xs font-bold transition-colors ${themeConfig.btnSecondary}`}
                         title="Editar"
                       >
                         <Edit3 size={14} />
                       </button>
                       <button
                         onClick={() => handleDeleteComp(comp.id, comp.title)}
-                        className="p-1.5 bg-red-50 text-fplp-red hover:bg-red-100 rounded-lg text-xs font-bold transition-colors"
+                        className={`p-1.5 rounded-lg text-xs font-bold transition-colors ${themeConfig.btnDanger}`}
                         title="Excluir"
                       >
                         <Trash2 size={14} />
@@ -293,9 +307,9 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 pt-3 border-t border-gray-50">
-                    <span className="flex items-center gap-1"><CalendarIcon size={14} className="text-fplp-red" /> {comp.date}</span>
-                    <span className="flex items-center gap-1"><MapPin size={14} className="text-gray-400" /> {comp.location}</span>
+                  <div className={`flex flex-wrap items-center gap-4 text-xs pt-3 border-t ${themeConfig.borderSubtle} ${themeConfig.textMuted}`}>
+                    <span className="flex items-center gap-1"><CalendarIcon size={14} className={themeConfig.isContrast ? 'text-yellow-400' : 'text-fplp-red'} /> {comp.date}</span>
+                    <span className="flex items-center gap-1"><MapPin size={14} className={themeConfig.textMuted} /> {comp.location}</span>
                   </div>
                 </div>
               ))}
@@ -305,15 +319,15 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
 
       {/* TAB 2: RANKINGS ESTADUAIS */}
       {activeTab === 'rankings' && (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
+        <div className={`rounded-2xl p-6 space-y-6 ${themeConfig.cardBg}`}>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
-              <h3 className="font-oswald font-bold uppercase text-gray-900 text-lg">Ranking Estadual Oficial FPLP</h3>
-              <p className="text-xs text-gray-500">Pontuação homologada de atletas por categoria e modalidade</p>
+              <h3 className={`font-oswald font-bold uppercase text-lg ${themeConfig.textPrimary}`}>Ranking Estadual Oficial FPLP</h3>
+              <p className={`text-xs ${themeConfig.textMuted}`}>Pontuação homologada de atletas por categoria e modalidade</p>
             </div>
             <button
               onClick={() => handleOpenRankingModal()}
-              className="flex items-center gap-2 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-blue-800 transition-all shadow-sm"
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-xs ${themeConfig.btnPrimary}`}
             >
               <Plus size={16} /> Adicionar / Pontuar Atleta
             </button>
@@ -321,7 +335,7 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-gray-50 text-gray-500 font-bold uppercase border-b border-gray-100">
+              <thead className={themeConfig.tableHeader}>
                 <tr>
                   <th className="py-3 px-4">Posição</th>
                   <th className="py-3 px-4">Atleta</th>
@@ -333,34 +347,36 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
                   <th className="py-3 px-4 text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {rankings.map((r, index) => (
-                  <tr key={r.id} className="hover:bg-gray-50/80 transition-colors">
+                  <tr key={r.id} className={`${themeConfig.tableRow} ${themeConfig.tableRowHover}`}>
                     <td className="py-3 px-4 font-oswald font-bold text-sm">
                       <span className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-bold ${
-                        index === 0 ? 'bg-amber-100 text-amber-800 font-black' :
-                        index === 1 ? 'bg-gray-200 text-gray-800' :
-                        index === 2 ? 'bg-amber-800/20 text-amber-900' :
-                        'text-gray-500'
+                        index === 0 ? 'bg-amber-400 text-black font-black' :
+                        index === 1 ? 'bg-slate-300 text-slate-900' :
+                        index === 2 ? 'bg-amber-700 text-white' :
+                        themeConfig.isContrast ? 'text-yellow-300' : 'text-slate-400'
                       }`}>
                         #{index + 1}
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-bold text-gray-900 uppercase">{r.name}</td>
-                    <td className="py-3 px-4 text-gray-600">{r.club}</td>
+                    <td className={`py-3 px-4 font-bold uppercase ${themeConfig.textPrimary}`}>{r.name}</td>
+                    <td className={`py-3 px-4 ${themeConfig.textSecondary}`}>{r.club}</td>
                     <td className="py-3 px-4">
-                      <span className="bg-blue-50 text-fplp-blue px-2 py-0.5 rounded font-bold uppercase text-[10px]">
+                      <span className={`px-2 py-0.5 rounded font-bold uppercase text-[10px] ${
+                        themeConfig.isContrast ? 'bg-black text-yellow-300 border border-yellow-400' : 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
+                      }`}>
                         {r.modality}
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-semibold text-gray-700">{r.category}</td>
-                    <td className="py-3 px-4 text-gray-500">{r.sex}</td>
-                    <td className="py-3 px-4 font-oswald font-bold text-base text-fplp-red">{r.points} pts</td>
+                    <td className={`py-3 px-4 font-semibold ${themeConfig.textSecondary}`}>{r.category}</td>
+                    <td className={`py-3 px-4 ${themeConfig.textMuted}`}>{r.sex}</td>
+                    <td className={`py-3 px-4 font-oswald font-bold text-base ${themeConfig.isContrast ? 'text-yellow-300' : 'text-fplp-red'}`}>{r.points} pts</td>
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => handleOpenRankingModal(r)}
-                          className="p-1.5 bg-blue-50 text-fplp-blue hover:bg-blue-100 rounded-lg text-xs font-bold transition-colors"
+                          className={`p-1.5 rounded-lg text-xs font-bold transition-colors ${themeConfig.btnSecondary}`}
                           title="Editar Pontos"
                         >
                           <Edit3 size={14} />
@@ -372,7 +388,7 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
                               onShowToast('warning', 'Registro Excluído', 'Atleta removido do ranking.');
                             }
                           }}
-                          className="p-1.5 bg-red-50 text-fplp-red hover:bg-red-100 rounded-lg text-xs font-bold transition-colors"
+                          className={`p-1.5 rounded-lg text-xs font-bold transition-colors ${themeConfig.btnDanger}`}
                           title="Excluir"
                         >
                           <Trash2 size={14} />
@@ -389,15 +405,15 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
 
       {/* TAB 3: ATAS DE RESULTADOS */}
       {activeTab === 'atas' && (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
+        <div className={`rounded-2xl p-6 space-y-6 ${themeConfig.cardBg}`}>
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-oswald font-bold uppercase text-gray-900 text-lg">Atas Oficiais de Resultados</h3>
-              <p className="text-xs text-gray-500">Documentos e boletins oficiais de encerramento de etapas estaduais</p>
+              <h3 className={`font-oswald font-bold uppercase text-lg ${themeConfig.textPrimary}`}>Atas Oficiais de Resultados</h3>
+              <p className={`text-xs ${themeConfig.textMuted}`}>Documentos e boletins oficiais de encerramento de etapas estaduais</p>
             </div>
             <button
               onClick={() => setResultsModalOpen(true)}
-              className="flex items-center gap-2 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-blue-800 transition-all shadow-sm"
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-xs ${themeConfig.btnPrimary}`}
             >
               <Plus size={16} /> Publicar Nova Ata (PDF)
             </button>
@@ -407,13 +423,13 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
             {resultsDocs.map((doc) => (
               <div 
                 key={doc.id}
-                className="p-4 rounded-xl border border-gray-100 hover:border-blue-200 bg-gray-50/50 flex items-center justify-between transition-colors"
+                className={`p-4 rounded-xl flex items-center justify-between transition-colors ${themeConfig.cardSubtleBg}`}
               >
                 <div className="flex items-start gap-3">
-                  <FileText size={20} className="text-fplp-red shrink-0 mt-0.5" />
+                  <FileText size={20} className={themeConfig.isContrast ? 'text-yellow-400' : 'text-fplp-red'} />
                   <div>
-                    <h4 className="font-bold text-sm text-gray-900">{doc.title}</h4>
-                    <p className="text-xs text-gray-500 mt-0.5">Modalidade: {doc.modality} • Data: {doc.date}</p>
+                    <h4 className={`font-bold text-sm ${themeConfig.textPrimary}`}>{doc.title}</h4>
+                    <p className={`text-xs ${themeConfig.textMuted} mt-0.5`}>Modalidade: {doc.modality} • Data: {doc.date}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -421,7 +437,7 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
                     href={doc.pdfUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-1.5 bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-bold transition-colors"
+                    className={`p-1.5 rounded-lg text-xs font-bold transition-colors ${themeConfig.btnSecondary}`}
                     title="Visualizar Ata"
                   >
                     <Eye size={14} />
@@ -433,7 +449,7 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
                         onShowToast('warning', 'Ata Excluída', 'Documento removido.');
                       }
                     }}
-                    className="p-1.5 bg-red-50 text-fplp-red hover:bg-red-100 rounded-lg text-xs font-bold transition-colors"
+                    className={`p-1.5 rounded-lg text-xs font-bold transition-colors ${themeConfig.btnDanger}`}
                     title="Excluir"
                   >
                     <Trash2 size={14} />
@@ -448,49 +464,49 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
       {/* MODAL: COMPETITION */}
       {compModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-5 bg-fplp-blue text-white flex items-center justify-between">
+          <div className={`w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 ${themeConfig.modalBg}`}>
+            <div className={`p-5 flex items-center justify-between border-b ${themeConfig.border} ${themeConfig.isContrast ? 'bg-black text-yellow-300' : 'bg-fplp-red text-white'}`}>
               <h3 className="font-oswald font-bold uppercase text-lg">
                 {editingComp ? 'Editar Competição' : 'Agendar Nova Competição'}
               </h3>
-              <button onClick={() => setCompModalOpen(false)} className="text-white/80 hover:text-white">
+              <button onClick={() => setCompModalOpen(false)} className="opacity-80 hover:opacity-100">
                 <X size={20} />
               </button>
             </div>
 
             <form onSubmit={handleSaveComp} className="p-6 space-y-4 text-xs">
               <div>
-                <label className="block font-bold uppercase text-gray-600 mb-1">Título do Evento</label>
+                <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Título do Evento</label>
                 <input
                   type="text"
                   value={compForm.title}
                   onChange={(e) => setCompForm({ ...compForm, title: e.target.value })}
                   placeholder="Ex: Campeonato Paraense de Karatê - Etapa Belém"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-fplp-blue"
+                  className={`w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none ${themeConfig.inputBg}`}
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold uppercase text-gray-600 mb-1">Data / Período</label>
+                  <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Data / Período</label>
                   <input
                     type="text"
                     value={compForm.date}
                     onChange={(e) => setCompForm({ ...compForm, date: e.target.value })}
                     placeholder="Ex: 23 - 25 Out 2026"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-fplp-blue"
+                    className={`w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none ${themeConfig.inputBg}`}
                     required
                   />
                 </div>
                 <div>
-                  <label className="block font-bold uppercase text-gray-600 mb-1">Local / Ginásio</label>
+                  <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Local / Ginásio</label>
                   <input
                     type="text"
                     value={compForm.location}
                     onChange={(e) => setCompForm({ ...compForm, location: e.target.value })}
                     placeholder="Ex: Arena Guilherme Paraense"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-fplp-blue"
+                    className={`w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none ${themeConfig.inputBg}`}
                     required
                   />
                 </div>
@@ -498,11 +514,11 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold uppercase text-gray-600 mb-1">Modalidade</label>
+                  <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Modalidade</label>
                   <select
                     value={compForm.modality}
                     onChange={(e) => setCompForm({ ...compForm, modality: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-fplp-blue"
+                    className={`w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none ${themeConfig.selectBg}`}
                   >
                     {modalities.map(m => (
                       <option key={m.id} value={m.name}>{m.name}</option>
@@ -512,11 +528,11 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold uppercase text-gray-600 mb-1">Status da Competição</label>
+                  <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Status da Competição</label>
                   <select
                     value={compForm.status}
                     onChange={(e) => setCompForm({ ...compForm, status: e.target.value as any })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-fplp-blue"
+                    className={`w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none ${themeConfig.selectBg}`}
                   >
                     <option value="upcoming">Agendada / Inscrições Abertas</option>
                     <option value="ongoing">Em Andamento (Ao Vivo)</option>
@@ -526,27 +542,27 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
               </div>
 
               <div>
-                <label className="block font-bold uppercase text-gray-600 mb-1">URL da Imagem / Banner de Divulgação</label>
+                <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>URL da Imagem / Banner de Divulgação</label>
                 <input
                   type="url"
                   value={compForm.image}
                   onChange={(e) => setCompForm({ ...compForm, image: e.target.value })}
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-fplp-blue"
+                  className={`w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none ${themeConfig.inputBg}`}
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+              <div className={`flex justify-end gap-3 pt-4 border-t ${themeConfig.border}`}>
                 <button
                   type="button"
                   onClick={() => setCompModalOpen(false)}
-                  className="px-4 py-2 border border-gray-200 rounded-xl font-bold uppercase tracking-wider text-gray-600 hover:bg-gray-100"
+                  className={`px-4 py-2 rounded-xl font-bold uppercase tracking-wider ${themeConfig.btnSecondary}`}
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-fplp-blue text-white rounded-xl font-bold uppercase tracking-wider hover:bg-blue-800 shadow-md"
+                  className={`px-5 py-2 rounded-xl font-bold uppercase tracking-wider shadow-md ${themeConfig.btnPrimary}`}
                 >
                   Salvar Competição
                 </button>
@@ -559,47 +575,47 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
       {/* MODAL: RANKING */}
       {rankingModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-5 bg-fplp-blue text-white flex items-center justify-between">
+          <div className={`w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 ${themeConfig.modalBg}`}>
+            <div className={`p-5 flex items-center justify-between border-b ${themeConfig.border} ${themeConfig.isContrast ? 'bg-black text-yellow-300' : 'bg-fplp-red text-white'}`}>
               <h3 className="font-oswald font-bold uppercase text-lg">
                 {editingRanking ? 'Atualizar Pontos no Ranking' : 'Inserir Atleta no Ranking'}
               </h3>
-              <button onClick={() => setRankingModalOpen(false)} className="text-white/80 hover:text-white">
+              <button onClick={() => setRankingModalOpen(false)} className="opacity-80 hover:opacity-100">
                 <X size={20} />
               </button>
             </div>
 
             <form onSubmit={handleSaveRanking} className="p-6 space-y-4 text-xs">
               <div>
-                <label className="block font-bold uppercase text-gray-600 mb-1">Nome do Atleta</label>
+                <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Nome do Atleta</label>
                 <input
                   type="text"
                   value={rankingForm.name}
                   onChange={(e) => setRankingForm({ ...rankingForm, name: e.target.value })}
                   placeholder="Ex: LUCAS SILVA"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-fplp-blue"
+                  className={`w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none ${themeConfig.inputBg}`}
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold uppercase text-gray-600 mb-1">Clube / Academia / Município</label>
+                  <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Clube / Academia / Município</label>
                   <input
                     type="text"
                     value={rankingForm.club}
                     onChange={(e) => setRankingForm({ ...rankingForm, club: e.target.value })}
                     placeholder="Ex: BELÉM DO PARÁ"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-fplp-blue"
+                    className={`w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none ${themeConfig.inputBg}`}
                     required
                   />
                 </div>
                 <div>
-                  <label className="block font-bold uppercase text-gray-600 mb-1">Modalidade</label>
+                  <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Modalidade</label>
                   <select
                     value={rankingForm.modality}
                     onChange={(e) => setRankingForm({ ...rankingForm, modality: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-fplp-blue"
+                    className={`w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none ${themeConfig.selectBg}`}
                   >
                     {modalities.map(m => (
                       <option key={m.id} value={m.name}>{m.name}</option>
@@ -610,11 +626,11 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-bold uppercase text-gray-600 mb-1">Categoria</label>
+                  <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Categoria</label>
                   <select
                     value={rankingForm.category}
                     onChange={(e) => setRankingForm({ ...rankingForm, category: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-fplp-blue"
+                    className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none ${themeConfig.selectBg}`}
                   >
                     <option value="Sênior">Sênior</option>
                     <option value="Sub-21">Sub-21</option>
@@ -623,39 +639,39 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold uppercase text-gray-600 mb-1">Gênero</label>
+                  <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Gênero</label>
                   <select
                     value={rankingForm.sex}
                     onChange={(e) => setRankingForm({ ...rankingForm, sex: e.target.value as any })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-fplp-blue"
+                    className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none ${themeConfig.selectBg}`}
                   >
                     <option value="Masculino">Masculino</option>
                     <option value="Feminino">Feminino</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold uppercase text-gray-600 mb-1">Pontuação</label>
+                  <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Pontuação</label>
                   <input
                     type="number"
                     value={rankingForm.points}
                     onChange={(e) => setRankingForm({ ...rankingForm, points: Number(e.target.value) })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-fplp-blue"
+                    className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none ${themeConfig.inputBg}`}
                     required
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+              <div className={`flex justify-end gap-3 pt-4 border-t ${themeConfig.border}`}>
                 <button
                   type="button"
                   onClick={() => setRankingModalOpen(false)}
-                  className="px-4 py-2 border border-gray-200 rounded-xl font-bold uppercase tracking-wider text-gray-600 hover:bg-gray-100"
+                  className={`px-4 py-2 rounded-xl font-bold uppercase tracking-wider ${themeConfig.btnSecondary}`}
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-fplp-blue text-white rounded-xl font-bold uppercase tracking-wider hover:bg-blue-800 shadow-md"
+                  className={`px-5 py-2 rounded-xl font-bold uppercase tracking-wider shadow-md ${themeConfig.btnPrimary}`}
                 >
                   Salvar Pontos
                 </button>
@@ -668,34 +684,34 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
       {/* MODAL: RESULTS DOC */}
       {resultsModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-5 bg-fplp-blue text-white flex items-center justify-between">
+          <div className={`w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 ${themeConfig.modalBg}`}>
+            <div className={`p-5 flex items-center justify-between border-b ${themeConfig.border} ${themeConfig.isContrast ? 'bg-black text-yellow-300' : 'bg-fplp-red text-white'}`}>
               <h3 className="font-oswald font-bold uppercase text-lg">Publicar Ata de Resultados (PDF)</h3>
-              <button onClick={() => setResultsModalOpen(false)} className="text-white/80 hover:text-white">
+              <button onClick={() => setResultsModalOpen(false)} className="opacity-80 hover:opacity-100">
                 <X size={20} />
               </button>
             </div>
 
             <form onSubmit={handleSaveResultsDoc} className="p-6 space-y-4 text-xs">
               <div>
-                <label className="block font-bold uppercase text-gray-600 mb-1">Título da Ata</label>
+                <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Título da Ata</label>
                 <input
                   type="text"
                   value={resultsForm.title}
                   onChange={(e) => setResultsForm({ ...resultsForm, title: e.target.value })}
                   placeholder="Ex: Resultado Oficial: Estadual de Karatê Etapa 1 2026"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-fplp-blue"
+                  className={`w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none ${themeConfig.inputBg}`}
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold uppercase text-gray-600 mb-1">Modalidade</label>
+                  <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Modalidade</label>
                   <select
                     value={resultsForm.modality}
                     onChange={(e) => setResultsForm({ ...resultsForm, modality: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-fplp-blue"
+                    className={`w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none ${themeConfig.selectBg}`}
                   >
                     {modalities.map(m => (
                       <option key={m.id} value={m.name}>{m.name}</option>
@@ -703,38 +719,38 @@ export const AdminCompetitions: React.FC<AdminCompetitionsProps> = ({ onShowToas
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold uppercase text-gray-600 mb-1">Data de Homologação</label>
+                  <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Data de Homologação</label>
                   <input
                     type="text"
                     value={resultsForm.date}
                     onChange={(e) => setResultsForm({ ...resultsForm, date: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-fplp-blue"
+                    className={`w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none ${themeConfig.inputBg}`}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold uppercase text-gray-600 mb-1">Link para Download do Arquivo PDF</label>
+                <label className={`block font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Link para Download do Arquivo PDF</label>
                 <input
                   type="text"
                   value={resultsForm.pdfUrl}
                   onChange={(e) => setResultsForm({ ...resultsForm, pdfUrl: e.target.value })}
                   placeholder="https://..."
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-fplp-blue"
+                  className={`w-full rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none ${themeConfig.inputBg}`}
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+              <div className={`flex justify-end gap-3 pt-4 border-t ${themeConfig.border}`}>
                 <button
                   type="button"
                   onClick={() => setResultsModalOpen(false)}
-                  className="px-4 py-2 border border-gray-200 rounded-xl font-bold uppercase tracking-wider text-gray-600 hover:bg-gray-100"
+                  className={`px-4 py-2 rounded-xl font-bold uppercase tracking-wider ${themeConfig.btnSecondary}`}
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-fplp-blue text-white rounded-xl font-bold uppercase tracking-wider hover:bg-blue-800 shadow-md"
+                  className={`px-5 py-2 rounded-xl font-bold uppercase tracking-wider shadow-md ${themeConfig.btnPrimary}`}
                 >
                   Publicar Ata
                 </button>

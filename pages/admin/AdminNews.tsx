@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAdminData } from '../../context/AdminDataContext';
+import { getAdminTheme } from '../../components/admin/adminTheme';
 import { NewsItem } from '../../types';
 import { 
   Newspaper, 
@@ -39,7 +40,8 @@ const PRESET_IMAGES = [
 ];
 
 export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
-  const { newsList, addNews, updateNews, deleteNews } = useAdminData();
+  const { newsList, addNews, updateNews, deleteNews, theme } = useAdminData();
+  const themeConfig = getAdminTheme(theme);
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -156,17 +158,17 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       {/* Header and Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-4">
+      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b ${themeConfig.border} pb-4`}>
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-purple-100 text-purple-700">
+            <span className={`p-2 rounded-xl ${themeConfig.isContrast ? 'bg-yellow-400 text-black' : themeConfig.isDark ? 'bg-purple-950/60 text-purple-400 border border-purple-800/60' : 'bg-purple-100 text-purple-700'}`}>
               <Newspaper size={24} />
             </span>
             <div>
-              <h2 className="text-2xl font-oswald font-bold uppercase text-gray-900 tracking-tight">
+              <h2 className={`text-2xl font-oswald font-bold uppercase tracking-tight ${themeConfig.textPrimary}`}>
                 Módulo Blog & Gestão de Notícias
               </h2>
-              <p className="text-xs text-gray-500">
+              <p className={`text-xs ${themeConfig.textMuted}`}>
                 Redija, edite e publique reportagens completas, editais e comunicados com visualização em tempo real.
               </p>
             </div>
@@ -178,19 +180,15 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
             onClick={() => setActiveTab('list')}
             className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all ${
               activeTab === 'list'
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                ? (themeConfig.isContrast ? 'bg-yellow-400 text-black' : themeConfig.isDark ? 'bg-slate-800 text-white shadow-xs' : 'bg-slate-900 text-white shadow-xs')
+                : (themeConfig.isContrast ? 'text-yellow-300 border border-yellow-400 hover:bg-yellow-400/20' : themeConfig.isDark ? 'text-slate-400 hover:text-white border border-slate-800' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50')
             }`}
           >
             Todas as Notícias ({newsList.length})
           </button>
           <button
             onClick={handleStartCreate}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-95 ${
-              activeTab === 'editor' && !editingNews
-                ? 'bg-fplp-red text-white'
-                : 'bg-fplp-blue text-white hover:bg-blue-800'
-            }`}
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-95 ${themeConfig.btnPrimary}`}
           >
             <Plus size={16} /> Nova Notícia (Blog)
           </button>
@@ -201,15 +199,15 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
       {activeTab === 'list' && (
         <div className="space-y-6">
           {/* Filter and Search Bar */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-gray-100 shadow-xs">
+          <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl shadow-xs ${themeConfig.cardBg}`}>
             <div className="relative w-full sm:w-80">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Search size={16} className={`absolute left-3 top-1/2 -translate-y-1/2 ${themeConfig.textMuted}`} />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Buscar notícias por título ou resumo..."
-                className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-gray-200 focus:outline-hidden focus:border-fplp-blue bg-gray-50/50"
+                className={`w-full pl-9 pr-4 py-2 text-xs rounded-xl focus:outline-hidden ${themeConfig.inputBg}`}
               />
             </div>
 
@@ -220,8 +218,8 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
                   onClick={() => setSelectedCategory(cat === 'Tudo' ? 'all' : cat)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                     (selectedCategory === 'all' && cat === 'Tudo') || selectedCategory === cat
-                      ? 'bg-fplp-blue text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      ? (themeConfig.isContrast ? 'bg-yellow-400 text-black font-extrabold' : 'bg-fplp-blue text-white')
+                      : (themeConfig.isContrast ? 'text-yellow-300 hover:bg-yellow-400/20' : themeConfig.isDark ? 'bg-slate-800 text-slate-400 hover:text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200')
                   }`}
                 >
                   {cat}
@@ -235,7 +233,7 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
             {filteredNews.map((item) => (
               <div 
                 key={item.id} 
-                className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+                className={`rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between ${themeConfig.cardBg}`}
               >
                 <div>
                   <div className="relative aspect-[16/9] overflow-hidden bg-gray-100">
@@ -257,28 +255,30 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
                   </div>
 
                   <div className="p-5">
-                    <div className="flex items-center gap-2 text-xs text-gray-400 font-semibold mb-2">
-                      <Calendar size={13} className="text-fplp-red" />
+                    <div className={`flex items-center gap-2 text-xs font-semibold mb-2 ${themeConfig.textMuted}`}>
+                      <Calendar size={13} className={themeConfig.isContrast ? 'text-yellow-400' : 'text-fplp-red'} />
                       <span>{item.date}</span>
                       <span>•</span>
-                      <User size={13} className="text-slate-400" />
+                      <User size={13} className={themeConfig.textMuted} />
                       <span className="truncate max-w-[120px]">{item.author || 'Assessoria FPLP'}</span>
                     </div>
 
-                    <h3 className="font-oswald font-bold text-base text-gray-900 leading-snug uppercase mb-2 line-clamp-2">
+                    <h3 className={`font-oswald font-bold text-base leading-snug uppercase mb-2 line-clamp-2 ${themeConfig.textPrimary}`}>
                       {item.title}
                     </h3>
-                    <p className="text-xs text-gray-600 line-clamp-2 leading-relaxed">
+                    <p className={`text-xs line-clamp-2 leading-relaxed ${themeConfig.textSecondary}`}>
                       {item.excerpt}
                     </p>
                   </div>
                 </div>
 
-                <div className="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+                <div className={`px-5 py-3.5 border-t flex items-center justify-between ${themeConfig.cardSubtleBg} ${themeConfig.borderSubtle}`}>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => navigate(`/noticias/${item.id}`)}
-                      className="flex items-center gap-1 text-[11px] font-bold text-fplp-blue hover:text-blue-800 transition-colors uppercase tracking-wider"
+                      className={`flex items-center gap-1 text-[11px] font-bold transition-colors uppercase tracking-wider ${
+                        themeConfig.isContrast ? 'text-yellow-300 hover:text-white' : 'text-fplp-blue hover:text-blue-800'
+                      }`}
                       title="Abrir no portal"
                     >
                       <Eye size={14} /> Ver Artigo
@@ -288,14 +288,14 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleStartEdit(item)}
-                      className="p-1.5 text-gray-600 hover:text-fplp-blue hover:bg-blue-50 rounded-lg transition-colors"
+                      className={`p-1.5 rounded-lg transition-colors ${themeConfig.btnSecondary}`}
                       title="Editar Notícia"
                     >
                       <Edit3 size={15} />
                     </button>
                     <button
                       onClick={() => handleDelete(item.id, item.title)}
-                      className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      className={`p-1.5 rounded-lg transition-colors ${themeConfig.btnDanger}`}
                       title="Excluir Notícia"
                     >
                       <Trash2 size={15} />
@@ -307,13 +307,13 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
           </div>
 
           {filteredNews.length === 0 && (
-            <div className="p-12 text-center bg-white rounded-2xl border border-gray-200">
-              <Newspaper className="mx-auto text-gray-300 mb-3" size={48} />
-              <p className="text-sm font-bold text-gray-700 uppercase">Nenhuma notícia encontrada</p>
-              <p className="text-xs text-gray-400 mt-1">Experimente buscar por outros termos ou crie uma nova publicação.</p>
+            <div className={`p-12 text-center rounded-2xl ${themeConfig.cardBg}`}>
+              <Newspaper className={`mx-auto mb-3 ${themeConfig.textMuted}`} size={48} />
+              <p className={`text-sm font-bold uppercase ${themeConfig.textPrimary}`}>Nenhuma notícia encontrada</p>
+              <p className={`text-xs mt-1 ${themeConfig.textMuted}`}>Experimente buscar por outros termos ou crie uma nova publicação.</p>
               <button
                 onClick={handleStartCreate}
-                className="mt-4 px-4 py-2 bg-fplp-blue text-white rounded-xl text-xs font-bold uppercase"
+                className={`mt-4 px-4 py-2 rounded-xl text-xs font-bold uppercase ${themeConfig.btnPrimary}`}
               >
                 Cadastrar Notícia
               </button>
@@ -325,14 +325,14 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
       {/* TAB 2: BLOG EDITOR / REDAÇÃO */}
       {activeTab === 'editor' && (
         <form onSubmit={handleSaveNews} className="space-y-6">
-          <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8 shadow-sm">
-            <div className="flex items-center justify-between pb-6 mb-6 border-b border-slate-100">
+          <div className={`rounded-3xl p-6 md:p-8 shadow-sm ${themeConfig.cardBg}`}>
+            <div className={`flex items-center justify-between pb-6 mb-6 border-b ${themeConfig.border}`}>
               <div>
-                <h3 className="text-xl font-oswald font-bold uppercase text-slate-900 flex items-center gap-2">
-                  <BookOpen className="text-fplp-red" size={20} />
+                <h3 className={`text-xl font-oswald font-bold uppercase flex items-center gap-2 ${themeConfig.textPrimary}`}>
+                  <BookOpen className={themeConfig.isContrast ? 'text-yellow-400' : 'text-fplp-red'} size={20} />
                   {editingNews ? 'Editar Notícia / Artigo' : 'Nova Publicação de Notícia / Blog FPLP'}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className={`text-xs ${themeConfig.textMuted}`}>
                   Preencha os dados jornalísticos e o corpo do texto que será visualizado pelos atletas e visitantes do portal.
                 </p>
               </div>
@@ -341,13 +341,13 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('list')}
-                  className="px-4 py-2 rounded-xl text-xs font-bold uppercase border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-colors ${themeConfig.btnSecondary}`}
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-red hover:bg-red-700 text-white shadow-md transition-all active:scale-95 flex items-center gap-1.5"
+                  className={`px-6 py-2 rounded-xl text-xs font-bold uppercase shadow-md transition-all active:scale-95 flex items-center gap-1.5 ${themeConfig.btnPrimary}`}
                 >
                   <CheckCircle2 size={16} />
                   {editingNews ? 'Salvar Alterações' : 'Publicar Notícia'}
@@ -359,7 +359,7 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
               {/* Left 2 Cols: Main Editorial Fields */}
               <div className="lg:col-span-2 space-y-6">
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-700 mb-2">
+                  <label className={`block text-xs font-bold uppercase mb-2 ${themeConfig.textSecondary}`}>
                     Título Principal da Notícia *
                   </label>
                   <input
@@ -368,12 +368,12 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
                     value={formData.title}
                     onChange={e => setFormData({ ...formData, title: e.target.value })}
                     placeholder="Ex: Karatê One Premier League 2026 abre temporada em Belém"
-                    className="w-full px-4 py-3 text-sm font-semibold rounded-xl border border-slate-200 focus:outline-hidden focus:border-fplp-blue bg-slate-50/50"
+                    className={`w-full px-4 py-3 text-sm font-semibold rounded-xl focus:outline-hidden ${themeConfig.inputBg}`}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-700 mb-2">
+                  <label className={`block text-xs font-bold uppercase mb-2 ${themeConfig.textSecondary}`}>
                     Resumo / Subtítulo (Exibido no Card e Redes Sociais) *
                   </label>
                   <textarea
@@ -382,21 +382,21 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
                     value={formData.excerpt}
                     onChange={e => setFormData({ ...formData, excerpt: e.target.value })}
                     placeholder="Breve resumo atraente de 1 a 2 frases para introduzir a reportagem..."
-                    className="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:border-fplp-blue bg-slate-50/50"
+                    className={`w-full px-4 py-2.5 text-xs rounded-xl focus:outline-hidden ${themeConfig.inputBg}`}
                   />
                 </div>
 
                 {/* Content Editor with Formatting Toolbar */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="block text-xs font-bold uppercase text-slate-700">
+                    <label className={`block text-xs font-bold uppercase ${themeConfig.textSecondary}`}>
                       Corpo Completo da Notícia (Texto Formatado)
                     </label>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => handleInsertSnippet('### Subtítulo do Tópico')}
-                        className="p-1 px-2 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1"
+                        className={`p-1 px-2 rounded-md text-[11px] font-bold flex items-center gap-1 ${themeConfig.btnSecondary}`}
                         title="Inserir Subtítulo"
                       >
                         <Heading size={12} /> H3
@@ -404,7 +404,7 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
                       <button
                         type="button"
                         onClick={() => handleInsertSnippet('> "Frase ou depoimento oficial entre aspas aqui." — Nome da Autoridade')}
-                        className="p-1 px-2 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1"
+                        className={`p-1 px-2 rounded-md text-[11px] font-bold flex items-center gap-1 ${themeConfig.btnSecondary}`}
                         title="Inserir Citação em Destaque"
                       >
                         <Quote size={12} /> Citação
@@ -412,7 +412,7 @@ export const AdminNews: React.FC<AdminNewsProps> = ({ onShowToast }) => {
                       <button
                         type="button"
                         onClick={() => handleInsertSnippet('- Primeiro ponto relevante\n- Segundo ponto relevante\n- Terceiro ponto relevante')}
-                        className="p-1 px-2 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1"
+                        className={`p-1 px-2 rounded-md text-[11px] font-bold flex items-center gap-1 ${themeConfig.btnSecondary}`}
                         title="Inserir Lista"
                       >
                         <List size={12} /> Lista
@@ -429,24 +429,24 @@ Você pode usar:
 ### Para subtítulos
 > Para citações em destaque
 Separe os parágrafos com uma linha em branco.`}
-                    className="w-full px-4 py-3 text-xs leading-relaxed font-mono rounded-xl border border-slate-200 focus:outline-hidden focus:border-fplp-blue bg-slate-50/50"
+                    className={`w-full px-4 py-3 text-xs leading-relaxed font-mono rounded-xl focus:outline-hidden ${themeConfig.inputBg}`}
                   />
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className={`text-[11px] mt-1 ${themeConfig.textMuted}`}>
                     Dica: Pressione "Citação" ou "H3" acima para inserir blocos de destaque instantâneos.
                   </p>
                 </div>
               </div>
 
               {/* Right 1 Col: Metadata, Category & Image Picker */}
-              <div className="space-y-6 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80">
+              <div className={`space-y-6 p-5 rounded-2xl border ${themeConfig.cardSubtleBg} ${themeConfig.border}`}>
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-700 mb-2">
+                  <label className={`block text-xs font-bold uppercase mb-2 ${themeConfig.textSecondary}`}>
                     Categoria da Publicação
                   </label>
                   <select
                     value={formData.category}
                     onChange={e => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-200 bg-white font-medium focus:outline-hidden focus:border-fplp-blue"
+                    className={`w-full px-3 py-2.5 text-xs rounded-xl font-medium focus:outline-hidden ${themeConfig.selectBg}`}
                   >
                     {categories.filter(c => c !== 'Tudo').map(c => (
                       <option key={c} value={c}>{c}</option>
@@ -456,7 +456,7 @@ Separe os parágrafos com uma linha em branco.`}
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold uppercase text-slate-700 mb-1">
+                    <label className={`block text-[11px] font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>
                       Data
                     </label>
                     <input
@@ -464,11 +464,11 @@ Separe os parágrafos com uma linha em branco.`}
                       value={formData.date}
                       onChange={e => setFormData({ ...formData, date: e.target.value })}
                       placeholder="DD/MM/AAAA"
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
+                      className={`w-full px-3 py-2 text-xs rounded-xl focus:outline-hidden ${themeConfig.inputBg}`}
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold uppercase text-slate-700 mb-1">
+                    <label className={`block text-[11px] font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>
                       Tempo de Leitura
                     </label>
                     <input
@@ -476,13 +476,13 @@ Separe os parágrafos com uma linha em branco.`}
                       value={formData.readTime}
                       onChange={e => setFormData({ ...formData, readTime: e.target.value })}
                       placeholder="3 min"
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
+                      className={`w-full px-3 py-2 text-xs rounded-xl focus:outline-hidden ${themeConfig.inputBg}`}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
+                  <label className={`block text-xs font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>
                     Autor / Redação
                   </label>
                   <input
@@ -490,12 +490,12 @@ Separe os parágrafos com uma linha em branco.`}
                     value={formData.author}
                     onChange={e => setFormData({ ...formData, author: e.target.value })}
                     placeholder="Assessoria de Comunicação FPLP"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
+                    className={`w-full px-3 py-2 text-xs rounded-xl focus:outline-hidden ${themeConfig.inputBg}`}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
+                  <label className={`block text-xs font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>
                     Tags (separadas por vírgula)
                   </label>
                   <input
@@ -503,12 +503,12 @@ Separe os parágrafos com uma linha em branco.`}
                     value={formData.tagsInput}
                     onChange={e => setFormData({ ...formData, tagsInput: e.target.value })}
                     placeholder="Karatê, Seletiva, Pará, Belém"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
+                    className={`w-full px-3 py-2 text-xs rounded-xl focus:outline-hidden ${themeConfig.inputBg}`}
                   />
                 </div>
 
                 {/* Featured Toggle */}
-                <div className="pt-2 border-t border-slate-200">
+                <div className={`pt-2 border-t ${themeConfig.border}`}>
                   <label className="flex items-center gap-2.5 cursor-pointer">
                     <input
                       type="checkbox"
@@ -517,17 +517,17 @@ Separe os parágrafos com uma linha em branco.`}
                       className="w-4 h-4 rounded text-fplp-red focus:ring-fplp-red"
                     />
                     <div>
-                      <span className="text-xs font-bold uppercase text-slate-800 flex items-center gap-1">
+                      <span className={`text-xs font-bold uppercase flex items-center gap-1 ${themeConfig.textPrimary}`}>
                         <Flame size={13} className="text-amber-500" /> Destaque Principal
                       </span>
-                      <p className="text-[10px] text-slate-500">Exibir em destaque com badge especial na Home.</p>
+                      <p className={`text-[10px] ${themeConfig.textMuted}`}>Exibir em destaque com badge especial na Home.</p>
                     </div>
                   </label>
                 </div>
 
                 {/* Cover Image Picker */}
-                <div className="pt-2 border-t border-slate-200 space-y-3">
-                  <label className="block text-xs font-bold uppercase text-slate-700">
+                <div className={`pt-2 border-t ${themeConfig.border} space-y-3`}>
+                  <label className={`block text-xs font-bold uppercase ${themeConfig.textSecondary}`}>
                     Imagem de Capa (URL)
                   </label>
                   <input
@@ -535,17 +535,17 @@ Separe os parágrafos com uma linha em branco.`}
                     value={formData.imageUrl}
                     onChange={e => setFormData({ ...formData, imageUrl: e.target.value })}
                     placeholder="https://exemplo.com/foto.jpg"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white truncate"
+                    className={`w-full px-3 py-2 text-xs rounded-xl truncate focus:outline-hidden ${themeConfig.inputBg}`}
                   />
 
                   {formData.imageUrl && (
-                    <div className="aspect-[16/9] rounded-xl overflow-hidden border border-slate-200 bg-black/5 relative">
+                    <div className={`aspect-[16/9] rounded-xl overflow-hidden border relative ${themeConfig.border}`}>
                       <img src={formData.imageUrl} alt="Preview" className="w-full h-full object-cover" />
                     </div>
                   )}
 
                   <div>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase block mb-1.5">
+                    <span className={`text-[10px] font-bold uppercase block mb-1.5 ${themeConfig.textMuted}`}>
                       Ou escolha uma imagem do acervo:
                     </span>
                     <div className="grid grid-cols-3 gap-1.5">

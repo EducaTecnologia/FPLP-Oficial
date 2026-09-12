@@ -290,7 +290,7 @@ const Home: React.FC = () => {
       <ModalitiesShowcase />
 
       {/* Ranking Section */}
-      <section className="bg-gray-50 py-24">
+      <section className="bg-gray-50 pt-12 pb-20">
          <div className="max-w-7xl mx-auto px-6 md:px-16">
             <h2 className="text-3xl font-oswald font-bold uppercase text-[#800] mb-8 tracking-tight" id="rankings">RANKING ESTADUAL OFICIAL 2026</h2>
             
