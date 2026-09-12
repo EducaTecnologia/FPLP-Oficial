@@ -2,7 +2,12 @@ import React, { useState } from 'react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { AdminDashboardOverview } from './AdminDashboardOverview';
 import { AdminHomeManagement } from './AdminHomeManagement';
-import { AdminAthleteManagementHub } from './AdminAthleteManagementHub';
+import { AdminAthleteVisaoGeral } from './athletes/AdminAthleteVisaoGeral';
+import { AdminAthletePerfilRankings } from './athletes/AdminAthletePerfilRankings';
+import { AdminAthleteMedicoLaudos } from './athletes/AdminAthleteMedicoLaudos';
+import { AdminAthleteCompeticoes } from './athletes/AdminAthleteCompeticoes';
+import { AdminAthleteFinanceiro } from './athletes/AdminAthleteFinanceiro';
+import { AdminAthleteSuporte } from './athletes/AdminAthleteSuporte';
 import { AdminFederation } from './AdminFederation';
 import { AdminModalities } from './AdminModalities';
 import { AdminCompetitions } from './AdminCompetitions';
@@ -49,25 +54,25 @@ export const AdminPlatform: React.FC = () => {
       case 'contato':
         return <AdminContact onShowToast={showToast} />;
       
-      // Gestão do Atleta & Paratleta (6 Módulos solicitados)
+      // Gestão do Atleta & Paratleta (6 Módulos com telas individuais)
       case 'atleta-visao-geral':
-        return <AdminAthleteManagementHub initialTab="visao-geral" onShowToast={showToast} />;
+        return <AdminAthleteVisaoGeral onNavigateTab={(tab) => setActiveTab(tab)} onShowToast={showToast} />;
       case 'atleta-perfil-rankings':
-        return <AdminAthleteManagementHub initialTab="perfil" onShowToast={showToast} />;
+        return <AdminAthletePerfilRankings onShowToast={showToast} />;
       case 'atleta-medico-laudos':
-        return <AdminAthleteManagementHub initialTab="medico" onShowToast={showToast} />;
+        return <AdminAthleteMedicoLaudos onShowToast={showToast} />;
       case 'atleta-competicoes':
-        return <AdminAthleteManagementHub initialTab="competicoes" onShowToast={showToast} />;
+        return <AdminAthleteCompeticoes onShowToast={showToast} />;
       case 'atleta-financeiro':
-        return <AdminAthleteManagementHub initialTab="financeiro" onShowToast={showToast} />;
+        return <AdminAthleteFinanceiro onShowToast={showToast} />;
       case 'atleta-suporte':
-        return <AdminAthleteManagementHub initialTab="suporte" onShowToast={showToast} />;
+        return <AdminAthleteSuporte onShowToast={showToast} />;
       
       // Retrocompatibilidade
       case 'atletas':
-        return <AdminAthletes onShowToast={showToast} />;
+        return <AdminAthletePerfilRankings onShowToast={showToast} />;
       case 'gestao-paratletas':
-        return <AdminParathletesArea onShowToast={showToast} />;
+        return <AdminAthleteMedicoLaudos onShowToast={showToast} />;
 
       case 'configuracoes':
         return <AdminSettings onShowToast={showToast} />;

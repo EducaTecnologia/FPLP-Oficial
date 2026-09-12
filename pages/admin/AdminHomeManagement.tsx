@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAdminData } from '../../context/AdminDataContext';
+import { getAdminTheme } from '../../components/admin/adminTheme';
 import { 
   Home, 
   Layers, 
@@ -42,8 +43,11 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
     competitions, 
     addCompetition, 
     updateCompetition, 
-    deleteCompetition 
+    deleteCompetition,
+    theme
   } = useAdminData();
+
+  const themeConfig = getAdminTheme(theme);
 
   // Active section tab in Home manager
   const [activeSection, setActiveSection] = useState<
@@ -232,17 +236,17 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       {/* Module Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-4">
+      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b ${themeConfig.border} pb-4`}>
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-blue-100 text-blue-700">
+            <span className={`p-2 rounded-xl ${themeConfig.isContrast ? 'bg-yellow-400 text-black' : themeConfig.isDark ? 'bg-blue-900/60 text-blue-400' : 'bg-blue-100 text-blue-700'}`}>
               <Home size={24} />
             </span>
             <div>
-              <h2 className="text-2xl font-oswald font-bold uppercase text-gray-900 tracking-tight">
+              <h2 className={`text-2xl font-oswald font-bold uppercase tracking-tight ${themeConfig.textPrimary}`}>
                 Gestão da Tela Inicial (Home Page)
               </h2>
-              <p className="text-xs text-gray-500">
+              <p className={`text-xs ${themeConfig.textMuted}`}>
                 Configure os blocos visuais, carrossel de abertura, competições em destaque, vídeos, ranking e parceiros.
               </p>
             </div>
@@ -253,14 +257,20 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
           href="#/" 
           target="_blank" 
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold uppercase bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs"
+          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold uppercase transition-colors shadow-xs ${
+            themeConfig.isContrast 
+              ? 'bg-yellow-400 text-black border-2 border-white hover:bg-yellow-300' 
+              : themeConfig.isDark 
+              ? 'bg-slate-800 text-white hover:bg-slate-700 border border-slate-700' 
+              : 'bg-slate-900 text-white hover:bg-slate-800'
+          }`}
         >
           <Eye size={15} /> Ver Home ao Vivo <ExternalLink size={12} />
         </a>
       </div>
 
       {/* Navigation Tabs for Home Sections */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-100">
+      <div className={`flex items-center gap-2 overflow-x-auto pb-2 border-b ${themeConfig.borderSubtle}`}>
         {[
           { id: 'banners', label: '1. Banners Hero', icon: Layers, count: heroSlides.length },
           { id: 'eventos', label: '2. Eventos & Calendário', icon: Calendar, count: competitions.length },
@@ -272,20 +282,32 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
         ].map(tab => {
           const Icon = tab.icon;
           const isActive = activeSection === tab.id;
+          
+          let tabClass = '';
+          if (isActive) {
+            tabClass = themeConfig.isContrast 
+              ? 'bg-yellow-400 text-black font-extrabold border-2 border-white' 
+              : 'bg-fplp-blue text-white shadow-sm';
+          } else {
+            tabClass = themeConfig.isContrast
+              ? 'bg-black text-yellow-300 border-2 border-yellow-400 hover:bg-yellow-400/20'
+              : themeConfig.isDark
+              ? 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
+              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+          }
+
           return (
             <button
               key={tab.id}
               onClick={() => setActiveSection(tab.id as any)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all whitespace-nowrap ${
-                isActive 
-                  ? 'bg-fplp-blue text-white shadow-sm' 
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-              }`}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all whitespace-nowrap ${tabClass}`}
             >
               <Icon size={15} />
               <span>{tab.label}</span>
               <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
-                isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                isActive 
+                  ? (themeConfig.isContrast ? 'bg-black text-yellow-300' : 'bg-white/20 text-white') 
+                  : (themeConfig.isContrast ? 'bg-black text-yellow-400 border border-yellow-400' : themeConfig.isDark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600')
               }`}>
                 {tab.count}
               </span>
@@ -299,12 +321,12 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
       {/* ========================================================= */}
       {activeSection === 'banners' && (
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl ${themeConfig.cardBg}`}>
             <div>
-              <h3 className="text-lg font-oswald font-bold uppercase text-slate-900">
+              <h3 className={`text-lg font-oswald font-bold uppercase ${themeConfig.textPrimary}`}>
                 Carrossel de Abertura (Hero Slides)
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className={`text-xs ${themeConfig.textMuted}`}>
                 Personalize os slides rotativos em tela cheia que recebem os visitantes do portal.
               </p>
             </div>

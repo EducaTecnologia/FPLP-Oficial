@@ -171,7 +171,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   const mainBg = isContrast ? 'bg-black' : isLight ? 'bg-slate-50' : 'bg-slate-900';
 
   return (
-    <div className={`min-h-screen ${containerBg} flex flex-col antialiased selection:bg-fplp-red selection:text-white transition-colors duration-200`}>
+    <div className={`min-h-screen ${containerBg} theme-${theme} flex flex-col antialiased selection:bg-fplp-red selection:text-white transition-colors duration-200`}>
       {/* Top Bar for Mobile and Tablet */}
       <header className={`lg:hidden ${headerBg} px-4 py-3 flex items-center justify-between sticky top-0 z-40`}>
         <div className="flex items-center gap-3">

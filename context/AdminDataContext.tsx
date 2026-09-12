@@ -744,7 +744,7 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         return saved;
       }
     } catch (e) {}
-    return 'dark';
+    return 'light';
   });
 
   const setTheme = (newTheme: 'light' | 'dark' | 'contrast') => {
