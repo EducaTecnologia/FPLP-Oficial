@@ -129,12 +129,6 @@ const Home: React.FC = () => {
              </div>
           </div>
 
-          {/* Right Label - Fixed alignment to right margin */}
-          <div className="hidden lg:block shrink-0">
-            <div className="text-[9px] font-bold uppercase tracking-[0.3em] opacity-30">
-              Portal Oficial
-            </div>
-          </div>
 
         </div>
       </div>
