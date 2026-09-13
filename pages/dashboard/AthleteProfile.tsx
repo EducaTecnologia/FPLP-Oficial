@@ -336,7 +336,7 @@ export const AthleteProfile: React.FC<AthleteProfileProps> = ({
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
             <button
               onClick={onOpenCardModal}
-              className="flex items-center space-x-2 px-4 py-2.5 rounded-2xl bg-fplp-red hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-red-950/30 transition-all hover:scale-[1.02] active:scale-95"
+              className="flex items-center space-x-2 px-4 py-2.5 rounded-2xl bg-fplp-red hover:bg-fplp-red-600 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-red-950/30 transition-all hover:scale-[1.02] active:scale-95"
             >
               <QrCode size={16} />
               <span>Abrir Carteira Digital FPLP</span>
@@ -395,7 +395,7 @@ export const AthleteProfile: React.FC<AthleteProfileProps> = ({
               onClick={() => setActiveProfileTab('professional')}
               className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center space-x-2 transition-all ${
                 activeProfileTab === 'professional'
-                  ? 'bg-blue-600 text-white shadow-md'
+                  ? 'bg-fplp-blue text-white shadow-md'
                   : 'text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -673,7 +673,7 @@ export const AthleteProfile: React.FC<AthleteProfileProps> = ({
 
                 <button
                   onClick={() => handlePrintCurriculum('profissional')}
-                  className="flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-xs transition-all"
+                  className="flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-fplp-blue hover:bg-fplp-blue-600 text-white shadow-xs transition-all"
                 >
                   <FileText size={14} />
                   <span>Exportar Currículo PDF</span>
@@ -744,7 +744,7 @@ export const AthleteProfile: React.FC<AthleteProfileProps> = ({
                 <button
                   type="button"
                   onClick={() => handleOpenAdd('education')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all shadow-xs active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-bold transition-all shadow-xs active:scale-95"
                 >
                   <Plus size={13} />
                   <span>Adicionar</span>
@@ -771,7 +771,7 @@ export const AthleteProfile: React.FC<AthleteProfileProps> = ({
                         <div className="flex items-center gap-2">
                           <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-md ${
                             edu.status === 'in_progress' 
-                              ? 'bg-blue-600 text-white shadow-xs' 
+                              ? 'bg-fplp-blue text-white shadow-xs' 
                               : 'bg-emerald-600 text-white'
                           }`}>
                             {edu.status === 'in_progress' ? 'Em Andamento' : 'Concluído'}
@@ -858,7 +858,7 @@ export const AthleteProfile: React.FC<AthleteProfileProps> = ({
                 <button
                   type="button"
                   onClick={() => handleOpenAdd('experience')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-fplp-red hover:bg-red-700 text-white text-xs font-bold transition-all shadow-xs active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-fplp-red hover:bg-fplp-red-600 text-white text-xs font-bold transition-all shadow-xs active:scale-95"
                 >
                   <Plus size={13} />
                   <span>Adicionar</span>

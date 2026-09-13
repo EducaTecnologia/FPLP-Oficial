@@ -244,7 +244,7 @@ Os atletas e agremiações filiadas podem acompanhar os editais, cronogramas de 
             <div className="flex items-center gap-3 shrink-0">
               <button 
                 onClick={() => navigate('/filiacao')}
-                className="bg-fplp-red hover:bg-red-700 text-white font-bold text-xs uppercase px-5 py-2.5 rounded-xl transition-all shadow-md"
+                className="bg-fplp-red hover:bg-fplp-red-600 text-white font-bold text-xs uppercase px-5 py-2.5 rounded-xl transition-all shadow-md"
               >
                 Filie-se à FPLP
               </button>

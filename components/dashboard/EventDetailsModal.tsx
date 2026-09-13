@@ -212,7 +212,7 @@ export const EventDetailsModal: React.FC<EventDetailsModalProps> = ({
                 onRegister(event.id, event.category);
                 onClose();
               }}
-              className="px-5 py-2.5 rounded-xl bg-fplp-red hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
+              className="px-5 py-2.5 rounded-xl bg-fplp-red hover:bg-fplp-red-600 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
             >
               Confirmar Inscrição Gratuita
             </button>

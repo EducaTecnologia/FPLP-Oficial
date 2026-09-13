@@ -306,7 +306,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 });
                 setSlideModalOpen(true);
               }}
-              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-blue-800 transition-colors shadow-xs"
+              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-fplp-blue-600 transition-colors shadow-xs"
             >
               <Plus size={16} /> Novo Slide
             </button>
@@ -416,7 +416,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 });
                 setCompModalOpen(true);
               }}
-              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-blue-800 transition-colors shadow-xs"
+              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-fplp-blue-600 transition-colors shadow-xs"
             >
               <Plus size={16} /> Nova Competição
             </button>
@@ -598,7 +598,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
             {onNavigateTab && (
               <button
                 onClick={() => onNavigateTab('modalidades')}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-blue-800 transition-colors shadow-xs"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-fplp-blue-600 transition-colors shadow-xs"
               >
                 Gerenciar Todas as Modalidades <ChevronRight size={14} />
               </button>
@@ -616,7 +616,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
                   <div className="absolute top-3 left-3 flex items-center gap-2">
                     {mod.isPara && (
-                      <span className="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                      <span className="bg-fplp-blue text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
                         Paradesporto
                       </span>
                     )}
@@ -662,7 +662,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
             {onNavigateTab && (
               <button
                 onClick={() => onNavigateTab('competicoes')}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-blue-800 transition-colors shadow-xs"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-fplp-blue-600 transition-colors shadow-xs"
               >
                 Gerenciar Pontuações e Rankings <ChevronRight size={14} />
               </button>
@@ -753,7 +753,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 });
                 setVideoModalOpen(true);
               }}
-              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-blue-800 transition-colors shadow-xs"
+              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-fplp-blue-600 transition-colors shadow-xs"
             >
               <Plus size={16} /> Novo Vídeo
             </button>
@@ -847,7 +847,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 });
                 setPartnerModalOpen(true);
               }}
-              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-blue-800 transition-colors shadow-xs"
+              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-fplp-blue-600 transition-colors shadow-xs"
             >
               <Plus size={16} /> Novo Parceiro / Link
             </button>
@@ -989,7 +989,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-blue-800"
+                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-fplp-blue-600"
                 >
                   Salvar Slide
                 </button>
@@ -1101,7 +1101,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-blue-800"
+                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-fplp-blue-600"
                 >
                   Salvar Competição
                 </button>
@@ -1255,7 +1255,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-blue-800"
+                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-fplp-blue-600"
                 >
                   Salvar
                 </button>

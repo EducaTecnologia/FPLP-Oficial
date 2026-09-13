@@ -55,12 +55,12 @@ export const DashboardBottomNav: React.FC<DashboardBottomNavProps> = ({
                   ? theme === 'contrast'
                     ? 'bg-yellow-400 text-black font-black'
                     : theme === 'dark'
-                      ? 'bg-white/10 text-white'
-                      : 'bg-red-50 text-fplp-red'
+                      ? 'bg-fplp-red text-white shadow-md'
+                      : 'bg-fplp-red/10 text-fplp-red'
                   : theme === 'contrast'
                     ? 'text-yellow-400/70 hover:text-yellow-300'
                     : theme === 'dark'
-                      ? 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                      ? 'text-gray-400 hover:text-white hover:bg-white/5'
                       : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
               }`}
               title={item.label}

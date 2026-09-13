@@ -223,7 +223,7 @@ export const SupportMessages: React.FC<SupportMessagesProps> = ({
               />
               <button
                 type="submit"
-                className="p-3 rounded-xl bg-fplp-red hover:bg-red-700 text-white transition-all shadow-md active:scale-95 shrink-0"
+                className="p-3 rounded-xl bg-fplp-red hover:bg-fplp-red-600 text-white transition-all shadow-md active:scale-95 shrink-0"
                 title="Enviar Mensagem"
               >
                 <Send size={16} />

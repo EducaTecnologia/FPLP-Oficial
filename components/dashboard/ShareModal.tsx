@@ -105,7 +105,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             />
             <button
               onClick={handleCopy}
-              className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all shrink-0 flex items-center gap-1 shadow-sm"
+              className="px-3.5 py-2 rounded-xl bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-bold transition-all shrink-0 flex items-center gap-1 shadow-sm"
             >
               {copied ? <Check size={14} className="text-emerald-300" /> : <Copy size={14} />}
               <span>{copied ? 'Copiado!' : 'Copiar'}</span>
@@ -127,7 +127,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
           <button
             onClick={handleNativeShare}
-            className="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl bg-fplp-red hover:bg-red-700 text-white text-xs font-bold transition-colors shadow-sm"
+            className="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl bg-fplp-red hover:bg-fplp-red-600 text-white text-xs font-bold transition-colors shadow-sm"
           >
             <Share2 size={16} />
             <span>Mais Opções</span>

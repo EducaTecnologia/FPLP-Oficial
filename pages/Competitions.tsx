@@ -60,7 +60,7 @@ const Competitions: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                       <a href="#/filiacao" className="bg-fplp-blue text-white px-6 py-2.5 rounded-full font-bold text-xs uppercase hover:bg-blue-800 transition-all shadow-sm">
+                       <a href="#/filiacao" className="bg-fplp-blue text-white px-6 py-2.5 rounded-full font-bold text-xs uppercase hover:bg-fplp-blue-600 transition-all shadow-sm">
                          Inscrever Atleta
                        </a>
                     </div>

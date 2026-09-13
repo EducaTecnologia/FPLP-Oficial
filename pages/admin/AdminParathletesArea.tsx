@@ -150,7 +150,7 @@ export const AdminParathletesArea: React.FC<AdminParathletesAreaProps> = ({ onSh
           <Link
             to="/dashboard"
             target="_blank"
-            className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-all shadow-lg shadow-blue-600/25 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
+            className="px-4 py-2.5 bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-bold rounded-xl transition-all shadow-lg shadow-blue-600/25 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
           >
             <ExternalLink size={16} />
             <span>Emular Área do Paratleta</span>
@@ -329,7 +329,7 @@ export const AdminParathletesArea: React.FC<AdminParathletesAreaProps> = ({ onSh
               onClick={() => setActiveSubTab('classificacao')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === 'classificacao'
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                  ? 'bg-fplp-blue text-white shadow-md shadow-blue-600/20'
                   : 'text-slate-400 hover:text-white hover:bg-slate-900'
               }`}
             >
@@ -341,7 +341,7 @@ export const AdminParathletesArea: React.FC<AdminParathletesAreaProps> = ({ onSh
               onClick={() => setActiveSubTab('laudos')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === 'laudos'
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                  ? 'bg-fplp-blue text-white shadow-md shadow-blue-600/20'
                   : 'text-slate-400 hover:text-white hover:bg-slate-900'
               }`}
             >
@@ -353,7 +353,7 @@ export const AdminParathletesArea: React.FC<AdminParathletesAreaProps> = ({ onSh
               onClick={() => setActiveSubTab('emergencia')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === 'emergencia'
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                  ? 'bg-fplp-blue text-white shadow-md shadow-blue-600/20'
                   : 'text-slate-400 hover:text-white hover:bg-slate-900'
               }`}
             >
@@ -365,7 +365,7 @@ export const AdminParathletesArea: React.FC<AdminParathletesAreaProps> = ({ onSh
               onClick={() => setActiveSubTab('financeiro')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === 'financeiro'
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                  ? 'bg-fplp-blue text-white shadow-md shadow-blue-600/20'
                   : 'text-slate-400 hover:text-white hover:bg-slate-900'
               }`}
             >
@@ -377,7 +377,7 @@ export const AdminParathletesArea: React.FC<AdminParathletesAreaProps> = ({ onSh
               onClick={() => setActiveSubTab('profissional')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === 'profissional'
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                  ? 'bg-fplp-blue text-white shadow-md shadow-blue-600/20'
                   : 'text-slate-400 hover:text-white hover:bg-slate-900'
               }`}
             >
@@ -389,7 +389,7 @@ export const AdminParathletesArea: React.FC<AdminParathletesAreaProps> = ({ onSh
               onClick={() => setActiveSubTab('comunicados')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === 'comunicados'
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                  ? 'bg-fplp-blue text-white shadow-md shadow-blue-600/20'
                   : 'text-slate-400 hover:text-white hover:bg-slate-900'
               }`}
             >
@@ -452,7 +452,7 @@ export const AdminParathletesArea: React.FC<AdminParathletesAreaProps> = ({ onSh
                   </div>
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg"
+                    className="px-4 py-2 bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-bold rounded-lg"
                   >
                     Salvar Alteração de Classe
                   </button>
@@ -530,7 +530,7 @@ export const AdminParathletesArea: React.FC<AdminParathletesAreaProps> = ({ onSh
 
                 <button
                   onClick={() => setDocModalOpen(true)}
-                  className="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow"
+                  className="px-3.5 py-2 bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow"
                 >
                   <Plus size={15} />
                   <span>Anexar Laudo Homologado</span>
@@ -815,7 +815,7 @@ export const AdminParathletesArea: React.FC<AdminParathletesAreaProps> = ({ onSh
 
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl flex items-center gap-2 transition-all shadow-md"
+                  className="px-5 py-2.5 bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-bold rounded-xl flex items-center gap-2 transition-all shadow-md"
                 >
                   <Send size={15} />
                   <span>Despachar Notificação ao Paratleta</span>
@@ -880,7 +880,7 @@ export const AdminParathletesArea: React.FC<AdminParathletesAreaProps> = ({ onSh
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl"
+                  className="px-5 py-2 bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-bold rounded-xl"
                 >
                   Homologar & Salvar
                 </button>

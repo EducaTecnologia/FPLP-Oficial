@@ -119,7 +119,7 @@ export const MessagesSupport: React.FC<MessagesSupportProps> = ({
           }`}>
             <div className="flex items-center space-x-3">
               <div className="relative">
-                <div className="p-2.5 rounded-xl bg-blue-600 text-white">
+                <div className="p-2.5 rounded-xl bg-fplp-blue text-white">
                   <Headphones size={20} />
                 </div>
                 <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-white"></span>
@@ -183,7 +183,7 @@ export const MessagesSupport: React.FC<MessagesSupportProps> = ({
             />
             <button
               type="submit"
-              className="p-2.5 rounded-xl bg-fplp-red hover:bg-red-700 text-white transition-all shadow-md shrink-0 active:scale-95"
+              className="p-2.5 rounded-xl bg-fplp-red hover:bg-fplp-red-600 text-white transition-all shadow-md shrink-0 active:scale-95"
               title="Enviar mensagem"
             >
               <Send size={16} />

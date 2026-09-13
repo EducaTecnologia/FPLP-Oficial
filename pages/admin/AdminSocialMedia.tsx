@@ -408,7 +408,7 @@ export const AdminSocialMedia: React.FC<AdminSocialMediaProps> = ({ onShowToast 
                       <span 
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                           item.showInHeader 
-                            ? (themeConfig.isContrast ? 'bg-blue-600 text-white' : 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30') 
+                            ? (themeConfig.isContrast ? 'bg-fplp-blue text-white' : 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30') 
                             : (themeConfig.isContrast ? 'bg-black text-slate-400 border-slate-700' : 'bg-slate-200 dark:bg-slate-800 text-slate-500 border-slate-300 dark:border-slate-700')
                         }`}
                         title="Exibir no cabeçalho"

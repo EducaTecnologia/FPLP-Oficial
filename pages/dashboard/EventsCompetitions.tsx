@@ -231,7 +231,7 @@ export const EventsCompetitions: React.FC<EventsCompetitionsProps> = ({
                 {isOpen && (
                   <button
                     onClick={() => onRegisterEvent(evt.id)}
-                    className="flex-1 sm:flex-initial px-4 py-2.5 bg-fplp-red hover:bg-red-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95 flex items-center justify-center space-x-1.5"
+                    className="flex-1 sm:flex-initial px-4 py-2.5 bg-fplp-red hover:bg-fplp-red-600 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95 flex items-center justify-center space-x-1.5"
                   >
                     <Flame size={15} />
                     <span>Inscrição em 1-Clique</span>

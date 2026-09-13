@@ -65,20 +65,100 @@
     <meta itemprop="image" content="https://lh3.googleusercontent.com/d/1yzWLoH_4j_wpv4UAFfEMDv1Blm19Ww9Q">
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      // Cores da marca no Tailwind CDN (habilita hover:/focus:/bg-*/ring-*/opacity)
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'fplp-red': {
+                DEFAULT: '#D32F2F',
+                50: '#FFEBEE',
+                100: '#FFCDD2',
+                200: '#EF9A9A',
+                300: '#E57373',
+                400: '#EF5350',
+                500: '#D32F2F',
+                600: '#C62828',
+                700: '#B71C1C',
+                800: '#8E0000',
+                900: '#5F0000',
+              },
+              'fplp-blue': {
+                DEFAULT: '#0D47A1',
+                50: '#E3F2FD',
+                100: '#BBDEFB',
+                200: '#90CAF9',
+                300: '#64B5F6',
+                400: '#42A5F5',
+                500: '#0D47A1',
+                600: '#0A3A82',
+                700: '#08306B',
+                800: '#062654',
+                900: '#041B3A',
+              },
+            },
+          },
+        },
+      };
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --fplp-red: #D32F2F;
+            --fplp-blue: #0D47A1;
+            --fplp-selection-bg: rgba(13, 71, 161, 0.28);
+            --fplp-selection-color: #0B1329;
+            --fplp-accent: #0D47A1;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
+            accent-color: var(--fplp-accent);
         }
         h1, h2, h3, .font-oswald {
             font-family: 'Oswald', sans-serif;
         }
+
+        /* Seleção de texto */
+        ::selection {
+            background-color: var(--fplp-selection-bg);
+            color: var(--fplp-selection-color);
+        }
+        ::-moz-selection {
+            background-color: var(--fplp-selection-bg);
+            color: var(--fplp-selection-color);
+        }
+
+        /* Fallbacks de marca (caso classes utilitárias falhem) */
         .bg-fplp-red { background-color: #D32F2F; }
         .text-fplp-red { color: #D32F2F; }
         .bg-fplp-blue { background-color: #0D47A1; }
         .text-fplp-blue { color: #0D47A1; }
         .border-fplp-red { border-color: #D32F2F; }
         .border-fplp-blue { border-color: #0D47A1; }
+        .hover\:bg-fplp-red:hover { background-color: #C62828; }
+        .hover\:bg-fplp-blue:hover { background-color: #0A3A82; }
+        .hover\:text-fplp-red:hover { color: #C62828; }
+        .hover\:text-fplp-blue:hover { color: #0A3A82; }
+        .hover\:border-fplp-red:hover { border-color: #C62828; }
+        .hover\:border-fplp-blue:hover { border-color: #0A3A82; }
+        .focus\:border-fplp-red:focus { border-color: #D32F2F; }
+        .focus\:border-fplp-blue:focus { border-color: #0D47A1; }
+        .focus\:ring-fplp-red:focus { --tw-ring-color: #D32F2F; }
+        .focus\:ring-fplp-blue:focus { --tw-ring-color: #0D47A1; }
+
+        /* Botões/links: feedback de hover e focus mais legível */
+        button:focus-visible,
+        a:focus-visible,
+        [role="tab"]:focus-visible,
+        [role="button"]:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 2px solid var(--fplp-blue);
+            outline-offset: 2px;
+        }
 
         @keyframes shine {
             100% {
@@ -126,16 +206,21 @@
             color-scheme: light;
             background-color: #f8fafc;
             color: #0f172a;
+            --fplp-selection-bg: rgba(13, 71, 161, 0.28);
+            --fplp-selection-color: #0B1329;
+            --fplp-accent: #0D47A1;
         }
         
-        /* 2. Dark Theme Global Font & Background Revision (Eliminates unreadable dark text) */
+        /* 2. Dark Theme */
         .theme-dark {
             color-scheme: dark;
             background-color: #0b1329 !important;
             color: #f8fafc !important;
+            --fplp-selection-bg: rgba(211, 47, 47, 0.45);
+            --fplp-selection-color: #ffffff;
+            --fplp-accent: #EF5350;
         }
 
-        /* Headings & Strong typography */
         .theme-dark h1,
         .theme-dark h2,
         .theme-dark h3,
@@ -145,7 +230,7 @@
             color: #ffffff !important;
         }
 
-        /* All shades of dark text forced to bright readable light colors in Dark Mode */
+        /* Tipografia neutra → clara (não mexe em badges/botões coloridos) */
         .theme-dark .text-gray-950,
         .theme-dark .text-slate-950,
         .theme-dark .text-black,
@@ -189,7 +274,58 @@
             color: #a0aec0 !important;
         }
 
-        /* Form Controls & Inputs in Dark Mode */
+        /* Preserva cores de marca e semânticas no dark */
+        .theme-dark .text-fplp-red,
+        .theme-dark .text-red-400,
+        .theme-dark .text-red-500,
+        .theme-dark .text-red-600,
+        .theme-dark .text-rose-300,
+        .theme-dark .text-rose-400,
+        .theme-dark .text-rose-500,
+        .theme-dark .text-rose-600 {
+            color: #f87171 !important;
+        }
+        .theme-dark .text-fplp-blue,
+        .theme-dark .text-blue-300,
+        .theme-dark .text-blue-400,
+        .theme-dark .text-blue-500,
+        .theme-dark .text-blue-600,
+        .theme-dark .text-blue-700 {
+            color: #60a5fa !important;
+        }
+        .theme-dark .text-emerald-300,
+        .theme-dark .text-emerald-400,
+        .theme-dark .text-emerald-500,
+        .theme-dark .text-emerald-600,
+        .theme-dark .text-emerald-700,
+        .theme-dark .text-green-400,
+        .theme-dark .text-green-500,
+        .theme-dark .text-green-600 {
+            color: #34d399 !important;
+        }
+        .theme-dark .text-amber-300,
+        .theme-dark .text-amber-400,
+        .theme-dark .text-amber-500,
+        .theme-dark .text-amber-600,
+        .theme-dark .text-amber-700,
+        .theme-dark .text-yellow-400,
+        .theme-dark .text-yellow-500 {
+            color: #fbbf24 !important;
+        }
+        .theme-dark .text-white,
+        .theme-dark button.text-white,
+        .theme-dark a.text-white,
+        .theme-dark .bg-fplp-red,
+        .theme-dark .bg-fplp-blue,
+        .theme-dark .bg-red-600,
+        .theme-dark .bg-blue-600,
+        .theme-dark .bg-emerald-600,
+        .theme-dark [class*="bg-fplp-"] .text-white,
+        .theme-dark [class*="bg-red-"] .text-white,
+        .theme-dark [class*="bg-blue-"] .text-white {
+            color: #ffffff !important;
+        }
+
         .theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),
         .theme-dark select,
         .theme-dark textarea {
@@ -208,25 +344,46 @@
             color: #ffffff !important;
         }
 
-        /* Background adaptations in Dark Mode */
-        .theme-dark .bg-white:not([data-keep-bg]):not(img):not(canvas):not(.badge-keep) {
+        .theme-dark .bg-white:not([data-keep-bg]):not(img):not(canvas):not(.badge-keep):not(button):not(a):not([role="tab"]):not([role="button"]) {
             background-color: #16203c !important;
-            color: #f8fafc !important;
         }
 
-        .theme-dark .bg-gray-50:not([data-keep-bg]),
-        .theme-dark .bg-slate-50:not([data-keep-bg]),
-        .theme-dark .bg-gray-100:not([data-keep-bg]),
-        .theme-dark .bg-slate-100:not([data-keep-bg]),
-        .theme-dark .bg-neutral-100:not([data-keep-bg]) {
+        .theme-dark .bg-gray-50:not([data-keep-bg]):not(button):not(a):not([role="tab"]),
+        .theme-dark .bg-slate-50:not([data-keep-bg]):not(button):not(a):not([role="tab"]),
+        .theme-dark .bg-gray-100:not([data-keep-bg]):not(button):not(a):not([role="tab"]),
+        .theme-dark .bg-slate-100:not([data-keep-bg]):not(button):not(a):not([role="tab"]),
+        .theme-dark .bg-neutral-100:not([data-keep-bg]):not(button):not(a):not([role="tab"]) {
             background-color: #0f172a !important;
-            color: #f1f5f9 !important;
         }
 
-        .theme-dark .bg-gray-200:not([data-keep-bg]),
-        .theme-dark .bg-slate-200:not([data-keep-bg]) {
+        .theme-dark .bg-gray-200:not([data-keep-bg]):not(button):not(a),
+        .theme-dark .bg-slate-200:not([data-keep-bg]):not(button):not(a) {
             background-color: #1e293b !important;
-            color: #f8fafc !important;
+        }
+
+        /* Badges claros no dark → fundo escuro com borda legível */
+        .theme-dark .bg-blue-50 {
+            background-color: rgba(37, 99, 235, 0.18) !important;
+            color: #93c5fd !important;
+        }
+        .theme-dark .bg-red-50,
+        .theme-dark .bg-rose-50 {
+            background-color: rgba(239, 68, 68, 0.18) !important;
+            color: #fca5a5 !important;
+        }
+        .theme-dark .bg-emerald-50,
+        .theme-dark .bg-green-50 {
+            background-color: rgba(16, 185, 129, 0.18) !important;
+            color: #6ee7b7 !important;
+        }
+        .theme-dark .bg-amber-50,
+        .theme-dark .bg-yellow-50 {
+            background-color: rgba(245, 158, 11, 0.18) !important;
+            color: #fcd34d !important;
+        }
+        .theme-dark .bg-purple-50 {
+            background-color: rgba(168, 85, 247, 0.18) !important;
+            color: #d8b4fe !important;
         }
 
         .theme-dark .border-gray-50,
@@ -245,7 +402,6 @@
             border-color: #2a374f !important;
         }
 
-        /* Tables in Dark Mode */
         .theme-dark table th {
             background-color: #0f172a !important;
             color: #94a3b8 !important;
@@ -255,11 +411,20 @@
             border-color: #2a374f !important;
         }
 
-        /* 3. High Contrast Global Styles (WCAG 2.1 AAA / e-MAG Compliance) */
+        .theme-dark button:focus-visible,
+        .theme-dark a:focus-visible,
+        .theme-dark [role="tab"]:focus-visible {
+            outline-color: #EF5350;
+        }
+
+        /* 3. High Contrast — sem destruir botões/badges coloridos */
         .theme-contrast {
             color-scheme: dark;
             background-color: #000000 !important;
             color: #FFFF00 !important;
+            --fplp-selection-bg: #FFFF00;
+            --fplp-selection-color: #000000;
+            --fplp-accent: #FFFF00;
         }
 
         .theme-contrast h1,
@@ -269,8 +434,6 @@
         .theme-contrast h5,
         .theme-contrast h6,
         .theme-contrast p,
-        .theme-contrast span,
-        .theme-contrast div,
         .theme-contrast label,
         .theme-contrast li,
         .theme-contrast td,
@@ -278,10 +441,7 @@
             color: #FFFF00 !important;
         }
 
-        .theme-contrast * {
-            border-color: #FFFF00 !important;
-        }
-
+        /* NÃO força amarelo em todos os spans/divs (quebrava botões e badges) */
         .theme-contrast .text-gray-900,
         .theme-contrast .text-slate-900,
         .theme-contrast .text-gray-800,
@@ -293,21 +453,37 @@
         .theme-contrast .text-gray-500,
         .theme-contrast .text-slate-500,
         .theme-contrast .text-gray-400,
-        .theme-contrast .text-slate-400 {
+        .theme-contrast .text-slate-400,
+        .theme-contrast .text-gray-300,
+        .theme-contrast .text-slate-300 {
             color: #FFFF00 !important;
         }
 
         .theme-contrast .bg-white,
-        .theme-contrast .bg-slate-900,
-        .theme-contrast .bg-slate-950,
-        .theme-contrast .bg-slate-800,
-        .theme-contrast .bg-gray-50,
         .theme-contrast .bg-slate-50,
-        .theme-contrast .bg-gray-100,
+        .theme-contrast .bg-gray-50,
         .theme-contrast .bg-slate-100,
-        .theme-contrast .bg-gray-200 {
+        .theme-contrast .bg-gray-100,
+        .theme-contrast .bg-slate-200,
+        .theme-contrast .bg-gray-200,
+        .theme-contrast .bg-slate-800,
+        .theme-contrast .bg-slate-900,
+        .theme-contrast .bg-slate-950 {
             background-color: #000000 !important;
             color: #FFFF00 !important;
+            border-color: #FFFF00 !important;
+        }
+
+        /* Cards/containers neutros */
+        .theme-contrast .border-gray-50,
+        .theme-contrast .border-gray-100,
+        .theme-contrast .border-gray-200,
+        .theme-contrast .border-gray-300,
+        .theme-contrast .border-slate-100,
+        .theme-contrast .border-slate-200,
+        .theme-contrast .border-slate-300,
+        .theme-contrast .border-slate-700,
+        .theme-contrast .border-slate-800 {
             border-color: #FFFF00 !important;
         }
 
@@ -324,8 +500,65 @@
             color: #fef08a !important;
         }
 
-        .theme-contrast a {
+        .theme-contrast a:not(button):not([class*="bg-"]) {
             text-decoration: underline !important;
+            color: #FFFF00 !important;
+        }
+
+        /* Botões e badges coloridos: texto branco legível */
+        .theme-contrast .bg-fplp-red,
+        .theme-contrast .bg-fplp-blue,
+        .theme-contrast .bg-red-500,
+        .theme-contrast .bg-red-600,
+        .theme-contrast .bg-red-700,
+        .theme-contrast .bg-blue-500,
+        .theme-contrast .bg-blue-600,
+        .theme-contrast .bg-blue-700,
+        .theme-contrast .bg-emerald-500,
+        .theme-contrast .bg-emerald-600,
+        .theme-contrast .bg-amber-400,
+        .theme-contrast .bg-amber-500,
+        .theme-contrast .bg-yellow-400,
+        .theme-contrast .bg-purple-600,
+        .theme-contrast .bg-rose-600,
+        .theme-contrast button.bg-fplp-red,
+        .theme-contrast button.bg-fplp-blue,
+        .theme-contrast a.bg-fplp-red,
+        .theme-contrast a.bg-fplp-blue {
+            color: #ffffff !important;
+            border-color: #ffffff !important;
+        }
+        .theme-contrast .bg-yellow-400,
+        .theme-contrast .bg-amber-400 {
+            color: #000000 !important;
+            border-color: #ffffff !important;
+        }
+        .theme-contrast .text-white {
+            color: #ffffff !important;
+        }
+        .theme-contrast .text-black {
+            color: #000000 !important;
+        }
+        .theme-contrast .text-fplp-red {
+            color: #FF5252 !important;
+        }
+        .theme-contrast .text-fplp-blue {
+            color: #82B1FF !important;
+        }
+
+        /* Abas/tabs ativas: contraste alto sem amarelo forçado em tudo */
+        .theme-contrast [role="tab"][aria-selected="true"],
+        .theme-contrast button[aria-selected="true"] {
+            background-color: #FFFF00 !important;
+            color: #000000 !important;
+            border-color: #ffffff !important;
+        }
+
+        .theme-contrast button:focus-visible,
+        .theme-contrast a:focus-visible,
+        .theme-contrast [role="tab"]:focus-visible {
+            outline: 3px solid #FFFF00;
+            outline-offset: 2px;
         }
 
         /* Mobile viewport overflow protection */

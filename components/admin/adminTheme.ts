@@ -99,14 +99,14 @@ export const getAdminTheme = (theme: AdminThemeMode = 'light'): AdminThemeConfig
       tableHeader: 'bg-slate-950 text-slate-200 border-b border-slate-800 font-semibold',
       tableRow: 'bg-slate-900/80 text-slate-200 border-b border-slate-800/60',
       tableRowHover: 'hover:bg-slate-800/60',
-      btnPrimary: 'bg-fplp-red text-white hover:bg-red-600 shadow-sm shadow-red-900/30 font-bold',
+      btnPrimary: 'bg-fplp-red text-white hover:bg-fplp-red-600 shadow-sm shadow-red-900/30 font-bold',
       btnSecondary: 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 font-semibold',
       btnDanger: 'bg-rose-950/60 text-rose-300 hover:bg-rose-900/80 border border-rose-800/60 font-semibold',
       btnOutline: 'bg-transparent text-slate-300 border border-slate-700 hover:bg-slate-800 hover:text-white',
       badgeNeutral: 'bg-slate-800 text-slate-300 border border-slate-700',
       badgeSuccess: 'bg-emerald-950/60 text-emerald-300 border border-emerald-800/60',
       badgeWarning: 'bg-amber-950/60 text-amber-300 border border-amber-800/60',
-      badgeInfo: 'bg-blue-950/60 text-blue-300 border border-blue-800/60',
+      badgeInfo: 'bg-fplp-blue/20 text-blue-300 border border-fplp-blue/40',
     };
   }
 
@@ -130,13 +130,13 @@ export const getAdminTheme = (theme: AdminThemeMode = 'light'): AdminThemeConfig
     tableHeader: 'bg-slate-50 text-slate-700 border-b border-slate-200 font-semibold',
     tableRow: 'bg-white text-slate-900 border-b border-slate-100',
     tableRowHover: 'hover:bg-slate-50/80',
-    btnPrimary: 'bg-fplp-red text-white hover:bg-red-700 shadow-xs font-bold',
+    btnPrimary: 'bg-fplp-red text-white hover:bg-fplp-red-600 shadow-xs font-bold',
     btnSecondary: 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 font-semibold',
     btnDanger: 'bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 font-semibold',
     btnOutline: 'bg-transparent text-slate-700 border border-slate-300 hover:bg-slate-50',
     badgeNeutral: 'bg-slate-100 text-slate-700 border border-slate-200',
     badgeSuccess: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
     badgeWarning: 'bg-amber-50 text-amber-700 border border-amber-200',
-    badgeInfo: 'bg-blue-50 text-blue-700 border border-blue-200',
+    badgeInfo: 'bg-fplp-blue/10 text-fplp-blue border border-fplp-blue/20',
   };
 };

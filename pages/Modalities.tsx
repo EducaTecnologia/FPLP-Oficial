@@ -42,7 +42,7 @@ const Modalities: React.FC = () => {
               </div>
 
               <div className="p-6 pt-0 flex flex-col">
-                <Link to="/filiacao" className="w-full py-2.5 bg-fplp-blue text-white font-bold text-xs uppercase rounded-lg hover:bg-blue-800 transition-colors flex justify-between items-center px-4 shadow-sm">
+                <Link to="/filiacao" className="w-full py-2.5 bg-fplp-blue text-white font-bold text-xs uppercase rounded-lg hover:bg-fplp-blue-600 transition-colors flex justify-between items-center px-4 shadow-sm">
                   Filiação de Atletas e Clubes <ChevronRight size={14} />
                 </Link>
               </div>

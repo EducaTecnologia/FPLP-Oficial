@@ -580,7 +580,7 @@ export const SettingsSupport: React.FC<SettingsSupportProps> = ({
               <button
                 onClick={handleZoomIn}
                 disabled={fontSizeLevel >= 2}
-                className="py-3 rounded-2xl bg-fplp-red hover:bg-red-700 disabled:opacity-40 text-white text-xs font-bold flex items-center justify-center space-x-2 transition-all shadow-md active:scale-95"
+                className="py-3 rounded-2xl bg-fplp-red hover:bg-fplp-red-600 disabled:opacity-40 text-white text-xs font-bold flex items-center justify-center space-x-2 transition-all shadow-md active:scale-95"
               >
                 <ZoomIn size={16} />
                 <span>Aumentar Fonte (A+)</span>
@@ -655,7 +655,7 @@ export const SettingsSupport: React.FC<SettingsSupportProps> = ({
           }`}>
             <div className="flex items-center space-x-3">
               <div className="relative">
-                <div className="p-2.5 rounded-xl bg-blue-600 text-white">
+                <div className="p-2.5 rounded-xl bg-fplp-blue text-white">
                   <Headphones size={20} />
                 </div>
                 <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-white"></span>
@@ -821,7 +821,7 @@ export const SettingsSupport: React.FC<SettingsSupportProps> = ({
             <button
               type="submit"
               disabled={!inputText.trim() && !selectedAttachment}
-              className="p-2.5 rounded-xl bg-fplp-red hover:bg-red-700 disabled:opacity-40 text-white transition-all shadow-md active:scale-95"
+              className="p-2.5 rounded-xl bg-fplp-red hover:bg-fplp-red-600 disabled:opacity-40 text-white transition-all shadow-md active:scale-95"
               title="Enviar mensagem"
             >
               <Send size={16} />

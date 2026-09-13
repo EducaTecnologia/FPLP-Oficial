@@ -236,7 +236,7 @@ export const MedicalClassification: React.FC<MedicalClassificationProps> = ({
                 </button>
                 <button
                   onClick={handleDownloadReport}
-                  className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
+                  className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
                 >
                   <Download size={16} />
                   <span>Baixar Laudo (PDF)</span>
@@ -534,7 +534,7 @@ export const MedicalClassification: React.FC<MedicalClassificationProps> = ({
               <button
                 type="submit"
                 disabled={isUploading}
-                className="w-full py-3 rounded-xl bg-fplp-red hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 shadow-md active:scale-95 flex items-center justify-center space-x-2"
+                className="w-full py-3 rounded-xl bg-fplp-red hover:bg-fplp-red-600 text-white text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 shadow-md active:scale-95 flex items-center justify-center space-x-2"
               >
                 <UploadCloud size={16} />
                 <span>{isUploading ? 'Processando Laudo...' : 'Salvar e Anexar ao Vault'}</span>
@@ -573,7 +573,7 @@ export const MedicalClassification: React.FC<MedicalClassificationProps> = ({
 
             <button
               onClick={onOpenEditEmergency}
-              className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-fplp-red hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm active:scale-95"
+              className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-fplp-red hover:bg-fplp-red-600 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm active:scale-95"
             >
               <Edit3 size={15} />
               <span>Editar Ficha</span>

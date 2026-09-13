@@ -100,7 +100,7 @@ const Federation: React.FC = () => {
                  </div>
                  <Link 
                    to="/contato" 
-                   className="w-full text-center bg-fplp-blue text-white py-3 rounded-lg font-bold uppercase text-xs hover:bg-blue-800 transition-colors shadow-sm"
+                   className="w-full text-center bg-fplp-blue text-white py-3 rounded-lg font-bold uppercase text-xs hover:bg-fplp-blue-600 transition-colors shadow-sm"
                  >
                    Acessar Canal de Ouvidoria
                  </Link>

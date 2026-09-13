@@ -545,7 +545,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                       type="button"
                       onClick={() => fetchAddressByCep()}
                       disabled={isFetchingCep}
-                      className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-fplp-red hover:bg-red-700 disabled:opacity-50 text-white text-xs font-black uppercase tracking-wider transition-all shadow-sm active:scale-95 shrink-0"
+                      className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-fplp-red hover:bg-fplp-red-600 disabled:opacity-50 text-white text-xs font-black uppercase tracking-wider transition-all shadow-sm active:scale-95 shrink-0"
                       title="Buscar dados do CEP"
                     >
                       {isFetchingCep ? (
@@ -790,7 +790,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
             </button>
             <button
               type="submit"
-              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-fplp-red hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-red-950/40 active:scale-95"
+              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-fplp-red hover:bg-fplp-red-600 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-red-950/40 active:scale-95"
             >
               <Save size={16} />
               <span>Salvar Alterações</span>

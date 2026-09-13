@@ -476,7 +476,7 @@ const Affiliation: React.FC = () => {
                 </p>
                 <button
                   onClick={() => startCheckout('athlete')}
-                  className="w-full bg-fplp-blue text-white py-4 rounded font-oswald font-bold uppercase hover:bg-blue-800 transition-colors"
+                  className="w-full bg-fplp-blue text-white py-4 rounded font-oswald font-bold uppercase hover:bg-fplp-blue-600 transition-colors"
                 >
                   Iniciar Filiação Atleta
                 </button>
@@ -508,7 +508,7 @@ const Affiliation: React.FC = () => {
                 </h4>
                 <button
                   onClick={() => startCheckout('entity')}
-                  className="w-full bg-fplp-red text-white py-4 rounded font-oswald font-bold uppercase hover:bg-red-700 transition-colors"
+                  className="w-full bg-fplp-red text-white py-4 rounded font-oswald font-bold uppercase hover:bg-fplp-red-600 transition-colors"
                 >
                   Iniciar Filiação Entidade
                 </button>
