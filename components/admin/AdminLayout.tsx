@@ -28,7 +28,9 @@ import {
   CalendarDays,
   Sun,
   Moon,
-  Zap
+  Zap,
+  UserPlus,
+  FileEdit
 } from 'lucide-react';
 import { LOGO_URL } from '../../constants';
 import { useAdminData } from '../../context/AdminDataContext';
@@ -98,6 +100,20 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           icon: Mail, 
           badge: unreadMessagesCount > 0 ? unreadMessagesCount : null, 
           badgeColor: 'bg-fplp-red' 
+        },
+        {
+          id: 'filiacoes',
+          label: 'Filiações',
+          sublabel: 'Solicitações do site',
+          icon: UserPlus,
+          badge: null,
+        },
+        {
+          id: 'conteudo-paginas',
+          label: 'Páginas CMS',
+          sublabel: 'Filiação & Paradesporto',
+          icon: FileEdit,
+          badge: null,
         }
       ]
     },

@@ -16,8 +16,9 @@ import { AdminGallery } from './AdminGallery';
 import { AdminContact } from './AdminContact';
 import { AdminAthletes } from './AdminAthletes';
 import { AdminSocialMedia } from './AdminSocialMedia';
-import { AdminParathletesArea } from './AdminParathletesArea';
 import { AdminSettings } from './AdminSettings';
+import { AdminAffiliation } from './AdminAffiliation';
+import { AdminPageContent } from './AdminPageContent';
 import { Toast, ToastMessage } from '../../components/dashboard/Toast';
 
 export const AdminPlatform: React.FC = () => {
@@ -53,6 +54,10 @@ export const AdminPlatform: React.FC = () => {
         return <AdminGallery onShowToast={showToast} />;
       case 'contato':
         return <AdminContact onShowToast={showToast} />;
+      case 'filiacoes':
+        return <AdminAffiliation onShowToast={showToast} />;
+      case 'conteudo-paginas':
+        return <AdminPageContent onShowToast={showToast} />;
       
       // Gestão do Atleta & Paratleta (6 Módulos com telas individuais)
       case 'atleta-visao-geral':

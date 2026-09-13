@@ -19,6 +19,8 @@ import Register from './pages/Register';
 import { AthleteDashboard } from './pages/dashboard/AthleteDashboard';
 import { AdminPlatform } from './pages/admin/AdminPlatform';
 import { AdminDataProvider } from './context/AdminDataContext';
+import { AuthProvider } from './context/AuthContext';
+import { ProtectedRoute } from './components/ProtectedRoute';
 
 // Component to handle scroll to top and dynamic Open Graph / WhatsApp metadata update on navigation
 const PageMetaSync = () => {
@@ -133,48 +135,73 @@ const PageMetaSync = () => {
 
 const App: React.FC = () => {
   return (
-    <AdminDataProvider>
-      <Router>
-        <PageMetaSync />
-        <Routes>
-          {/* Rota da Plataforma Administrativa (Gestão do Site e dos Paratletas) */}
-          <Route path="/admin" element={<AdminPlatform />} />
+    <AuthProvider>
+      <AdminDataProvider>
+        <Router>
+          <PageMetaSync />
+          <Routes>
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute requireAdmin>
+                  <AdminPlatform />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Rota de Login/Auth sem Layout (Header/Footer) */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/esqueceu-senha" element={<ForgotPassword />} />
-          <Route path="/cadastro" element={<Register />} />
-          
-          {/* Rota do Dashboard do Paratleta (Painel com Layout Próprio Acessível) */}
-          <Route path="/dashboard" element={<AthleteDashboard />} />
-          <Route path="/area-paratleta" element={<AthleteDashboard />} />
-          <Route path="/area-atleta" element={<AthleteDashboard />} />
-          
-          {/* Rotas com Layout Padrão */}
-          <Route path="*" element={
-            <Layout>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/federacao" element={<Federation />} />
-                <Route path="/modalidades" element={<Modalities />} />
-                <Route path="/competicoes" element={<Competitions />} />
-                <Route path="/paradesporto" element={<ParaSports />} />
-                <Route path="/filiacao" element={<Affiliation />} />
-                <Route path="/noticias" element={<NewsListing />} />
-                <Route path="/noticias/:id" element={<NewsDetail />} />
-                <Route path="/galeria" element={<Gallery />} />
-                <Route path="/contato" element={<Contact />} />
-                <Route path="/privacidade" element={<Legal type="privacy" />} />
-                <Route path="/lgpd" element={<Legal type="lgpd" />} />
-                <Route path="/termos" element={<Legal type="terms" />} />
-                {/* Fallback para Home */}
-                <Route path="*" element={<Home />} />
-              </Routes>
-            </Layout>
-          } />
-        </Routes>
-      </Router>
-    </AdminDataProvider>
+            <Route path="/login" element={<Login />} />
+            <Route path="/esqueceu-senha" element={<ForgotPassword />} />
+            <Route path="/cadastro" element={<Register />} />
+
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <AthleteDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/area-paratleta"
+              element={
+                <ProtectedRoute>
+                  <AthleteDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/area-atleta"
+              element={
+                <ProtectedRoute>
+                  <AthleteDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route path="*" element={
+              <Layout>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/federacao" element={<Federation />} />
+                  <Route path="/modalidades" element={<Modalities />} />
+                  <Route path="/competicoes" element={<Competitions />} />
+                  <Route path="/paradesporto" element={<ParaSports />} />
+                  <Route path="/filiacao" element={<Affiliation />} />
+                  <Route path="/noticias" element={<NewsListing />} />
+                  <Route path="/noticias/:id" element={<NewsDetail />} />
+                  <Route path="/galeria" element={<Gallery />} />
+                  <Route path="/contato" element={<Contact />} />
+                  <Route path="/privacidade" element={<Legal type="privacy" />} />
+                  <Route path="/lgpd" element={<Legal type="lgpd" />} />
+                  <Route path="/termos" element={<Legal type="terms" />} />
+                  <Route path="*" element={<Home />} />
+                </Routes>
+              </Layout>
+            } />
+          </Routes>
+        </Router>
+      </AdminDataProvider>
+    </AuthProvider>
   );
 };
 

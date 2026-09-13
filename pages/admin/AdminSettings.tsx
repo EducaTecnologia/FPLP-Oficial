@@ -47,7 +47,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onShowToast }) => 
     onShowToast('success', 'Configurações Salvas', 'Os dados da Plataforma FPLP foram atualizados com sucesso.');
   };
 
-  const handleCreateUser = (e: React.FormEvent) => {
+  const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userName.trim() || !userEmail.trim()) {
       onShowToast('error', 'Campos Obrigatórios', 'Preencha o nome e o e-mail do usuário.');
@@ -59,19 +59,26 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onShowToast }) => 
     if (userRole === 'medical_examiner') label = 'Médico Perito / Classificador';
     if (userRole === 'ombudsman') label = 'Ouvidor & Compliance';
 
-    addAdminUser({
-      name: userName,
-      email: userEmail,
-      role: userRole,
-      roleLabel: label,
-      status: 'active',
-      lastAccess: 'Nunca acessou'
-    });
-
-    onShowToast('success', 'Usuário Criado', `O usuário ${userName} foi adicionado à equipe administrativa.`);
-    setUserModalOpen(false);
-    setUserName('');
-    setUserEmail('');
+    try {
+      const result = await addAdminUser({
+        name: userName,
+        email: userEmail,
+        role: userRole,
+        roleLabel: label,
+        status: 'active',
+        lastAccess: 'Nunca acessou'
+      });
+      onShowToast(
+        'success',
+        result.invited ? 'Convite Enviado' : 'Acesso Concedido',
+        result.message || `Papel administrativo atribuído a ${userEmail}.`
+      );
+      setUserModalOpen(false);
+      setUserName('');
+      setUserEmail('');
+    } catch (err: any) {
+      onShowToast('error', 'Falha no convite', err?.message || 'Não foi possível convidar o administrador.');
+    }
   };
 
   const handleExportJSON = () => {
@@ -478,6 +485,20 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onShowToast }) => 
               />
               <p className={`text-[10px] mt-1 ${themeConfig.isContrast ? 'text-yellow-400' : 'text-blue-500/80'}`}>Desconto garantido para incentivo ao paradesporto.</p>
             </div>
+
+            <div>
+              <label className={`block text-xs font-bold uppercase tracking-wider mb-1.5 ${themeConfig.textSecondary}`}>
+                Anuidade Entidade / Clube (R$)
+              </label>
+              <input
+                type="number"
+                value={formData.entityAnnualFee ?? 450}
+                onChange={(e) => setFormData({ ...formData, entityAnnualFee: Number(e.target.value) })}
+                className={`w-full rounded-xl px-3.5 py-2.5 text-xs font-mono transition-colors ${themeConfig.inputBg}`}
+                required
+              />
+              <p className={`text-[10px] mt-1 ${themeConfig.textMuted}`}>Valor anual para clubes, academias e associações.</p>
+            </div>
           </div>
 
           <div className={`pt-4 border-t ${themeConfig.border}`}>
@@ -633,7 +654,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onShowToast }) => 
                 Usuários & Equipe Administrativa
               </h2>
               <p className={`text-xs ${themeConfig.textMuted}`}>
-                Controle de permissões para gestão do Portal, laudos médicos e secretarias técnicas.
+                Convide por e-mail (Supabase Auth). Se a conta já existir, apenas o papel administrativo é concedido.
               </p>
             </div>
             <button
@@ -641,7 +662,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onShowToast }) => 
               className={`px-4 py-2 text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-1.5 ${themeConfig.btnPrimary}`}
             >
               <Plus size={15} />
-              <span>Adicionar Administrador</span>
+              <span>Convidar Administrador</span>
             </button>
           </div>
 
@@ -668,15 +689,21 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onShowToast }) => 
                       </span>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="text-emerald-500 text-[11px] font-bold">● Ativo</span>
+                      <span className={`text-[11px] font-bold ${u.status === 'active' ? 'text-emerald-500' : 'text-amber-500'}`}>
+                        ● {u.status === 'active' ? 'Ativo' : 'Inativo'}
+                      </span>
                     </td>
                     <td className={`px-4 py-3.5 text-[11px] ${themeConfig.textMuted}`}>{u.lastAccess}</td>
                     <td className="px-4 py-3.5 text-right">
                       <button
-                        onClick={() => {
+                        onClick={async () => {
                           if (confirm(`Deseja remover o acesso de ${u.name}?`)) {
-                            deleteAdminUser(u.id);
-                            onShowToast('info', 'Usuário Removido', `O usuário ${u.name} foi removido.`);
+                            try {
+                              await deleteAdminUser(u.id);
+                              onShowToast('info', 'Usuário Removido', `O acesso de ${u.name} foi revogado.`);
+                            } catch (err: any) {
+                              onShowToast('error', 'Erro', err?.message || 'Não foi possível remover o acesso.');
+                            }
                           }
                         }}
                         className={`p-1.5 rounded-lg transition-colors ${themeConfig.btnDanger}`}
@@ -808,7 +835,10 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onShowToast }) => 
       {userModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
           <div className={`rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl border ${themeConfig.modalBg}`}>
-            <h3 className={`font-oswald font-bold text-lg uppercase ${themeConfig.textPrimary}`}>Adicionar Administrador</h3>
+            <h3 className={`font-oswald font-bold text-lg uppercase ${themeConfig.textPrimary}`}>Convidar Administrador</h3>
+            <p className={`text-[11px] ${themeConfig.textMuted}`}>
+              Um e-mail de convite será enviado para definir a senha. Contas existentes recebem o papel imediatamente.
+            </p>
             <form onSubmit={handleCreateUser} className="space-y-3">
               <div>
                 <label className={`block text-xs font-bold uppercase mb-1 ${themeConfig.textSecondary}`}>Nome Completo</label>
@@ -860,7 +890,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onShowToast }) => 
                   type="submit"
                   className={`px-5 py-2 text-xs font-bold rounded-xl shadow-lg transition-all ${themeConfig.btnPrimary}`}
                 >
-                  Cadastrar Usuário
+                  Enviar Convite
                 </button>
               </div>
             </form>

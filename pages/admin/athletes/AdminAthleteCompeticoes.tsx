@@ -119,16 +119,22 @@ interface AdminAthleteCompeticoesProps {
 }
 
 export const AdminAthleteCompeticoes: React.FC<AdminAthleteCompeticoesProps> = ({ onShowToast }) => {
-  const { athletes, competitions, theme } = useAdminData();
+  const {
+    athletes,
+    competitions,
+    theme,
+    competitionEntries,
+    addCompetitionEntry,
+    updateCompetitionEntry,
+    deleteCompetitionEntry,
+  } = useAdminData();
   const themeConfig = getAdminTheme(theme);
 
-  const [entries, setEntries] = useState<AthleteEntry[]>(() => {
-    const saved = localStorage.getItem('fplp_athlete_competition_entries');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) {}
-    }
-    return INITIAL_ENTRIES;
-  });
+  const entries = competitionEntries.map((e) => ({
+    ...e,
+    officialWeight: e.officialWeight != null ? String(e.officialWeight) : undefined,
+    weighInStatus: e.weighInStatus as AthleteEntry['weighInStatus'],
+  })) as AthleteEntry[];
 
   const [selectedCompFilter, setSelectedCompFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -152,13 +158,6 @@ export const AdminAthleteCompeticoes: React.FC<AdminAthleteCompeticoesProps> = (
     officialWeight: ''
   });
 
-  const saveToStorage = (newEntries: AthleteEntry[]) => {
-    setEntries(newEntries);
-    try {
-      localStorage.setItem('fplp_athlete_competition_entries', JSON.stringify(newEntries));
-    } catch (e) {}
-  };
-
   const filteredEntries = entries.filter(e => {
     const matchesComp = selectedCompFilter === 'all' || e.competitionName.toLowerCase().includes(selectedCompFilter.toLowerCase());
     const matchesSearch = e.athleteName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -168,7 +167,6 @@ export const AdminAthleteCompeticoes: React.FC<AdminAthleteCompeticoesProps> = (
     return matchesComp && matchesSearch && matchesWeigh;
   });
 
-  // Handler: Cadastrar Inscrição
   const handleCreateEntry = (e: React.FormEvent) => {
     e.preventDefault();
     const athlete = athletes.find(a => a.id === form.athleteId) || athletes[0];
@@ -177,47 +175,43 @@ export const AdminAthleteCompeticoes: React.FC<AdminAthleteCompeticoesProps> = (
       return;
     }
 
-    const newEntry: AthleteEntry = {
-      id: `ent-${Date.now()}`,
-      competitionId: `comp-${Date.now()}`,
+    addCompetitionEntry({
+      competitionId: competitions[0]?.id || '',
       competitionName: form.competitionName,
       athleteId: athlete.id,
       athleteName: athlete.name,
       federationCode: athlete.federationCode || athlete.registrationNumber || 'FPLP-2026',
-      modality: athlete.modality,
+      modality: athlete.modality || '',
       category: form.category,
       belt: form.belt || athlete.belt || 'Faixa Branca',
       weightClass: form.weightClass,
       club: athlete.club || 'Clube Filiado',
       isParathlete: athlete.isParathlete || false,
-      functionalClass: athlete.functionalClass,
+      functionalClass: athlete.functionalClass || '',
       registeredAt: new Date().toLocaleDateString('pt-BR'),
-      weighInStatus: form.weighInStatus,
-      officialWeight: form.officialWeight
-    };
-
-    const updated = [newEntry, ...entries];
-    saveToStorage(updated);
+      weighInStatus: form.weighInStatus as any,
+      officialWeight: form.officialWeight ? Number(String(form.officialWeight).replace(/[^\d.]/g, '')) : undefined,
+    });
     onShowToast('success', 'Inscrição Confirmada', `${athlete.name} inscrito em "${form.competitionName}".`);
     setNewModalOpen(false);
   };
 
-  // Handler: Salvar Edição
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editEntry) return;
-
-    const updated = entries.map(item => item.id === editEntry.id ? editEntry : item);
-    saveToStorage(updated);
+    updateCompetitionEntry(editEntry.id, {
+      ...editEntry,
+      officialWeight: editEntry.officialWeight
+        ? Number(String(editEntry.officialWeight).replace(/[^\d.]/g, ''))
+        : undefined,
+    } as any);
     onShowToast('success', 'Inscrição Atualizada', `Os dados de pesagem de ${editEntry.athleteName} foram salvos.`);
     setEditEntry(null);
   };
 
-  // Handler: Excluir com Confirmação
   const handleConfirmDelete = () => {
     if (!deleteEntry) return;
-    const updated = entries.filter(item => item.id !== deleteEntry.id);
-    saveToStorage(updated);
+    deleteCompetitionEntry(deleteEntry.id);
     onShowToast('warning', 'Inscrição Cancelada', `A inscrição de ${deleteEntry.athleteName} foi removida.`);
     setDeleteEntry(null);
   };

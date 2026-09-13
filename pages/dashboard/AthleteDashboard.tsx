@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { MOCK_ATHLETE, AthleteData } from '../../data/mockAthleteData';
+import React, { useState, useEffect, useMemo } from 'react';
+import { AthleteData } from '../../data/mockAthleteData';
+import { EMPTY_ATHLETE } from '../../lib/athletesMappers';
 import { AccessibilityBar } from '../../components/dashboard/AccessibilityBar';
 import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { DashboardSidebar } from '../../components/dashboard/DashboardSidebar';
@@ -15,6 +16,7 @@ import { ShareModal } from '../../components/dashboard/ShareModal';
 import { EventDetailsModal } from '../../components/dashboard/EventDetailsModal';
 import { Toast, ToastMessage } from '../../components/dashboard/Toast';
 import { useAdminData } from '../../context/AdminDataContext';
+import { useAuth } from '../../context/AuthContext';
 
 import { DashboardOverview } from './DashboardOverview';
 import { AthleteProfile } from './AthleteProfile';
@@ -25,8 +27,19 @@ import { SettingsSupport } from './SettingsSupport';
 import { MedicalDocument, EmergencyInfo, AthleteEvent } from '../../types';
 
 export const AthleteDashboard: React.FC = () => {
-  const { selectedAthlete, updateAthlete, theme: globalTheme, setTheme: setGlobalTheme } = useAdminData();
-  const [athlete, setAthlete] = useState<AthleteData>(selectedAthlete || MOCK_ATHLETE);
+  const { athletes, selectedAthlete, updateAthlete, theme: globalTheme, setTheme: setGlobalTheme } = useAdminData();
+  const { user } = useAuth();
+
+  const linkedAthlete = useMemo(() => {
+    if (!user) return null;
+    const byUser = athletes.find((a) => a.userId === user.id);
+    if (byUser) return byUser;
+    const email = (user.email || '').toLowerCase();
+    if (!email) return null;
+    return athletes.find((a) => (a.email || '').toLowerCase() === email) || null;
+  }, [athletes, user]);
+
+  const [athlete, setAthlete] = useState<AthleteData>(linkedAthlete || selectedAthlete || EMPTY_ATHLETE);
   const [activeTab, setActiveTab] = useState<string>('visao-geral');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -43,10 +56,12 @@ export const AthleteDashboard: React.FC = () => {
   }, [globalTheme]);
 
   useEffect(() => {
-    if (selectedAthlete) {
+    if (linkedAthlete) {
+      setAthlete(linkedAthlete);
+    } else if (selectedAthlete?.id) {
       setAthlete(selectedAthlete);
     }
-  }, [selectedAthlete]);
+  }, [linkedAthlete, selectedAthlete]);
 
   const handleThemeChange = (newTheme: 'light' | 'dark' | 'contrast') => {
     setTheme(newTheme);

@@ -12,7 +12,7 @@ import {
   Sparkles,
   Bot
 } from 'lucide-react';
-import { AthleteData, MOCK_SUPPORT_MESSAGES } from '../../data/mockAthleteData';
+import { AthleteData } from '../../data/mockAthleteData';
 import { SupportChatMessage } from '../../types';
 
 interface SupportMessagesProps {
@@ -27,7 +27,7 @@ export const SupportMessages: React.FC<SupportMessagesProps> = ({
   highContrast
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'chat' | 'notificacoes'>('chat');
-  const [messages, setMessages] = useState<SupportChatMessage[]>(MOCK_SUPPORT_MESSAGES);
+  const [messages, setMessages] = useState<SupportChatMessage[]>([]);
   const [selectedDept, setSelectedDept] = useState<SupportChatMessage['department']>('Depto. Médico e Classificação');
   const [messageText, setMessageText] = useState('');
 

@@ -1,6 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Shield, Award, Flame, ArrowUpRight, Zap, Trophy } from 'lucide-react';
+import { useAdminData } from '../context/AdminDataContext';
+import type { Modality } from '../types';
 
 interface ModalityShowcaseItem {
   id: string;
@@ -23,110 +25,36 @@ interface ModalityShowcaseItem {
   edition: string;
 }
 
-const MODALITY_DATA: ModalityShowcaseItem[] = [
-  {
-    id: 'karate',
-    name: 'KARATÊ',
-    shortName: 'Karatê',
-    subtitle: 'Kata & Kumite Tradicional e Esportivo',
-    tagline: 'Karatê One Premier League Belém 2026',
-    category: 'Artes Marciais • WKF & CBK',
-    dateBadge: '2026.5.1-3 (Sex-Dom)',
-    tourBadge: 'FPLP PRO TOUR 2026',
-    edition: 'EVO PARÁ',
-    location: 'Arena Guilherme Paraense - Belém',
-    image: 'https://www.guaranyjunior.com.br/wp-content/uploads/2024/12/Academia-Machida-no-Campeonato-Paraense-de-Karate-1.jpg',
-    bottomStripTitle: 'CAMPEONATO PARAENSE DE KARATÊ',
-    bottomStripSub: 'Circuito Estadual Oficial de Faixas Pretas',
-    accentColor: '#D32F2F',
-    description: 'Tradição e potência com atletas paraenses de destaque internacional no Kata e Kumite individual e por equipes.',
-    athletesCount: '1.450+ Filiados',
-    championships: '8 Etapas em 2026',
-    isPara: true
-  },
-  {
-    id: 'judo',
-    name: 'JUDÔ',
-    shortName: 'Judô',
-    subtitle: 'O Caminho Suave e a Força do Ippon',
-    tagline: 'Mundial de Judô Equipes & Copa Pará',
-    category: 'Luta Olímpica • CBJ & FIJ',
-    dateBadge: '2026.6.12-14 (Sex-Dom)',
-    tourBadge: 'PARÁ JUDÔ MASTERS',
-    edition: 'GRAND PRIX',
-    location: 'Ginásio do SESI - Belém',
-    image: 'https://www.olimpiadatododia.com.br/wp-content/uploads/2025/06/mundial-de-judo-equipes-brasil-x-japao.png',
-    bottomStripTitle: 'CIRCUITO ESTADUAL DE JUDÔ',
-    bottomStripSub: 'Formação de Base, Alto Rendimento & Parajudô',
-    accentColor: '#0D47A1',
-    description: 'A nobreza do Judô com foco em disciplina, domínio de solo, quedas velozes e inclusão paradesportiva em todo o estado.',
-    athletesCount: '2.100+ Filiados',
-    championships: '12 Torneios 2026',
-    isPara: true
-  },
-  {
-    id: 'jiujitsu',
-    name: 'JIU-JITSU',
-    shortName: 'Jiu-Jitsu',
-    subtitle: 'A Arte Suave e a Raiz Paraense',
-    tagline: 'Grand Slam de Jiu-Jitsu 2026',
-    category: 'Grappling • Gi & No-Gi',
-    dateBadge: '2026.7.18-19 (Sáb-Dom)',
-    tourBadge: 'AMAZON JIU-JITSU CUP',
-    edition: 'GRAND SLAM',
-    location: 'Hangar Centro de Convenções',
-    image: 'https://odia.ig.com.br/_midias/jpg/2026/07/13/1200x750/1_foto_1-39047589.jpg',
-    bottomStripTitle: 'GRAND SLAM INTERNACIONAL FPLP',
-    bottomStripSub: 'Da Faixa Branca à Preta • Premiações Pro',
-    accentColor: '#E65100',
-    description: 'O berço dos maiores campeões mundiais de Jiu-Jitsu, com disputas eletrizantes no tatame e premiações profissionais.',
-    athletesCount: '3.800+ Filiados',
-    championships: '14 Etapas Estaduais',
-    isPara: true
-  },
-  {
-    id: 'boxe',
-    name: 'BOXE',
-    shortName: 'Boxe',
-    subtitle: 'A Nobre Arte e a Força dos Punhos',
-    tagline: 'Luva de Ouro do Pará 2026',
-    category: 'Combate de Ringue • CBBoxe',
-    dateBadge: '2026.8.22-23 (Sáb-Dom)',
-    tourBadge: 'FPLP BOXING SERIES',
-    edition: 'GOLDEN GLOVES',
-    location: 'Ginásio do Mangueirinho - Belém',
-    image: 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=1200&q=80',
-    bottomStripTitle: 'CAMPEONATO PARAENSE DE BOXE',
-    bottomStripSub: 'Combates Amadores e Profissionais FPLP',
-    accentColor: '#C2185B',
-    description: 'Velocidade, esquiva e impacto fulminante. O Boxe paraense revela promessas para os circuitos nacional e olímpico.',
-    athletesCount: '980+ Filiados',
-    championships: '6 Grandes Noites',
-    isPara: false
-  },
-  {
-    id: 'wrestling',
-    name: 'WRESTLING',
-    shortName: 'Wrestling',
-    subtitle: 'Luta Olímpica, Força Explosiva e Projeção',
-    tagline: 'Torneio Estadual de Luta Livre & Greco-Romana',
-    category: 'Luta Olímpica • CBW & UWW',
-    dateBadge: '2026.9.05-06 (Sáb-Dom)',
-    tourBadge: 'AMAZON WRESTLING OPEN',
-    edition: 'TITANS CUP',
-    location: 'Centro de Treinamento FPLP - Belém',
-    image: 'https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=1200&q=80',
-    bottomStripTitle: 'CIRCUITO PARAENSE DE WRESTLING',
-    bottomStripSub: 'Estilo Livre e Greco-Romano • Categorias Oficiais',
-    accentColor: '#F57C00',
-    description: 'Quedas explosivas, condicionamento físico de elite e técnicas avançadas de projeção no tapete olímpico da FPLP.',
-    athletesCount: '750+ Filiados',
-    championships: '5 Etapas Oficiais',
-    isPara: true
-  }
-];
+const ACCENT_COLORS = ['#D32F2F', '#0D47A1', '#E65100', '#C2185B', '#F57C00', '#2E7D32', '#6A1B9A'];
+
+const mapModalityToShowcase = (m: Modality, index: number): ModalityShowcaseItem => ({
+  id: m.id,
+  name: m.name.toUpperCase(),
+  shortName: m.name,
+  subtitle: m.isPara ? 'Modalidade oficial e paradesporto' : 'Modalidade oficial FPLP',
+  tagline: `Circuito estadual ${m.name}`,
+  category: m.isPara ? 'Inclusão • Alto Rendimento' : 'Alto Rendimento',
+  dateBadge: 'Temporada 2026',
+  tourBadge: 'FPLP PRO TOUR',
+  edition: 'OFICIAL',
+  location: 'Pará, Brasil',
+  image: m.imageUrl || 'https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=1200',
+  bottomStripTitle: `CIRCUITO ${m.name.toUpperCase()}`,
+  bottomStripSub: m.description?.slice(0, 80) || 'Calendário oficial da federação',
+  accentColor: ACCENT_COLORS[index % ACCENT_COLORS.length],
+  description: m.description || `Modalidade ${m.name} administrada pela FPLP.`,
+  athletesCount: m.isPara ? 'Paradesporto ativo' : 'Filiados FPLP',
+  championships: 'Temporada oficial',
+  isPara: m.isPara,
+});
 
 const ModalitiesShowcase: React.FC = () => {
+  const { modalities, cmsLoading } = useAdminData();
+  const modalityData = useMemo(
+    () => modalities.map((m, i) => mapModalityToShowcase(m, i)),
+    [modalities]
+  );
+
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -134,9 +62,9 @@ const ModalitiesShowcase: React.FC = () => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
-  const filteredItems = activeFilter === 'all' 
-    ? MODALITY_DATA 
-    : MODALITY_DATA.filter(item => item.id === activeFilter);
+  const filteredItems = activeFilter === 'all'
+    ? modalityData
+    : modalityData.filter(item => item.id === activeFilter);
 
   const handleFilterChange = (filterId: string) => {
     if (filterId === activeFilter) return;
@@ -205,7 +133,7 @@ const ModalitiesShowcase: React.FC = () => {
             >
               <span className="inline-block transform skew-x-6">TODAS</span>
             </button>
-            {MODALITY_DATA.map((item) => (
+            {modalityData.map((item) => (
               <button
                 key={item.id}
                 onClick={() => handleFilterChange(item.id)}
@@ -262,7 +190,7 @@ const ModalitiesShowcase: React.FC = () => {
             className="flex overflow-x-auto gap-8 md:gap-10 pb-10 pt-4 px-6 md:px-10 scroll-smooth no-scrollbar"
             style={{ scrollSnapType: 'x mandatory' }}
           >
-            {isLoading ? (
+            {isLoading || cmsLoading ? (
               // Loading Skeleton State with Shimmer
               Array.from({ length: 3 }).map((_, i) => (
                 <div 
@@ -281,6 +209,10 @@ const ModalitiesShowcase: React.FC = () => {
                   <div className="h-14 w-full bg-gray-300 rounded transform skew-x-6"></div>
                 </div>
               ))
+            ) : filteredItems.length === 0 ? (
+              <div className="w-full py-20 text-center text-gray-500 text-xs font-bold uppercase tracking-widest">
+                Nenhuma modalidade cadastrada. Cadastre em Admin → Modalidades.
+              </div>
             ) : (
               filteredItems.map((item) => {
                 const isHovered = hoveredCard === item.id;

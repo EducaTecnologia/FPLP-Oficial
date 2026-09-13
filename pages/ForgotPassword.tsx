@@ -1,24 +1,33 @@
-
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { User, ArrowLeft, CheckCircle, ArrowRight, Mail } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, CheckCircle, ArrowRight, Mail, Loader2 } from 'lucide-react';
 import { LOGO_URL } from '../constants';
+import { useAuth } from '../context/AuthContext';
 
 const ForgotPassword: React.FC = () => {
-  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const { resetPassword } = useAuth();
 
-  const handleReset = (e: React.FormEvent) => {
+  const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert("Um link de recuperação foi enviado para seu e-mail.");
-    navigate('/login');
+    setError(null);
+    setLoading(true);
+    const result = await resetPassword(email.trim());
+    setLoading(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    setSent(true);
   };
 
   const BACKGROUND_IMAGE = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgGWXKPR_nM0pokAH91_L8Pjxf40W5l0iT7INIYTxwDHucSPfS93TCmpaZ2CwqBYCCUi8zGxh8a2n_RpBqfD_XIH8m-w7oQB3mBTp_kHIJwtCQMHcUgU4MlMYt6fM-0YXoz8iJo5EJ7sgs_/s1600/esta%25C3%25A7%25C3%25A3o-das-docas-belem-do-para.jpg";
 
   return (
     <div className="min-h-screen w-full flex bg-gray-50">
-      
-      {/* Lado Esquerdo - Visual Institucional */}
       <div className="hidden lg:flex w-1/2 bg-[#050511] relative overflow-hidden flex-col justify-between p-16 text-white">
         <div className="absolute inset-0 z-0">
            <img 
@@ -55,11 +64,8 @@ const ForgotPassword: React.FC = () => {
         </div>
       </div>
 
-      {/* Lado Direito - Formulário */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 md:p-16 relative">
         <div className="w-full max-w-md bg-white p-8 md:p-10 rounded-2xl shadow-2xl border border-gray-100 animate-in slide-in-from-right duration-500 relative">
-           
-           {/* Mobile Back Button Styled */}
            <div className="lg:hidden absolute top-4 left-4">
               <Link to="/login" className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 rounded-full border border-gray-100 text-gray-500 hover:text-fplp-red transition-all">
                 <ArrowLeft size={16} />
@@ -75,6 +81,17 @@ const ForgotPassword: React.FC = () => {
               <p className="text-xs md:text-sm text-gray-500">Digite seu e-mail cadastrado para receber o link de redefinição.</p>
            </div>
 
+           {error && (
+             <div className="mb-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700 font-medium">
+               {error}
+             </div>
+           )}
+           {sent && (
+             <div className="mb-4 rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-xs text-green-700 font-medium">
+               Se o e-mail existir na base, enviamos um link de recuperação. Verifique também a caixa de spam.
+             </div>
+           )}
+
            <form onSubmit={handleReset} className="space-y-6">
               <div className="space-y-2">
                  <label className="text-xs font-bold uppercase text-gray-400 ml-1">E-mail Cadastrado</label>
@@ -83,7 +100,9 @@ const ForgotPassword: React.FC = () => {
                        <Mail size={18} className="text-gray-300 group-focus-within:text-fplp-blue transition-colors" />
                     </div>
                     <input 
-                      type="email" 
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       placeholder="exemplo@email.com" 
                       required
                       className="w-full bg-gray-50 border border-gray-100 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-fplp-blue focus:border-fplp-blue block pl-11 p-3 outline-none transition-all"
@@ -92,10 +111,19 @@ const ForgotPassword: React.FC = () => {
               </div>
 
               <button 
-                type="submit" 
-                className="w-full text-white bg-[#050511] hover:bg-black font-bold rounded-lg text-sm px-5 py-4 text-center uppercase tracking-widest transition-all shadow-md flex items-center justify-center group"
+                type="submit"
+                disabled={loading || sent}
+                className="w-full text-white bg-[#050511] hover:bg-black font-bold rounded-lg text-sm px-5 py-4 text-center uppercase tracking-widest transition-all shadow-md flex items-center justify-center group disabled:opacity-75"
               >
-                Enviar Link de Recuperação <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                {loading ? (
+                  <span className="flex items-center gap-2">
+                    <Loader2 size={16} className="animate-spin" /> Enviando...
+                  </span>
+                ) : (
+                  <>
+                    Enviar Link de Recuperação <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                  </>
+                )}
               </button>
            </form>
 
