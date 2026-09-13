@@ -317,7 +317,7 @@ export const AdminAthletes: React.FC<AdminAthletesProps> = ({ onShowToast }) => 
           </button>
           <button
             onClick={() => handleOpenForm()}
-            className="flex items-center gap-2 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-blue-800 transition-all shadow-md active:scale-95"
+            className="flex items-center gap-2 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-fplp-blue-600 transition-all shadow-md active:scale-95"
           >
             <Plus size={16} /> Cadastrar Paratleta
           </button>
@@ -1011,7 +1011,7 @@ export const AdminAthletes: React.FC<AdminAthletesProps> = ({ onShowToast }) => 
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-fplp-blue text-white rounded-xl font-bold uppercase tracking-wider hover:bg-blue-800 shadow-md active:scale-95"
+                  className="px-6 py-2.5 bg-fplp-blue text-white rounded-xl font-bold uppercase tracking-wider hover:bg-fplp-blue-600 shadow-md active:scale-95"
                 >
                   Salvar Ficha do Atleta
                 </button>

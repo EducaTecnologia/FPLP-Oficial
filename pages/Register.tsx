@@ -1,24 +1,48 @@
-
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, User, ArrowLeft, CheckCircle, ArrowRight, Mail, Hash } from 'lucide-react';
+import { Eye, EyeOff, Lock, User, ArrowLeft, CheckCircle, ArrowRight, Mail, Hash, Loader2 } from 'lucide-react';
 import { LOGO_URL } from '../constants';
+import { useAuth } from '../context/AuthContext';
 
 const Register: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [nome, setNome] = useState('');
+  const [cpf, setCpf] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { signUp } = useAuth();
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    navigate('/login');
+    setError(null);
+    setInfo(null);
+    setLoading(true);
+    const result = await signUp({
+      email: email.trim(),
+      password,
+      nome: nome.trim(),
+      cpf: cpf.trim() || undefined,
+    });
+    setLoading(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    if (result.needsEmailConfirmation) {
+      setInfo('Conta criada. Verifique seu e-mail para confirmar o cadastro e depois faça login.');
+      return;
+    }
+    navigate('/dashboard', { replace: true });
   };
 
   const BACKGROUND_IMAGE = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgGWXKPR_nM0pokAH91_L8Pjxf40W5l0iT7INIYTxwDHucSPfS93TCmpaZ2CwqBYCCUi8zGxh8a2n_RpBqfD_XIH8m-w7oQB3mBTp_kHIJwtCQMHcUgU4MlMYt6fM-0YXoz8iJo5EJ7sgs_/s1600/esta%25C3%25A7%25C3%25A3o-das-docas-belem-do-para.jpg";
 
   return (
     <div className="min-h-screen w-full flex bg-gray-50">
-      
-      {/* Lado Esquerdo - Visual Institucional */}
       <div className="hidden lg:flex w-1/2 bg-[#050511] relative overflow-hidden flex-col justify-between p-16 text-white">
         <div className="absolute inset-0 z-0">
            <img 
@@ -55,11 +79,8 @@ const Register: React.FC = () => {
         </div>
       </div>
 
-      {/* Lado Direito - Formulário */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 md:p-16 relative overflow-y-auto">
         <div className="w-full max-w-md bg-white p-8 md:p-10 rounded-2xl shadow-2xl border border-gray-100 animate-in slide-in-from-right duration-500 relative">
-           
-           {/* Mobile Back Button Styled */}
            <div className="lg:hidden absolute top-4 left-4">
               <Link to="/login" className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 rounded-full border border-gray-100 text-gray-500 hover:text-fplp-red transition-all">
                 <ArrowLeft size={16} />
@@ -75,6 +96,17 @@ const Register: React.FC = () => {
               <p className="text-xs md:text-sm text-gray-500">Preencha seus dados para começar</p>
            </div>
 
+           {error && (
+             <div className="mb-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700 font-medium">
+               {error}
+             </div>
+           )}
+           {info && (
+             <div className="mb-4 rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-xs text-green-700 font-medium">
+               {info}
+             </div>
+           )}
+
            <form onSubmit={handleRegister} className="space-y-4">
               <div className="space-y-1.5">
                  <label className="text-xs font-bold uppercase text-gray-400 ml-1">Nome Completo</label>
@@ -83,7 +115,10 @@ const Register: React.FC = () => {
                        <User size={18} className="text-gray-300 group-focus-within:text-fplp-blue transition-colors" />
                     </div>
                     <input 
-                      type="text" 
+                      type="text"
+                      value={nome}
+                      onChange={(e) => setNome(e.target.value)}
+                      required
                       placeholder="Seu nome completo" 
                       className="w-full bg-gray-50 border border-gray-100 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-fplp-blue focus:border-fplp-blue block pl-11 p-3 outline-none transition-all"
                     />
@@ -97,7 +132,9 @@ const Register: React.FC = () => {
                        <Hash size={18} className="text-gray-300 group-focus-within:text-fplp-blue transition-colors" />
                     </div>
                     <input 
-                      type="text" 
+                      type="text"
+                      value={cpf}
+                      onChange={(e) => setCpf(e.target.value)}
                       placeholder="000.000.000-00" 
                       className="w-full bg-gray-50 border border-gray-100 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-fplp-blue focus:border-fplp-blue block pl-11 p-3 outline-none transition-all"
                     />
@@ -111,7 +148,10 @@ const Register: React.FC = () => {
                        <Mail size={18} className="text-gray-300 group-focus-within:text-fplp-blue transition-colors" />
                     </div>
                     <input 
-                      type="email" 
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
                       placeholder="seu@email.com" 
                       className="w-full bg-gray-50 border border-gray-100 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-fplp-blue focus:border-fplp-blue block pl-11 p-3 outline-none transition-all"
                     />
@@ -125,7 +165,11 @@ const Register: React.FC = () => {
                        <Lock size={18} className="text-gray-300 group-focus-within:text-fplp-blue transition-colors" />
                     </div>
                     <input 
-                      type={showPassword ? "text" : "password"} 
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      minLength={6}
                       placeholder="Crie uma senha forte" 
                       className="w-full bg-gray-50 border border-gray-100 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-fplp-blue focus:border-fplp-blue block pl-11 pr-11 p-3 outline-none transition-all"
                     />
@@ -140,10 +184,19 @@ const Register: React.FC = () => {
               </div>
 
               <button 
-                type="submit" 
-                className="w-full text-white bg-[#050511] hover:bg-black font-bold rounded-lg text-sm px-5 py-4 text-center uppercase tracking-widest transition-all shadow-md flex items-center justify-center group mt-4"
+                type="submit"
+                disabled={loading}
+                className="w-full text-white bg-[#050511] hover:bg-black font-bold rounded-lg text-sm px-5 py-4 text-center uppercase tracking-widest transition-all shadow-md flex items-center justify-center group mt-4 disabled:opacity-75"
               >
-                Criar Conta Gratuita <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                {loading ? (
+                  <span className="flex items-center gap-2">
+                    <Loader2 size={16} className="animate-spin" /> Criando conta...
+                  </span>
+                ) : (
+                  <>
+                    Criar Conta Gratuita <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                  </>
+                )}
               </button>
            </form>
 

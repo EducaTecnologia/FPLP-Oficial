@@ -1,13 +1,18 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { 
-  MOCK_NEWS, 
-  MOCK_COMPETITIONS, 
-  MOCK_MODALITIES, 
-  MOCK_GALLERY,
-  TAB_COMPETITIONS 
-} from '../constants';
-import { MOCK_ATHLETE, AthleteData } from '../data/mockAthleteData';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { AthleteData } from '../data/mockAthleteData';
 import { NewsItem, Competition, Modality } from '../types';
+import { cmsApi, loadCmsSnapshot } from '../lib/cmsApi';
+import { athletesApi, loadAthletesBundle } from '../lib/athletesApi';
+import { adminUsersApi } from '../lib/adminUsersApi';
+import { EMPTY_ATHLETE } from '../lib/athletesMappers';
+import type {
+  MedicalRecordRow,
+  CompetitionEntryRow,
+  FeeRecordRow,
+  SupportTicketRow,
+} from '../lib/athletesMappers';
+import { isSupabaseConfigured } from '../lib/supabase';
+import type { HomeBanner, HomeVideo, HomePartner } from '../lib/cmsMappers';
 
 // Types for Federation Management
 export interface FederationDirector {
@@ -45,6 +50,7 @@ export interface PlatformSettings {
   currentSeasonYear: number;
   standardAnnualFee: number;
   paraAthleteAnnualFee: number;
+  entityAnnualFee: number;
   pixKey: string;
   pixKeyType: string;
   pixReceiver: string;
@@ -204,9 +210,26 @@ interface AdminDataContextType {
   selectedAthlete: AthleteData;
   setSelectedAthleteId: (id: string) => void;
   addAthlete: (athlete: any) => void;
-  updateAthlete: (id: string, athlete: Partial<AthleteData> | any) => void;
+  updateAthlete: (id: string, athlete: Partial<AthleteData> | any) => Promise<void>;
   deleteAthlete: (id: string) => void;
   approveMedicalDocument: (athleteId: string, docId: string) => void;
+  medicalRecords: MedicalRecordRow[];
+  competitionEntries: CompetitionEntryRow[];
+  feeRecords: FeeRecordRow[];
+  supportTickets: SupportTicketRow[];
+  refreshAthletes: () => Promise<void>;
+  addMedicalRecord: (record: Omit<MedicalRecordRow, 'id'>) => void;
+  updateMedicalRecord: (id: string, record: Partial<MedicalRecordRow>) => void;
+  deleteMedicalRecord: (id: string) => void;
+  addCompetitionEntry: (entry: Omit<CompetitionEntryRow, 'id'>) => void;
+  updateCompetitionEntry: (id: string, entry: Partial<CompetitionEntryRow>) => void;
+  deleteCompetitionEntry: (id: string) => void;
+  addFeeRecord: (fee: Omit<FeeRecordRow, 'id'>) => void;
+  updateFeeRecord: (id: string, fee: Partial<FeeRecordRow>) => void;
+  deleteFeeRecord: (id: string) => void;
+  addSupportTicket: (ticket: Omit<SupportTicketRow, 'id' | 'createdAt'>) => void;
+  updateSupportTicket: (id: string, ticket: Partial<SupportTicketRow>) => void;
+  deleteSupportTicket: (id: string) => void;
 
   // Social Media Channels for Portal
   socialLinks: SocialMediaSetting[];
@@ -217,17 +240,29 @@ interface AdminDataContextType {
 
   // Platform & System Settings
   platformSettings: PlatformSettings;
-  updatePlatformSettings: (settings: Partial<PlatformSettings>) => void;
+  updatePlatformSettings: (settings: Partial<PlatformSettings>) => Promise<void>;
 
-  // Admin Users & Permissions
+  // Admin Users & Permissions (perfis + papeis_usuario)
   adminUsers: AdminUser[];
-  addAdminUser: (user: Omit<AdminUser, 'id'>) => void;
-  updateAdminUser: (id: string, user: Partial<AdminUser>) => void;
-  deleteAdminUser: (id: string) => void;
+  refreshAdminUsers: () => Promise<void>;
+  addAdminUser: (user: Omit<AdminUser, 'id'>) => Promise<{ user: AdminUser; message: string; invited: boolean }>;
+  updateAdminUser: (id: string, user: Partial<AdminUser>) => Promise<void>;
+  deleteAdminUser: (id: string) => Promise<void>;
 
   // Audit Logs
   auditLogs: AuditLogEntry[];
   addAuditLog: (entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => void;
+
+  // Home CMS (Supabase)
+  homeBanners: HomeBanner[];
+  homeVideos: HomeVideo[];
+  homePartners: HomePartner[];
+  setHomeBanners: (items: HomeBanner[]) => void;
+  setHomeVideos: (items: HomeVideo[]) => void;
+  setHomePartners: (items: HomePartner[]) => void;
+  cmsLoading: boolean;
+  cmsReady: boolean;
+  refreshCms: () => Promise<void>;
 
   // Theme functionality (Claro, Escuro, Alto Contraste)
   theme: 'light' | 'dark' | 'contrast';
@@ -237,7 +272,6 @@ interface AdminDataContextType {
   resetAllData: () => void;
 }
 
-const STORAGE_KEY = 'fplp_admin_data_v1';
 
 // Initial Mock Data
 const INITIAL_DIRECTORS: FederationDirector[] = [
@@ -441,8 +475,9 @@ export const INITIAL_PLATFORM_SETTINGS: PlatformSettings = {
   officialWhatsapp: '(91) 98123-4567',
   headquartersAddress: 'Av. Magalhães Barata, 1234 - Nazaré, Belém - PA, CEP 66060-281',
   currentSeasonYear: 2026,
-  standardAnnualFee: 360,
-  paraAthleteAnnualFee: 180,
+  standardAnnualFee: 120,
+  paraAthleteAnnualFee: 60,
+  entityAnnualFee: 450,
   pixKey: '04.892.311/0001-45',
   pixKeyType: 'CNPJ',
   pixReceiver: 'Federação Paraense de Lutas e Paradesportos',
@@ -456,244 +491,7 @@ export const INITIAL_PLATFORM_SETTINGS: PlatformSettings = {
   notificationAlertEmails: 'presidencia@fplp.com.br, secretaria@fplp.com.br'
 };
 
-export const INITIAL_ADMIN_USERS: AdminUser[] = [
-  {
-    id: 'usr-1',
-    name: 'Roberto Magalhães (Admin)',
-    email: 'admin@fplp.com.br',
-    role: 'super_admin',
-    roleLabel: 'Administrador Geral',
-    status: 'active',
-    lastAccess: 'Hoje às 11:42'
-  },
-  {
-    id: 'usr-2',
-    name: 'Prof. Cláudio Nogueira',
-    email: 'tecnico@fplp.com.br',
-    role: 'technical_secretary',
-    roleLabel: 'Secretário Técnico',
-    status: 'active',
-    lastAccess: 'Hoje às 09:15'
-  },
-  {
-    id: 'usr-3',
-    name: 'Dra. Camila Vasconcelos',
-    email: 'junta.medica@fplp.com.br',
-    role: 'medical_examiner',
-    roleLabel: 'Médica Perita / Classificadora',
-    status: 'active',
-    lastAccess: 'Ontem às 16:30'
-  },
-  {
-    id: 'usr-4',
-    name: 'Dr. Fernando Peixoto',
-    email: 'ouvidoria@fplp.com.br',
-    role: 'ombudsman',
-    roleLabel: 'Ouvidor & Compliance',
-    status: 'active',
-    lastAccess: '08/09/2026'
-  }
-];
-
-export const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
-  {
-    id: 'log-1',
-    timestamp: '10/09/2026 11:30',
-    user: 'Administrador Geral',
-    action: 'Atualização de Redes Sociais',
-    category: 'portal',
-    details: 'Inserção do canal oficial de WhatsApp e Instagram no topo do Portal FPLP.'
-  },
-  {
-    id: 'log-2',
-    timestamp: '10/09/2026 10:15',
-    user: 'Dra. Camila Vasconcelos',
-    action: 'Homologação de Laudo Médico',
-    category: 'athlete',
-    details: 'Laudo médico PJ2 homologado para o paratleta Lucas Silveira (Belém).'
-  },
-  {
-    id: 'log-3',
-    timestamp: '09/09/2026 15:40',
-    user: 'Secretaria Técnica',
-    action: 'Publicação de Competição',
-    category: 'portal',
-    details: 'Abertas as inscrições da 1ª Etapa Paraense de Paradesporto 2026.'
-  },
-  {
-    id: 'log-4',
-    timestamp: '08/09/2026 14:00',
-    user: 'Administrador Geral',
-    action: 'Ajuste de Parâmetros de Anuidade',
-    category: 'settings',
-    details: 'Configurado desconto legal de 50% para filiação de paratletas da temporada 2026.'
-  }
-];
-
-// Additional mock athlete profiles to demonstrate multi-athlete management
-const ADDITIONAL_ATHLETES: AthleteData[] = [
-  {
-    id: 'fplp-atleta-2026-0120',
-    name: 'Ana Carolina de Souza',
-    nickname: 'Carol "Relâmpago"',
-    photoUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80',
-    federationCode: 'FPLP-PA-2026-0120',
-    registrationNumber: 'FPLP-PA-2026-0120',
-    cpf: '452.***.***-89',
-    rg: '7.123.456 - SEGUP/PA',
-    birthDate: '22/03/2001 (25 anos)',
-    gender: 'Feminino',
-    affiliationYear: 2026,
-    affiliationStatus: 'active',
-    status: 'active',
-    email: 'ana.souza.karate@fplp.com.br',
-    phone: '(91) 98234-5678',
-    city: 'Belém',
-    state: 'PA',
-    address: 'Travessa 14 de Março, 850 - Umarizal',
-    neighborhood: 'Umarizal',
-    cep: '66055-490',
-    instagram: '@anacarol_karate',
-    club: 'Associação Machida Belém',
-    coach: 'Sensei Roberto Machida',
-    academicDegree: 'Graduação em Fisioterapia',
-    profession: 'Atleta Profissional & Fisioterapeuta',
-    organization: 'CT Machida',
-    socialProjects: 'Aulas comunitárias de autodefesa para mulheres',
-    modality: 'Karatê WKF',
-    belt: 'Faixa Preta 2º Dan',
-    functionalClassification: 'Convencional',
-    modalities: [
-      {
-        id: 'mod-karate-carol',
-        name: 'Karatê WKF',
-        category: 'Kata Sênior Feminino',
-        beltOrGrade: 'Faixa Preta 2º Dan',
-        isPara: false,
-        rankPosition: 1,
-        totalPoints: 1500,
-        functionalClass: 'Convencional',
-        classStatus: 'confirmed',
-        academy: 'Associação Machida Belém',
-        coach: 'Sensei Roberto Machida',
-        rankingHistory: []
-      }
-    ],
-    medals: [
-      {
-        id: 'med-1',
-        title: 'Campeonato Paraense de Karatê 2025',
-        eventName: 'Campeonato Paraense de Karatê 2025',
-        year: '2025',
-        type: 'gold',
-        category: 'Kata Individual Sênior',
-        modality: 'Karatê WKF',
-        location: 'Belém - PA'
-      }
-    ],
-    documents: [
-      {
-        id: 'doc-med-carol-1',
-        title: 'Atestado Médico Cardiológico de Alto Rendimento',
-        category: 'Atestado de Aptidão',
-        issueDate: '12/01/2026',
-        expiryDate: '12/01/2027',
-        status: 'approved',
-        crmOrDoctor: 'Dr. Marcelo Fonseca (CRM 8923-PA)',
-        fileSize: '2.4 MB'
-      }
-    ],
-    emergencyInfo: {
-      mobilityType: 'Nenhuma',
-      requiresGuideOrStaff: false,
-      bloodType: 'A+',
-      allergies: ['Nenhuma'],
-      medications: [],
-      emergencyContactName: 'Marta de Souza (Mãe)',
-      emergencyContactRelation: 'Mãe',
-      emergencyContactPhone: '(91) 98111-2233'
-    },
-    events: [],
-    transactions: [],
-    sponsorships: [],
-    notifications: []
-  },
-  {
-    id: 'fplp-atleta-2026-0344',
-    name: 'Felipe Duarte Albuquerque',
-    nickname: 'Felipe "Tigre"',
-    photoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
-    federationCode: 'FPLP-PA-2026-0344',
-    registrationNumber: 'FPLP-PA-2026-0344',
-    cpf: '891.***.***-12',
-    rg: '5.998.112 - SEGUP/PA',
-    birthDate: '05/11/1998 (27 anos)',
-    gender: 'Masculino',
-    affiliationYear: 2026,
-    affiliationStatus: 'pending',
-    status: 'pending',
-    email: 'felipe.duarte@fplp.com.br',
-    phone: '(91) 99345-6789',
-    city: 'Belém',
-    state: 'PA',
-    address: 'Av. Almirante Barroso, 2100 - Marco',
-    neighborhood: 'Marco',
-    cep: '66093-020',
-    instagram: '@felipe_judo_pa',
-    club: 'Clube do Remo Judô',
-    coach: 'Sensei Antônio Pinheiro',
-    academicDegree: 'Educação Física - Cursando',
-    profession: 'Atleta e Monitor Esportivo',
-    organization: 'Remo Judô',
-    socialProjects: 'Projeto Judô nas Escolas',
-    modality: 'Judô CBJ',
-    belt: 'Faixa Marrom',
-    functionalClassification: 'Convencional',
-    modalities: [
-      {
-        id: 'mod-judo-felipe',
-        name: 'Judô CBJ',
-        category: 'Meio-Médio (-81kg)',
-        beltOrGrade: 'Faixa Marrom',
-        isPara: false,
-        rankPosition: 2,
-        totalPoints: 1450,
-        functionalClass: 'Convencional',
-        classStatus: 'confirmed',
-        academy: 'Clube do Remo Judô',
-        coach: 'Sensei Antônio Pinheiro',
-        rankingHistory: []
-      }
-    ],
-    medals: [],
-    documents: [
-      {
-        id: 'doc-med-felipe-1',
-        title: 'Exame Médico e Eletrocardiograma 2026',
-        category: 'Atestado de Aptidão',
-        issueDate: '02/02/2026',
-        expiryDate: '02/02/2027',
-        status: 'pending',
-        crmOrDoctor: 'Dra. Lúcia Tavares (CRM 7412-PA)',
-        fileSize: '3.1 MB'
-      }
-    ],
-    emergencyInfo: {
-      mobilityType: 'Nenhuma',
-      requiresGuideOrStaff: false,
-      bloodType: 'O+',
-      allergies: ['Penicilina'],
-      medications: [],
-      emergencyContactName: 'Cláudio Albuquerque (Pai)',
-      emergencyContactRelation: 'Pai',
-      emergencyContactPhone: '(91) 98877-6655'
-    },
-    events: [],
-    transactions: [],
-    sponsorships: [],
-    notifications: []
-  }
-];
+export const INITIAL_ADMIN_USERS: AdminUser[] = [];
 
 const AdminDataContext = createContext<AdminDataContextType | undefined>(undefined);
 
@@ -718,25 +516,6 @@ const normalizeAthlete = (ath: AthleteData): AthleteData => {
 };
 
 export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Try loading from localStorage, fallback to defaults
-  const loadStored = <T,>(key: string, defaultValue: T): T => {
-    try {
-      const stored = localStorage.getItem(`${STORAGE_KEY}_${key}`);
-      return stored ? JSON.parse(stored) : defaultValue;
-    } catch (e) {
-      console.warn(`Error reading localStorage for key ${key}`, e);
-      return defaultValue;
-    }
-  };
-
-  const saveStored = <T,>(key: string, value: T) => {
-    try {
-      localStorage.setItem(`${STORAGE_KEY}_${key}`, JSON.stringify(value));
-    } catch (e) {
-      console.warn(`Error writing localStorage for key ${key}`, e);
-    }
-  };
-
   const [theme, setThemeState] = useState<'light' | 'dark' | 'contrast'>(() => {
     try {
       const saved = localStorage.getItem('fplp_theme');
@@ -763,98 +542,107 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     } catch (e) {}
   }, [theme]);
 
-  const [federationInfo, setFederationInfo] = useState<FederationInfo>(() => 
-    loadStored('federation', INITIAL_FEDERATION)
-  );
+  const [federationInfo, setFederationInfo] = useState<FederationInfo>(INITIAL_FEDERATION);
+  const [modalities, setModalities] = useState<Modality[]>([]);
+  const [competitions, setCompetitions] = useState<Competition[]>([]);
+  const [rankings, setRankings] = useState<RankingEntry[]>([]);
+  const [resultsDocs, setResultsDocs] = useState<ResultsDoc[]>([]);
+  const [newsList, setNewsList] = useState<NewsItem[]>([]);
+  const [galleryItems, setGalleryItems] = useState<{ id: string; type: 'photo' | 'video'; url: string; title: string; date?: string; event?: string }[]>([]);
+  const [contactSettings, setContactSettings] = useState<ContactSettings>(INITIAL_CONTACT_SETTINGS);
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
+  const [socialLinks, setSocialLinks] = useState<SocialMediaSetting[]>([]);
+  const [platformSettings, setPlatformSettings] = useState<PlatformSettings>(INITIAL_PLATFORM_SETTINGS);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [homeBanners, setHomeBannersState] = useState<HomeBanner[]>([]);
+  const [homeVideos, setHomeVideosState] = useState<HomeVideo[]>([]);
+  const [homePartners, setHomePartnersState] = useState<HomePartner[]>([]);
+  const [cmsLoading, setCmsLoading] = useState(true);
+  const [cmsReady, setCmsReady] = useState(false);
 
-  const [modalities, setModalities] = useState<Modality[]>(() => 
-    loadStored('modalities', MOCK_MODALITIES)
-  );
+  const [athletes, setAthletes] = useState<AthleteData[]>([]);
+  const [selectedAthleteId, setSelectedAthleteId] = useState<string>('');
+  const [medicalRecords, setMedicalRecords] = useState<MedicalRecordRow[]>([]);
+  const [competitionEntries, setCompetitionEntries] = useState<CompetitionEntryRow[]>([]);
+  const [feeRecords, setFeeRecords] = useState<FeeRecordRow[]>([]);
+  const [supportTickets, setSupportTickets] = useState<SupportTicketRow[]>([]);
 
-  const [competitions, setCompetitions] = useState<Competition[]>(() => 
-    loadStored('competitions', MOCK_COMPETITIONS)
-  );
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
 
-  const [rankings, setRankings] = useState<RankingEntry[]>(() => 
-    loadStored('rankings', INITIAL_RANKING_DATA)
-  );
+  const refreshCms = useCallback(async () => {
+    if (!isSupabaseConfigured) {
+      setCmsLoading(false);
+      setCmsReady(false);
+      return;
+    }
+    setCmsLoading(true);
+    try {
+      const snap = await loadCmsSnapshot();
+      if (!snap) {
+        setCmsReady(false);
+        return;
+      }
+      setFederationInfo(snap.federationInfo);
+      setModalities(snap.modalities);
+      setCompetitions(snap.competitions);
+      setRankings(snap.rankings);
+      setResultsDocs(snap.resultsDocs);
+      setNewsList(snap.newsList);
+      setGalleryItems(snap.galleryItems);
+      setContactSettings(snap.contactSettings);
+      setContactMessages(snap.contactMessages);
+      setSocialLinks(snap.socialLinks);
+      setPlatformSettings(snap.platformSettings);
+      setAuditLogs(snap.auditLogs);
+      setHomeBannersState(snap.homeBanners);
+      setHomeVideosState(snap.homeVideos);
+      setHomePartnersState(snap.homePartners);
+      setCmsReady(true);
+    } catch (e) {
+      console.error('[FPLP] Falha ao carregar CMS do Supabase', e);
+      setCmsReady(false);
+    } finally {
+      setCmsLoading(false);
+    }
+  }, []);
 
-  const [resultsDocs, setResultsDocs] = useState<ResultsDoc[]>(() => 
-    loadStored('results_docs', INITIAL_RESULTS_DOCS)
-  );
+  const refreshAthletes = useCallback(async () => {
+    if (!isSupabaseConfigured) return;
+    try {
+      const bundle = await loadAthletesBundle();
+      if (!bundle) return;
+      const normalized = bundle.athletes.map(normalizeAthlete);
+      setAthletes(normalized);
+      setMedicalRecords(bundle.medicalRecords);
+      setCompetitionEntries(bundle.competitionEntries);
+      setFeeRecords(bundle.feeRecords);
+      setSupportTickets(bundle.supportTickets);
+      setSelectedAthleteId((prev) => {
+        if (prev && normalized.some((a) => a.id === prev)) return prev;
+        return normalized[0]?.id || '';
+      });
+    } catch (e) {
+      console.error('[FPLP] Falha ao carregar atletas do Supabase', e);
+    }
+  }, []);
 
-  const [newsList, setNewsList] = useState<NewsItem[]>(() => 
-    loadStored('news', MOCK_NEWS)
-  );
+  useEffect(() => {
+    void refreshCms();
+    void refreshAthletes();
+  }, [refreshCms, refreshAthletes]);
 
-  const [galleryItems, setGalleryItems] = useState(() => 
-    loadStored('gallery', MOCK_GALLERY)
-  );
-
-  const [contactSettings, setContactSettings] = useState<ContactSettings>(() => 
-    loadStored('contact_settings', INITIAL_CONTACT_SETTINGS)
-  );
-
-  const [contactMessages, setContactMessages] = useState<ContactMessage[]>(() => 
-    loadStored('contact_messages', INITIAL_MESSAGES)
-  );
-
-  const [athletes, setAthletes] = useState<AthleteData[]>(() => {
-    const raw = loadStored('athletes', [MOCK_ATHLETE, ...ADDITIONAL_ATHLETES]);
-    return Array.isArray(raw) ? raw.map(normalizeAthlete) : [normalizeAthlete(MOCK_ATHLETE)];
-  });
-
-  const [selectedAthleteId, setSelectedAthleteId] = useState<string>(MOCK_ATHLETE.id);
-
-  const [socialLinks, setSocialLinks] = useState<SocialMediaSetting[]>(() =>
-    loadStored('social_links', INITIAL_SOCIAL_LINKS)
-  );
-
-  const [platformSettings, setPlatformSettings] = useState<PlatformSettings>(() =>
-    loadStored('platform_settings', INITIAL_PLATFORM_SETTINGS)
-  );
-
-  const [adminUsers, setAdminUsers] = useState<AdminUser[]>(() =>
-    loadStored('admin_users', INITIAL_ADMIN_USERS)
-  );
-
-  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(() =>
-    loadStored('audit_logs', INITIAL_AUDIT_LOGS)
-  );
-
-  // Sync back to storage on updates
-  useEffect(() => { saveStored('federation', federationInfo); }, [federationInfo]);
-  useEffect(() => { saveStored('modalities', modalities); }, [modalities]);
-  useEffect(() => { saveStored('competitions', competitions); }, [competitions]);
-  useEffect(() => { saveStored('rankings', rankings); }, [rankings]);
-  useEffect(() => { saveStored('results_docs', resultsDocs); }, [resultsDocs]);
-  useEffect(() => { saveStored('news', newsList); }, [newsList]);
-  useEffect(() => { saveStored('gallery', galleryItems); }, [galleryItems]);
-  useEffect(() => { saveStored('contact_settings', contactSettings); }, [contactSettings]);
-  useEffect(() => { saveStored('contact_messages', contactMessages); }, [contactMessages]);
-  useEffect(() => { saveStored('athletes', athletes); }, [athletes]);
-  useEffect(() => { saveStored('social_links', socialLinks); }, [socialLinks]);
-  useEffect(() => { saveStored('platform_settings', platformSettings); }, [platformSettings]);
-  useEffect(() => { saveStored('admin_users', adminUsers); }, [adminUsers]);
-  useEffect(() => { saveStored('audit_logs', auditLogs); }, [auditLogs]);
-
-  // Selected athlete helper
-  const selectedAthlete = athletes.find(a => a.id === selectedAthleteId) || athletes[0] || MOCK_ATHLETE;
+  const selectedAthlete = athletes.find(a => a.id === selectedAthleteId) || athletes[0] || EMPTY_ATHLETE;
 
   // Federation Methods
   const updateFederationHistory = (data: Partial<FederationInfo>) => {
     setFederationInfo(prev => ({ ...prev, ...data }));
+    void cmsApi.updateFederationHistory(data).catch(console.error);
   };
 
   const addDirector = (director: Omit<FederationDirector, 'id'>) => {
-    const newDir: FederationDirector = {
-      ...director,
-      id: `dir-${Date.now()}`
-    };
-    setFederationInfo(prev => ({
-      ...prev,
-      directors: [...prev.directors, newDir]
-    }));
+    void cmsApi.addDirector(director).then((saved) => {
+      setFederationInfo(prev => ({ ...prev, directors: [...prev.directors, saved] }));
+    }).catch(console.error);
   };
 
   const updateDirector = (id: string, updated: Partial<FederationDirector>) => {
@@ -862,6 +650,7 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       ...prev,
       directors: prev.directors.map(d => d.id === id ? { ...d, ...updated } : d)
     }));
+    void cmsApi.updateDirector(id, updated).catch(console.error);
   };
 
   const deleteDirector = (id: string) => {
@@ -869,17 +658,13 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       ...prev,
       directors: prev.directors.filter(d => d.id !== id)
     }));
+    void cmsApi.deleteDirector(id).catch(console.error);
   };
 
   const addDocument = (doc: Omit<TransparencyDoc, 'id'>) => {
-    const newDoc: TransparencyDoc = {
-      ...doc,
-      id: `doc-${Date.now()}`
-    };
-    setFederationInfo(prev => ({
-      ...prev,
-      documents: [newDoc, ...prev.documents]
-    }));
+    void cmsApi.addDocument(doc).then((newDoc) => {
+      setFederationInfo(prev => ({ ...prev, documents: [newDoc, ...prev.documents] }));
+    }).catch(console.error);
   };
 
   const deleteDocument = (id: string) => {
@@ -887,205 +672,137 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       ...prev,
       documents: prev.documents.filter(d => d.id !== id)
     }));
+    void cmsApi.deleteDocument(id).catch(console.error);
   };
 
-  // Modalities Methods
   const addModality = (modality: Omit<Modality, 'id'>) => {
-    const newMod: Modality = {
-      ...modality,
-      id: `m-${Date.now()}`
-    };
-    setModalities(prev => [...prev, newMod]);
+    void cmsApi.addModality(modality).then((newMod) => {
+      setModalities(prev => [...prev, newMod]);
+    }).catch(console.error);
   };
 
   const updateModality = (id: string, updated: Partial<Modality>) => {
     setModalities(prev => prev.map(m => m.id === id ? { ...m, ...updated } : m));
+    void cmsApi.updateModality(id, updated).catch(console.error);
   };
 
   const deleteModality = (id: string) => {
     setModalities(prev => prev.filter(m => m.id !== id));
+    void cmsApi.deleteModality(id).catch(console.error);
   };
 
-  // Competitions Methods
   const addCompetition = (comp: Omit<Competition, 'id'>) => {
-    const newComp: Competition = {
-      ...comp,
-      id: `comp-${Date.now()}`
-    };
-    setCompetitions(prev => [newComp, ...prev]);
+    void cmsApi.addCompetition(comp).then((newComp) => {
+      setCompetitions(prev => [newComp, ...prev]);
+    }).catch(console.error);
   };
 
   const updateCompetition = (id: string, updated: Partial<Competition>) => {
     setCompetitions(prev => prev.map(c => c.id === id ? { ...c, ...updated } : c));
+    void cmsApi.updateCompetition(id, updated).catch(console.error);
   };
 
   const deleteCompetition = (id: string) => {
     setCompetitions(prev => prev.filter(c => c.id !== id));
+    void cmsApi.deleteCompetition(id).catch(console.error);
   };
 
   const addRankingEntry = (entry: Omit<RankingEntry, 'id'>) => {
-    const newEntry: RankingEntry = {
-      ...entry,
-      id: Date.now()
-    };
-    setRankings(prev => [...prev, newEntry].sort((a, b) => b.points - a.points));
+    void cmsApi.addRankingEntry(entry).then((newEntry) => {
+      setRankings(prev => [...prev, newEntry].sort((a, b) => b.points - a.points));
+    }).catch(console.error);
   };
 
   const updateRankingEntry = (id: number, updated: Partial<RankingEntry>) => {
     setRankings(prev => prev.map(r => r.id === id ? { ...r, ...updated } : r));
+    void cmsApi.updateRankingEntry(id, updated).catch(console.error);
   };
 
   const deleteRankingEntry = (id: number) => {
     setRankings(prev => prev.filter(r => r.id !== id));
+    void cmsApi.deleteRankingEntry(id).catch(console.error);
   };
 
   const addResultsDoc = (doc: Omit<ResultsDoc, 'id'>) => {
-    const newDoc: ResultsDoc = {
-      ...doc,
-      id: `res-${Date.now()}`
-    };
-    setResultsDocs(prev => [newDoc, ...prev]);
+    void cmsApi.addResultsDoc(doc).then((newDoc) => {
+      setResultsDocs(prev => [newDoc, ...prev]);
+    }).catch(console.error);
   };
 
   const deleteResultsDoc = (id: string) => {
     setResultsDocs(prev => prev.filter(d => d.id !== id));
+    void cmsApi.deleteResultsDoc(id).catch(console.error);
   };
 
-  // News Methods
   const addNews = (news: Omit<NewsItem, 'id'>) => {
-    const newItem: NewsItem = {
-      ...news,
-      id: `news-${Date.now()}`
-    };
-    setNewsList(prev => [newItem, ...prev]);
+    void cmsApi.addNews(news).then((newItem) => {
+      setNewsList(prev => [newItem, ...prev]);
+    }).catch(console.error);
   };
 
   const updateNews = (id: string, updated: Partial<NewsItem>) => {
     setNewsList(prev => prev.map(n => n.id === id ? { ...n, ...updated } : n));
+    void cmsApi.updateNews(id, updated).catch(console.error);
   };
 
   const deleteNews = (id: string) => {
     setNewsList(prev => prev.filter(n => n.id !== id));
+    void cmsApi.deleteNews(id).catch(console.error);
   };
 
-  // Gallery Methods
   const addGalleryItem = (item: Omit<{ id: string; type: 'photo' | 'video'; url: string; title: string; date?: string; event?: string }, 'id'>) => {
-    const newItem = {
-      ...item,
-      id: `gal-${Date.now()}`
-    };
-    setGalleryItems(prev => [newItem, ...prev]);
+    void cmsApi.addGalleryItem(item).then((newItem) => {
+      setGalleryItems(prev => [newItem, ...prev]);
+    }).catch(console.error);
   };
 
   const updateGalleryItem = (id: string, updated: Partial<{ id: string; type: 'photo' | 'video'; url: string; title: string; date?: string; event?: string }>) => {
     setGalleryItems(prev => prev.map(g => g.id === id ? { ...g, ...updated } : g));
+    void cmsApi.updateGalleryItem(id, updated).catch(console.error);
   };
 
   const deleteGalleryItem = (id: string) => {
     setGalleryItems(prev => prev.filter(g => g.id !== id));
+    void cmsApi.deleteGalleryItem(id).catch(console.error);
   };
 
-  // Contact & Messages
   const updateContactSettings = (settings: Partial<ContactSettings>) => {
     setContactSettings(prev => ({ ...prev, ...settings }));
+    void cmsApi.updateContactSettings(settings).catch(console.error);
   };
 
   const addContactMessage = (msg: Partial<ContactMessage> & { name: string; email: string; message: string }) => {
     const now = new Date();
-    const formattedDate = msg.date || `${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
-    const newMsg: ContactMessage = {
-      id: msg.id || `msg-${Date.now()}`,
-      name: msg.name,
-      email: msg.email,
-      phone: msg.phone || '(91) -',
-      subject: msg.subject || 'Contato Geral',
-      message: msg.message,
-      date: formattedDate,
-      status: msg.status || 'unread',
-      type: msg.type || 'contact',
-      priority: msg.priority || 'normal'
-    };
-    setContactMessages(prev => [newMsg, ...prev]);
+    const formattedDate = msg.date || (now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
+    void cmsApi.addContactMessage({ ...msg, date: formattedDate }).then((newMsg) => {
+      setContactMessages(prev => [newMsg, ...prev]);
+    }).catch(console.error);
   };
 
   const updateMessageStatus = (id: string, status: 'unread' | 'in_review' | 'resolved') => {
     setContactMessages(prev => prev.map(m => m.id === id ? { ...m, status } : m));
+    void cmsApi.updateMessageStatus(id, status).catch(console.error);
   };
 
   const deleteMessage = (id: string) => {
     setContactMessages(prev => prev.filter(m => m.id !== id));
+    void cmsApi.deleteMessage(id).catch(console.error);
   };
 
   // Athletes Methods
   const addAthlete = (athlete: any) => {
-    const nextId = athlete.id || `fplp-atleta-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-    const fullAthlete: AthleteData = {
-      id: nextId,
-      name: athlete.name,
-      nickname: athlete.nickname || athlete.name.split(' ')[0],
-      photoUrl: athlete.photoUrl || athlete.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400',
-      federationCode: athlete.federationCode || athlete.registrationNumber || `FPLP-PA-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-      registrationNumber: athlete.registrationNumber || athlete.federationCode,
-      cpf: athlete.cpf || '000.***.***-00',
-      rg: athlete.rg || '0.000.000 - SEGUP/PA',
-      birthDate: athlete.birthDate || '1995-01-01',
-      gender: athlete.gender || 'Masculino',
-      affiliationYear: athlete.affiliationYear || 2026,
-      affiliationStatus: athlete.affiliationStatus || athlete.status || 'active',
-      status: athlete.status || athlete.affiliationStatus || 'active',
-      email: athlete.email || '',
-      phone: athlete.phone || '',
-      city: athlete.city || (typeof athlete.address === 'object' ? athlete.address.city : 'Belém'),
-      state: athlete.state || (typeof athlete.address === 'object' ? athlete.address.state : 'PA'),
-      address: athlete.address || 'Belém - Pará',
-      club: athlete.club || 'FPLP Geral',
-      coach: athlete.coach || 'Técnico FPLP',
-      academicDegree: athlete.academicDegree || '',
-      profession: athlete.profession || '',
-      organization: athlete.organization || '',
-      socialProjects: athlete.socialProjects || '',
-      modality: athlete.modality || (athlete.modalities?.[0]?.name) || 'Karatê',
-      belt: athlete.belt || (athlete.modalities?.[0]?.beltOrGrade) || 'Faixa Branca',
-      functionalClassification: athlete.functionalClassification || (athlete.modalities?.[0]?.functionalClass) || 'Convencional',
-      modalities: athlete.modalities || [
-        {
-          id: `mod-${Date.now()}`,
-          name: athlete.modality || 'Karatê',
-          isPara: false,
-          category: 'Sênior',
-          beltOrGrade: athlete.belt || 'Faixa Branca',
-          rankPosition: 1,
-          totalPoints: 1000,
-          functionalClass: athlete.functionalClassification || 'Convencional',
-          classStatus: 'confirmed',
-          academy: athlete.club || 'Dojô FPLP',
-          coach: athlete.coach || 'Técnico FPLP',
-          rankingHistory: []
-        }
-      ],
-      medals: athlete.medals || [],
-      documents: athlete.documents || [],
-      emergencyInfo: athlete.emergencyInfo || {
-        mobilityType: 'Nenhuma',
-        requiresGuideOrStaff: false,
-        bloodType: athlete.bloodType || 'O+',
-        allergies: [],
-        medications: [],
-        emergencyContactName: athlete.emergencyContactName || 'Contato de Emergência',
-        emergencyContactRelation: athlete.emergencyContactRelation || 'Familiar',
-        emergencyContactPhone: athlete.emergencyContactPhone || '(91) 98000-0000'
-      },
-      events: athlete.events || [],
-      transactions: athlete.transactions || [],
-      sponsorships: athlete.sponsorships || [],
-      notifications: athlete.notifications || [],
-      ...athlete
-    };
-    setAthletes(prev => [fullAthlete, ...prev]);
-    setSelectedAthleteId(fullAthlete.id);
+    void athletesApi.createAthlete(athlete).then((created) => {
+      const normalized = normalizeAthlete(created);
+      setAthletes(prev => [normalized, ...prev]);
+      setSelectedAthleteId(normalized.id);
+      void refreshAthletes();
+    }).catch(console.error);
   };
 
-  const updateAthlete = (id: string, updated: Partial<AthleteData> | any) => {
+  const updateAthlete = async (id: string, updated: Partial<AthleteData> | any) => {
+    if (!id) {
+      throw new Error('Atleta sem identificador — não é possível salvar.');
+    }
     setAthletes(prev => prev.map(a => {
       if (a.id !== id) return a;
       const merged = { ...a, ...updated };
@@ -1094,18 +811,33 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       if (updated.registrationNumber) merged.federationCode = updated.registrationNumber;
       if (updated.federationCode) merged.registrationNumber = updated.federationCode;
       if (updated.avatar) merged.photoUrl = updated.avatar;
+      if (updated.photoUrl) merged.avatar = updated.photoUrl;
+      if (updated.professionalProfile) {
+        merged.professionalProfile = { ...a.professionalProfile, ...updated.professionalProfile };
+      }
+      if (updated.emergencyInfo) merged.emergencyInfo = updated.emergencyInfo;
+      if (updated.documents) merged.documents = updated.documents;
       return merged;
     }));
+    try {
+      await athletesApi.updateAthlete(id, updated);
+      await refreshAthletes();
+    } catch (e) {
+      console.error(e);
+      await refreshAthletes();
+      throw e;
+    }
   };
 
   const deleteAthlete = (id: string) => {
     setAthletes(prev => prev.filter(a => a.id !== id));
     if (selectedAthleteId === id) {
-      const remaining = athletes.filter(a => a.id !== id);
-      if (remaining.length > 0) {
-        setSelectedAthleteId(remaining[0].id);
-      }
+      setSelectedAthleteId((prev) => {
+        const remaining = athletes.filter(a => a.id !== id);
+        return remaining[0]?.id || '';
+      });
     }
+    void athletesApi.deleteAthlete(id).then(() => refreshAthletes()).catch(console.error);
   };
 
   const approveMedicalDocument = (athleteId: string, docId: string) => {
@@ -1116,38 +848,86 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         documents: athlete.documents.map(d => d.id === docId ? { ...d, status: 'approved' as const } : d)
       };
     }));
+    void athletesApi.approveMedicalDocument(athleteId, docId).then(() => refreshAthletes()).catch(console.error);
+  };
+
+  const addMedicalRecord = (record: Omit<MedicalRecordRow, 'id'>) => {
+    void athletesApi.addMedicalRecord(record).then(() => refreshAthletes()).catch(console.error);
+  };
+  const updateMedicalRecord = (id: string, record: Partial<MedicalRecordRow>) => {
+    void athletesApi.updateMedicalRecord(id, record).then(() => refreshAthletes()).catch(console.error);
+  };
+  const deleteMedicalRecord = (id: string) => {
+    void athletesApi.deleteMedicalRecord(id).then(() => refreshAthletes()).catch(console.error);
+  };
+
+  const addCompetitionEntry = (entry: Omit<CompetitionEntryRow, 'id'>) => {
+    void athletesApi.addCompetitionEntry(entry).then(() => refreshAthletes()).catch(console.error);
+  };
+  const updateCompetitionEntry = (id: string, entry: Partial<CompetitionEntryRow>) => {
+    void athletesApi.updateCompetitionEntry(id, entry).then(() => refreshAthletes()).catch(console.error);
+  };
+  const deleteCompetitionEntry = (id: string) => {
+    void athletesApi.deleteCompetitionEntry(id).then(() => refreshAthletes()).catch(console.error);
+  };
+
+  const addFeeRecord = (fee: Omit<FeeRecordRow, 'id'>) => {
+    void athletesApi.addFeeRecord(fee).then(() => refreshAthletes()).catch(console.error);
+  };
+  const updateFeeRecord = (id: string, fee: Partial<FeeRecordRow>) => {
+    void athletesApi.updateFeeRecord(id, fee).then(() => refreshAthletes()).catch(console.error);
+  };
+  const deleteFeeRecord = (id: string) => {
+    void athletesApi.deleteFeeRecord(id).then(() => refreshAthletes()).catch(console.error);
+  };
+
+  const addSupportTicket = (ticket: Omit<SupportTicketRow, 'id' | 'createdAt'>) => {
+    void athletesApi.addSupportTicket(ticket).then(() => refreshAthletes()).catch(console.error);
+  };
+  const updateSupportTicket = (id: string, ticket: Partial<SupportTicketRow>) => {
+    void athletesApi.updateSupportTicket(id, ticket).then(() => refreshAthletes()).catch(console.error);
+  };
+  const deleteSupportTicket = (id: string) => {
+    void athletesApi.deleteSupportTicket(id).then(() => refreshAthletes()).catch(console.error);
   };
 
   // Social Links Methods
   const addSocialLink = (link: Omit<SocialMediaSetting, 'id'>) => {
-    const newLink: SocialMediaSetting = {
-      ...link,
-      id: `soc-${Date.now()}`
-    };
-    setSocialLinks(prev => [...prev, newLink]);
-    addAuditLog({
-      user: 'Administrador Geral',
-      action: 'Adicionou Rede Social',
-      category: 'portal',
-      details: `Adicionou nova rede social: ${link.label} (${link.handle})`
-    });
+    void cmsApi.addSocialLink(link).then((newLink) => {
+      setSocialLinks(prev => [...prev, newLink]);
+      addAuditLog({
+        user: 'Administrador Geral',
+        action: 'Adicionou Rede Social',
+        category: 'portal',
+        details: `Adicionou nova rede social: ${link.label} (${link.handle})`
+      });
+    }).catch(console.error);
   };
 
   const updateSocialLink = (id: string, updated: Partial<SocialMediaSetting>) => {
     setSocialLinks(prev => prev.map(s => s.id === id ? { ...s, ...updated } : s));
+    void cmsApi.updateSocialLink(id, updated).catch(console.error);
   };
 
   const deleteSocialLink = (id: string) => {
     setSocialLinks(prev => prev.filter(s => s.id !== id));
+    void cmsApi.deleteSocialLink(id).catch(console.error);
   };
 
   const toggleSocialLinkActive = (id: string) => {
-    setSocialLinks(prev => prev.map(s => s.id === id ? { ...s, isActive: !s.isActive } : s));
+    setSocialLinks(prev => {
+      const target = prev.find(s => s.id === id);
+      if (target) {
+        void cmsApi.updateSocialLink(id, { isActive: !target.isActive }).catch(console.error);
+      }
+      return prev.map(s => s.id === id ? { ...s, isActive: !s.isActive } : s);
+    });
   };
 
   // Platform Settings Methods
-  const updatePlatformSettings = (settings: Partial<PlatformSettings>) => {
+  const updatePlatformSettings = async (settings: Partial<PlatformSettings>) => {
     setPlatformSettings(prev => ({ ...prev, ...settings }));
+    await cmsApi.updatePlatformSettings(settings);
     addAuditLog({
       user: 'Administrador Geral',
       action: 'Alteração de Configurações',
@@ -1156,53 +936,87 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
   };
 
-  // Admin Users Methods
-  const addAdminUser = (user: Omit<AdminUser, 'id'>) => {
-    const newUser: AdminUser = {
-      ...user,
-      id: `usr-${Date.now()}`
-    };
-    setAdminUsers(prev => [...prev, newUser]);
+  const refreshAdminUsers = useCallback(async () => {
+    if (!isSupabaseConfigured) {
+      setAdminUsers([]);
+      return;
+    }
+    const rows = await adminUsersApi.list();
+    setAdminUsers(rows);
+  }, []);
+
+  useEffect(() => {
+    void refreshAdminUsers();
+  }, [refreshAdminUsers]);
+
+  // Admin Users Methods (Supabase: perfis + papeis_usuario)
+  const addAdminUser = async (user: Omit<AdminUser, 'id'>) => {
+    const result = await adminUsersApi.invite({
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      roleLabel: user.roleLabel,
+    });
+    setAdminUsers((prev) => {
+      const without = prev.filter(
+        (u) => u.id !== result.user.id && u.email.toLowerCase() !== result.user.email.toLowerCase()
+      );
+      return [...without, result.user];
+    });
+    return result;
   };
 
-  const updateAdminUser = (id: string, user: Partial<AdminUser>) => {
-    setAdminUsers(prev => prev.map(u => u.id === id ? { ...u, ...user } : u));
+  const updateAdminUser = async (id: string, user: Partial<AdminUser>) => {
+    if (user.status) {
+      await adminUsersApi.setStatus(id, user.status);
+    }
+    setAdminUsers((prev) => prev.map((u) => (u.id === id ? { ...u, ...user } : u)));
   };
 
-  const deleteAdminUser = (id: string) => {
-    setAdminUsers(prev => prev.filter(u => u.id !== id));
+  const deleteAdminUser = async (id: string) => {
+    await adminUsersApi.revoke(id);
+    setAdminUsers((prev) => prev.filter((u) => u.id !== id));
   };
+
 
   // Audit Logs Methods
   const addAuditLog = (entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => {
     const now = new Date();
     const formatted = `${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
-    const newLog: AuditLogEntry = {
+    const optimistic: AuditLogEntry = {
       ...entry,
       id: `log-${Date.now()}`,
       timestamp: formatted
     };
-    setAuditLogs(prev => [newLog, ...prev.slice(0, 49)]); // Keep last 50 logs
+    setAuditLogs(prev => [optimistic, ...prev.slice(0, 49)]);
+    void cmsApi.addAuditLog(entry).then((saved) => {
+      setAuditLogs(prev => [saved, ...prev.filter(l => l.id !== optimistic.id)].slice(0, 50));
+    }).catch(console.error);
   };
 
-  // Reset to initial defaults
+  const setHomeBanners = (items: HomeBanner[]) => {
+    setHomeBannersState(items);
+    void cmsApi.upsertBanners(items).then(setHomeBannersState).catch(console.error);
+  };
+
+  const setHomeVideos = (items: HomeVideo[]) => {
+    setHomeVideosState(items);
+    void cmsApi.upsertVideos(items).then(setHomeVideosState).catch(console.error);
+  };
+
+  const setHomePartners = (items: HomePartner[]) => {
+    setHomePartnersState(items);
+    void cmsApi.upsertPartners(items).then(setHomePartnersState).catch(console.error);
+  };
+
+  // Reset: recarrega CMS/atletas/admins do Supabase
   const resetAllData = () => {
-    setFederationInfo(INITIAL_FEDERATION);
-    setModalities(MOCK_MODALITIES);
-    setCompetitions(MOCK_COMPETITIONS);
-    setRankings(INITIAL_RANKING_DATA);
-    setResultsDocs(INITIAL_RESULTS_DOCS);
-    setNewsList(MOCK_NEWS);
-    setGalleryItems(MOCK_GALLERY);
-    setContactSettings(INITIAL_CONTACT_SETTINGS);
-    setContactMessages(INITIAL_MESSAGES);
-    setAthletes([MOCK_ATHLETE, ...ADDITIONAL_ATHLETES]);
-    setSelectedAthleteId(MOCK_ATHLETE.id);
-    setSocialLinks(INITIAL_SOCIAL_LINKS);
-    setPlatformSettings(INITIAL_PLATFORM_SETTINGS);
-    setAdminUsers(INITIAL_ADMIN_USERS);
-    setAuditLogs(INITIAL_AUDIT_LOGS);
-    localStorage.clear();
+    try {
+      localStorage.removeItem('fplp_admin_data_v1_admin_users');
+    } catch (e) {}
+    void refreshCms();
+    void refreshAthletes();
+    void refreshAdminUsers();
   };
 
   return (
@@ -1257,6 +1071,23 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         updateAthlete,
         deleteAthlete,
         approveMedicalDocument,
+        medicalRecords,
+        competitionEntries,
+        feeRecords,
+        supportTickets,
+        refreshAthletes,
+        addMedicalRecord,
+        updateMedicalRecord,
+        deleteMedicalRecord,
+        addCompetitionEntry,
+        updateCompetitionEntry,
+        deleteCompetitionEntry,
+        addFeeRecord,
+        updateFeeRecord,
+        deleteFeeRecord,
+        addSupportTicket,
+        updateSupportTicket,
+        deleteSupportTicket,
 
         socialLinks,
         addSocialLink,
@@ -1268,12 +1099,23 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         updatePlatformSettings,
 
         adminUsers,
+        refreshAdminUsers,
         addAdminUser,
         updateAdminUser,
         deleteAdminUser,
 
         auditLogs,
         addAuditLog,
+
+        homeBanners,
+        homeVideos,
+        homePartners,
+        setHomeBanners,
+        setHomeVideos,
+        setHomePartners,
+        cmsLoading,
+        cmsReady,
+        refreshCms,
 
         theme,
         setTheme,

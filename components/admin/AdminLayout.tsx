@@ -28,10 +28,13 @@ import {
   CalendarDays,
   Sun,
   Moon,
-  Zap
+  Zap,
+  UserPlus,
+  FileEdit
 } from 'lucide-react';
 import { LOGO_URL } from '../../constants';
 import { useAdminData } from '../../context/AdminDataContext';
+import { useAuth } from '../../context/AuthContext';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -45,7 +48,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   setActiveTab
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { athletes, contactMessages, socialLinks, theme, setTheme } = useAdminData();
+  const { athletes, contactMessages, socialLinks, theme, setTheme, cmsReady, cmsLoading } = useAdminData();
+  const { signOut, user } = useAuth();
   const navigate = useNavigate();
 
   const unreadMessagesCount = contactMessages.filter(m => m.status === 'unread').length;
@@ -98,6 +102,20 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           icon: Mail, 
           badge: unreadMessagesCount > 0 ? unreadMessagesCount : null, 
           badgeColor: 'bg-fplp-red' 
+        },
+        {
+          id: 'filiacoes',
+          label: 'Filiações',
+          sublabel: 'Solicitações do site',
+          icon: UserPlus,
+          badge: null,
+        },
+        {
+          id: 'conteudo-paginas',
+          label: 'Páginas CMS',
+          sublabel: 'Filiação & Paradesporto',
+          icon: FileEdit,
+          badge: null,
         }
       ]
     },
@@ -395,7 +413,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             </Link>
 
             <button
-              onClick={() => navigate('/login')}
+              onClick={async () => {
+                await signOut();
+                navigate('/admin/login', { replace: true });
+              }}
               className={`w-full flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
                 isContrast ? 'text-white hover:bg-red-600 hover:text-white' : isLight ? 'text-rose-600 hover:bg-rose-50' : 'text-rose-400 hover:bg-rose-950/40 hover:text-rose-300'
               }`}
@@ -539,6 +560,22 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
           {/* Page Content Body */}
           <div className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+            {!cmsLoading && !cmsReady && (
+              <div className={`mb-4 rounded-xl border px-4 py-3 text-sm ${
+                isContrast
+                  ? 'border-yellow-400 bg-black text-yellow-300'
+                  : isLight
+                    ? 'border-amber-300 bg-amber-50 text-amber-900'
+                    : 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+              }`}>
+                Não foi possível sincronizar o CMS com o Supabase. Alterações podem não persistir até a conexão ser restabelecida.
+              </div>
+            )}
+            {user?.email && (
+              <div className={`mb-4 text-xs ${isContrast ? 'text-yellow-300/80' : isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                Sessão admin: <span className="font-semibold">{user.email}</span>
+              </div>
+            )}
             {children}
           </div>
         </main>

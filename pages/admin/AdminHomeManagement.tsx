@@ -26,7 +26,6 @@ import {
   Image as ImageIcon,
   ChevronRight
 } from 'lucide-react';
-import { HERO_SLIDES, MOCK_VIDEOS, PARTNER_LOGOS, USEFUL_LINKS_LOGOS, TAB_COMPETITIONS } from '../../constants';
 import { Competition, NewsItem } from '../../types';
 
 interface AdminHomeManagementProps {
@@ -44,7 +43,13 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
     addCompetition, 
     updateCompetition, 
     deleteCompetition,
-    theme
+    theme,
+    homeBanners,
+    homeVideos,
+    homePartners,
+    setHomeBanners,
+    setHomeVideos,
+    setHomePartners,
   } = useAdminData();
 
   const themeConfig = getAdminTheme(theme);
@@ -54,47 +59,15 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
     'banners' | 'eventos' | 'noticias' | 'modalidades' | 'rankings' | 'youtube' | 'parceiros'
   >('banners');
 
-  // 1. Local state for Banners (Hero Slides)
-  const [heroSlides, setHeroSlides] = useState(() => {
-    const saved = localStorage.getItem('fplp_home_banners');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) { }
-    }
-    return HERO_SLIDES.map(s => ({ ...s, isActive: true }));
-  });
+  const heroSlides = homeBanners;
+  const youtubeList = homeVideos;
+  const partnersList = homePartners;
 
   // Modal / Editing states for Hero Slide
   const [editingSlide, setEditingSlide] = useState<any | null>(null);
   const [slideModalOpen, setSlideModalOpen] = useState(false);
-
-  // 2. Local state for YouTube videos
-  const [youtubeList, setYoutubeList] = useState(() => {
-    const saved = localStorage.getItem('fplp_home_youtube');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) { }
-    }
-    return MOCK_VIDEOS.map(v => ({ 
-      ...v, 
-      videoUrl: `https://www.youtube.com/watch?v=mock_${v.id}`, 
-      channel: 'FPLP TV Oficial',
-      isActive: true 
-    }));
-  });
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [editingVideo, setEditingVideo] = useState<any | null>(null);
-
-  // 3. Local state for Partners & Useful Links
-  const [partnersList, setPartnersList] = useState(() => {
-    const saved = localStorage.getItem('fplp_home_partners');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) { }
-    }
-    const combined = [
-      ...PARTNER_LOGOS.map((p, idx) => ({ id: `p-${idx}`, name: p.name, url: p.url, category: 'official', link: 'https://www.pa.gov.br', isActive: true })),
-      ...USEFUL_LINKS_LOGOS.map((u, idx) => ({ id: `u-${idx}`, name: u.name, url: u.url, category: 'useful', link: 'https://cpb.org.br', isActive: true }))
-    ];
-    return combined;
-  });
   const [partnerModalOpen, setPartnerModalOpen] = useState(false);
   const [editingPartner, setEditingPartner] = useState<any | null>(null);
 
@@ -111,24 +84,12 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
     image: 'https://www.guaranyjunior.com.br/wp-content/uploads/2024/12/Academia-Machida-no-Campeonato-Paraense-de-Karate-1.jpg'
   });
 
-  // Save changes helper to localStorage
-  const saveBanners = (updated: any[]) => {
-    setHeroSlides(updated);
-    localStorage.setItem('fplp_home_banners', JSON.stringify(updated));
-  };
-
-  const saveVideos = (updated: any[]) => {
-    setYoutubeList(updated);
-    localStorage.setItem('fplp_home_youtube', JSON.stringify(updated));
-  };
-
-  const savePartners = (updated: any[]) => {
-    setPartnersList(updated);
-    localStorage.setItem('fplp_home_partners', JSON.stringify(updated));
-  };
+  const saveBanners = (updated: typeof homeBanners) => setHomeBanners(updated);
+  const saveVideos = (updated: typeof homeVideos) => setHomeVideos(updated);
+  const savePartners = (updated: typeof homePartners) => setHomePartners(updated);
 
   // BANNER HANDLERS
-  const handleToggleBanner = (id: number) => {
+  const handleToggleBanner = (id: string | number) => {
     const updated = heroSlides.map(s => s.id === id ? { ...s, isActive: !s.isActive } : s);
     saveBanners(updated);
     onShowToast('info', 'Banner Atualizado', 'Status de exibição do slide alterado.');
@@ -144,7 +105,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
     if (editingSlide.isNew) {
       const newSlide = {
         ...editingSlide,
-        id: Date.now(),
+        id: crypto.randomUUID(),
         isActive: true,
         isNew: undefined
       };
@@ -158,7 +119,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
     setSlideModalOpen(false);
   };
 
-  const handleDeleteBanner = (id: number) => {
+  const handleDeleteBanner = (id: string | number) => {
     if (confirm('Tem certeza que deseja remover este slide da Home?')) {
       const updated = heroSlides.filter(s => s.id !== id);
       saveBanners(updated);
@@ -345,7 +306,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 });
                 setSlideModalOpen(true);
               }}
-              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-blue-800 transition-colors shadow-xs"
+              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-fplp-blue-600 transition-colors shadow-xs"
             >
               <Plus size={16} /> Novo Slide
             </button>
@@ -455,7 +416,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 });
                 setCompModalOpen(true);
               }}
-              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-blue-800 transition-colors shadow-xs"
+              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-fplp-blue-600 transition-colors shadow-xs"
             >
               <Plus size={16} /> Nova Competição
             </button>
@@ -637,7 +598,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
             {onNavigateTab && (
               <button
                 onClick={() => onNavigateTab('modalidades')}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-blue-800 transition-colors shadow-xs"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-fplp-blue-600 transition-colors shadow-xs"
               >
                 Gerenciar Todas as Modalidades <ChevronRight size={14} />
               </button>
@@ -655,7 +616,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
                   <div className="absolute top-3 left-3 flex items-center gap-2">
                     {mod.isPara && (
-                      <span className="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                      <span className="bg-fplp-blue text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
                         Paradesporto
                       </span>
                     )}
@@ -701,7 +662,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
             {onNavigateTab && (
               <button
                 onClick={() => onNavigateTab('competicoes')}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-blue-800 transition-colors shadow-xs"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-fplp-blue-600 transition-colors shadow-xs"
               >
                 Gerenciar Pontuações e Rankings <ChevronRight size={14} />
               </button>
@@ -792,7 +753,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 });
                 setVideoModalOpen(true);
               }}
-              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-blue-800 transition-colors shadow-xs"
+              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-fplp-blue-600 transition-colors shadow-xs"
             >
               <Plus size={16} /> Novo Vídeo
             </button>
@@ -886,7 +847,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 });
                 setPartnerModalOpen(true);
               }}
-              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-blue-800 transition-colors shadow-xs"
+              className="flex items-center gap-1.5 bg-fplp-blue text-white px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-fplp-blue-600 transition-colors shadow-xs"
             >
               <Plus size={16} /> Novo Parceiro / Link
             </button>
@@ -1028,7 +989,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-blue-800"
+                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-fplp-blue-600"
                 >
                   Salvar Slide
                 </button>
@@ -1140,7 +1101,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-blue-800"
+                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-fplp-blue-600"
                 >
                   Salvar Competição
                 </button>
@@ -1294,7 +1255,7 @@ export const AdminHomeManagement: React.FC<AdminHomeManagementProps> = ({ onShow
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-blue-800"
+                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-fplp-blue-600"
                 >
                   Salvar
                 </button>

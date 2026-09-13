@@ -242,7 +242,7 @@ export const AthleteDigitalCardModal: React.FC<AthleteDigitalCardModalProps> = (
 
             <button
               onClick={handlePrint}
-              className="flex items-center space-x-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-sm active:scale-95"
+              className="flex items-center space-x-1.5 px-4 py-2 bg-fplp-blue hover:bg-fplp-blue-600 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-sm active:scale-95"
             >
               <Printer size={15} />
               <span>Imprimir Carteira</span>

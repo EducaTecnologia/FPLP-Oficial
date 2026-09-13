@@ -147,7 +147,7 @@ export const AdminAthleteManagementHub: React.FC<AdminAthleteManagementHubProps>
 
         <button
           onClick={() => setNewAthleteModalOpen(true)}
-          className="flex items-center gap-2 bg-fplp-blue text-white px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-blue-800 transition-all shadow-md active:scale-95"
+          className="flex items-center gap-2 bg-fplp-blue text-white px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-fplp-blue-600 transition-all shadow-md active:scale-95"
         >
           <Plus size={16} /> Novo Cadastro de Atleta
         </button>
@@ -417,7 +417,7 @@ export const AdminAthleteManagementHub: React.FC<AdminAthleteManagementHubProps>
                             {ath.modality}
                           </span>
                           {ath.isParathlete && (
-                            <span className="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                            <span className="bg-fplp-blue text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
                               Paratleta
                             </span>
                           )}
@@ -691,7 +691,7 @@ export const AdminAthleteManagementHub: React.FC<AdminAthleteManagementHubProps>
 
               <button
                 onClick={() => onShowToast('success', 'Declaração Gerada', 'Documento PDF com chancela digital e QR Code gerado.')}
-                className="w-full mt-4 py-2.5 bg-fplp-blue text-white rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-blue-800 transition-colors flex items-center justify-center gap-1.5"
+                className="w-full mt-4 py-2.5 bg-fplp-blue text-white rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-fplp-blue-600 transition-colors flex items-center justify-center gap-1.5"
               >
                 <Download size={15} /> Baixar Declaração Modelo
               </button>
@@ -986,7 +986,7 @@ export const AdminAthleteManagementHub: React.FC<AdminAthleteManagementHubProps>
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-blue-800"
+                  className="px-5 py-2 rounded-xl text-xs font-bold uppercase bg-fplp-blue text-white hover:bg-fplp-blue-600"
                 >
                   Confirmar Cadastro
                 </button>

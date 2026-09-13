@@ -718,7 +718,7 @@ export const EditProfessionalItemModal: React.FC<EditProfessionalItemModalProps>
             </button>
             <button
               type="submit"
-              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-blue-950/40 active:scale-95"
+              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-blue-950/40 active:scale-95"
             >
               <Save size={16} />
               <span>Salvar Dados</span>

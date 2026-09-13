@@ -101,7 +101,7 @@ export const FinancialAffiliation: React.FC<FinancialAffiliationProps> = ({
 
               <button
                 onClick={() => setShowPixModal(true)}
-                className="flex items-center space-x-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
+                className="flex items-center space-x-2 px-5 py-3 rounded-xl bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
               >
                 <QrCode size={16} />
                 <span>Pagar Taxa / Gerar PIX</span>
@@ -218,7 +218,7 @@ export const FinancialAffiliation: React.FC<FinancialAffiliationProps> = ({
           <div className="w-full max-w-md bg-[#0B1020] border border-white/15 rounded-3xl p-6 shadow-2xl text-white space-y-5">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center space-x-2">
-                <div className="p-2 rounded-xl bg-blue-600 text-white">
+                <div className="p-2 rounded-xl bg-fplp-blue text-white">
                   <QrCode size={20} />
                 </div>
                 <h4 className="text-base font-oswald font-black uppercase">Pagamento Instantâneo PIX</h4>
@@ -249,7 +249,7 @@ export const FinancialAffiliation: React.FC<FinancialAffiliationProps> = ({
                 />
                 <button
                   onClick={handleCopyPix}
-                  className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0"
+                  className="px-3 py-2 rounded-xl bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-bold shrink-0"
                 >
                   {copiedPix ? <Check size={14} /> : <Copy size={14} />}
                 </button>

@@ -12,7 +12,7 @@ import {
   Sparkles,
   Bot
 } from 'lucide-react';
-import { AthleteData, MOCK_SUPPORT_MESSAGES } from '../../data/mockAthleteData';
+import { AthleteData } from '../../data/mockAthleteData';
 import { SupportChatMessage } from '../../types';
 
 interface SupportMessagesProps {
@@ -27,7 +27,7 @@ export const SupportMessages: React.FC<SupportMessagesProps> = ({
   highContrast
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'chat' | 'notificacoes'>('chat');
-  const [messages, setMessages] = useState<SupportChatMessage[]>(MOCK_SUPPORT_MESSAGES);
+  const [messages, setMessages] = useState<SupportChatMessage[]>([]);
   const [selectedDept, setSelectedDept] = useState<SupportChatMessage['department']>('Depto. Médico e Classificação');
   const [messageText, setMessageText] = useState('');
 
@@ -38,7 +38,7 @@ export const SupportMessages: React.FC<SupportMessagesProps> = ({
     const userMsg: SupportChatMessage = {
       id: `msg-${Date.now()}`,
       sender: athlete.name,
-      senderRole: `Paratleta Filiado #${athlete.federationCode.split('-').pop()}`,
+      senderRole: `Paratleta Filiado #${(athlete.federationCode || 'FPLP').split('-').pop()}`,
       avatar: athlete.photoUrl,
       text: messageText,
       timestamp: 'Agora mesmo',
@@ -223,7 +223,7 @@ export const SupportMessages: React.FC<SupportMessagesProps> = ({
               />
               <button
                 type="submit"
-                className="p-3 rounded-xl bg-fplp-red hover:bg-red-700 text-white transition-all shadow-md active:scale-95 shrink-0"
+                className="p-3 rounded-xl bg-fplp-red hover:bg-fplp-red-600 text-white transition-all shadow-md active:scale-95 shrink-0"
                 title="Enviar Mensagem"
               >
                 <Send size={16} />

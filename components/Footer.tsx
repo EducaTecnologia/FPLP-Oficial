@@ -91,7 +91,7 @@ const Footer: React.FC = () => {
                 <li><Link to="/competicoes" className="text-gray-400 hover:text-white transition-colors block py-0.5">Calendário Oficial</Link></li>
                 <li><Link to="/noticias" className="text-gray-400 hover:text-white transition-colors block py-0.5">Central de Notícias</Link></li>
                 <li><Link to="/galeria" className="text-gray-400 hover:text-white transition-colors block py-0.5">Mídia e Galeria</Link></li>
-                <li><Link to="/admin" className="text-gray-400 hover:text-fplp-red transition-colors block py-0.5 flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-fplp-red/70"></span>Área Administrativa</Link></li>
+                <li><Link to="/admin/login" className="text-gray-400 hover:text-fplp-red transition-colors block py-0.5 flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-fplp-red/70"></span>Área Administrativa</Link></li>
               </ul>
             </div>
 

@@ -187,7 +187,7 @@ const Contact: React.FC = () => {
                 </div>
                 <button 
                   type="submit"
-                  className="w-full md:w-auto bg-fplp-blue text-white px-10 py-4 rounded-lg font-oswald font-bold uppercase hover:bg-blue-800 transition-colors flex items-center justify-center shadow-md cursor-pointer"
+                  className="w-full md:w-auto bg-fplp-blue text-white px-10 py-4 rounded-lg font-oswald font-bold uppercase hover:bg-fplp-blue-600 transition-colors flex items-center justify-center shadow-md cursor-pointer"
                 >
                   Enviar Mensagem <Send size={18} className="ml-2" />
                 </button>

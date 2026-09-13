@@ -77,16 +77,22 @@ interface AdminAthleteSuporteProps {
 }
 
 export const AdminAthleteSuporte: React.FC<AdminAthleteSuporteProps> = ({ onShowToast }) => {
-  const { theme, setTheme } = useAdminData();
+  const {
+    theme,
+    setTheme,
+    supportTickets,
+    addSupportTicket,
+    updateSupportTicket,
+    deleteSupportTicket,
+    athletes,
+  } = useAdminData();
   const themeConfig = getAdminTheme(theme);
 
-  const [tickets, setTickets] = useState<SupportTicket[]>(() => {
-    const saved = localStorage.getItem('fplp_athlete_support_tickets');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) {}
-    }
-    return INITIAL_TICKETS;
-  });
+  const tickets = supportTickets.map((t) => ({
+    ...t,
+    category: (t.category as SupportTicket['category']) || 'Outros',
+    status: t.status === 'closed' ? 'resolved' : t.status,
+  })) as SupportTicket[];
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'in_progress' | 'resolved'>('all');
@@ -109,13 +115,6 @@ export const AdminAthleteSuporte: React.FC<AdminAthleteSuporteProps> = ({ onShow
     status: 'open' as any
   });
 
-  const saveToStorage = (newTickets: SupportTicket[]) => {
-    setTickets(newTickets);
-    try {
-      localStorage.setItem('fplp_athlete_support_tickets', JSON.stringify(newTickets));
-    } catch (e) {}
-  };
-
   const filteredTickets = tickets.filter(t => {
     const matchesSearch = t.athleteName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           t.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -124,7 +123,6 @@ export const AdminAthleteSuporte: React.FC<AdminAthleteSuporteProps> = ({ onShow
     return matchesSearch && matchesStatus;
   });
 
-  // Handler: Cadastrar Chamado
   const handleCreateTicket = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.athleteName.trim() || !form.subject.trim()) {
@@ -132,40 +130,35 @@ export const AdminAthleteSuporte: React.FC<AdminAthleteSuporteProps> = ({ onShow
       return;
     }
 
-    const newTkt: SupportTicket = {
-      id: `tkt-${Date.now()}`,
+    const matched = athletes.find(
+      (a) => a.name.toLowerCase() === form.athleteName.toLowerCase() || a.federationCode === form.federationCode
+    );
+
+    addSupportTicket({
+      athleteId: matched?.id,
       athleteName: form.athleteName,
-      federationCode: form.federationCode || `FPLP-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+      federationCode: form.federationCode || matched?.federationCode || `FPLP-2026-${Math.floor(1000 + Math.random() * 9000)}`,
       subject: form.subject,
       category: form.category,
       message: form.message,
-      response: form.response,
+      response: form.response || undefined,
       status: form.status,
-      createdAt: new Date().toLocaleDateString('pt-BR')
-    };
-
-    const updated = [newTkt, ...tickets];
-    saveToStorage(updated);
+    });
     onShowToast('success', 'Chamado Registrado', `Atendimento aberto para ${form.athleteName}.`);
     setNewModalOpen(false);
   };
 
-  // Handler: Salvar Resposta / Edição
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editTicket) return;
-
-    const updated = tickets.map(t => t.id === editTicket.id ? editTicket : t);
-    saveToStorage(updated);
+    updateSupportTicket(editTicket.id, editTicket as any);
     onShowToast('success', 'Chamado Atualizado', `A resposta para ${editTicket.athleteName} foi salva.`);
     setEditTicket(null);
   };
 
-  // Handler: Excluir com Confirmação
   const handleConfirmDelete = () => {
     if (!deleteTicket) return;
-    const updated = tickets.filter(t => t.id !== deleteTicket.id);
-    saveToStorage(updated);
+    deleteSupportTicket(deleteTicket.id);
     onShowToast('warning', 'Chamado Removido', `O atendimento de ${deleteTicket.athleteName} foi arquivado.`);
     setDeleteTicket(null);
   };

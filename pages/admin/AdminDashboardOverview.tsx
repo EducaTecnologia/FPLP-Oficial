@@ -79,7 +79,7 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({ 
           </button>
           <button 
             onClick={() => onNavigateTab('noticias')}
-            className="flex items-center gap-2 bg-fplp-red text-white font-bold px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider hover:bg-red-700 transition-all shadow-md active:scale-95"
+            className="flex items-center gap-2 bg-fplp-red text-white font-bold px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider hover:bg-fplp-red-600 transition-all shadow-md active:scale-95"
           >
             <Plus size={16} /> Nova Notícia
           </button>

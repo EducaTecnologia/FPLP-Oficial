@@ -223,6 +223,16 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                     <span>Certificado Criptografado</span>
                   </div>
                   <span className="text-[9px] text-slate-400">Arquivo: {document.fileSize}</span>
+                  {document.fileUrl ? (
+                    <a
+                      href={document.fileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-flex text-[10px] font-bold text-fplp-blue hover:underline"
+                    >
+                      Abrir arquivo original
+                    </a>
+                  ) : null}
                 </div>
               </div>
 
@@ -245,7 +255,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
           <div className="flex items-center space-x-2">
             <button
               onClick={handlePrint}
-              className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm active:scale-95"
+              className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm active:scale-95"
             >
               <Printer size={15} />
               <span>Imprimir / Salvar PDF</span>

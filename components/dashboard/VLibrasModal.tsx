@@ -57,7 +57,7 @@ export const VLibrasModal: React.FC<VLibrasModalProps> = ({
               : 'border-slate-200 bg-slate-50'
         }`}>
           <div className="flex items-center space-x-3">
-            <div className="p-2 rounded-xl bg-blue-600 text-white shadow-md shadow-blue-500/20">
+            <div className="p-2 rounded-xl bg-fplp-blue text-white shadow-md shadow-blue-500/20">
               <Hand size={22} className="animate-bounce" />
             </div>
             <div>
@@ -122,7 +122,7 @@ export const VLibrasModal: React.FC<VLibrasModalProps> = ({
               <button
                 onClick={() => handlePlaySignal(selectedTerm)}
                 disabled={isPlaying}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl uppercase tracking-wider transition-all disabled:opacity-50 shadow-md active:scale-95"
+                className="flex items-center space-x-2 px-4 py-2 bg-fplp-blue hover:bg-fplp-blue-600 text-white font-bold text-xs rounded-xl uppercase tracking-wider transition-all disabled:opacity-50 shadow-md active:scale-95"
               >
                 {isPlaying ? <RotateCcw size={14} className="animate-spin" /> : <Play size={14} fill="currentColor" />}
                 <span>{isPlaying ? 'Executando Sinais...' : 'Repetir Sinalização'}</span>

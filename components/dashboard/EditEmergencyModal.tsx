@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, 
   Save, 
@@ -30,6 +30,19 @@ export const EditEmergencyModal: React.FC<EditEmergencyModalProps> = ({
   const [newAllergy, setNewAllergy] = useState('');
   const [newMed, setNewMed] = useState('');
 
+  // Recarrega somente ao abrir (evita resetar enquanto o usuário edita)
+  useEffect(() => {
+    if (!isOpen) return;
+    setFormData({
+      ...emergencyInfo,
+      allergies: [...(emergencyInfo.allergies || [])],
+      medications: [...(emergencyInfo.medications || [])],
+    });
+    setNewAllergy('');
+    setNewMed('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -47,6 +60,20 @@ export const EditEmergencyModal: React.FC<EditEmergencyModalProps> = ({
 
   const handleRemoveAllergy = (idx: number) => {
     setFormData(prev => ({ ...prev, allergies: prev.allergies.filter((_, i) => i !== idx) }));
+  };
+
+  const handleAddMed = () => {
+    if (newMed.trim()) {
+      setFormData(prev => ({ ...prev, medications: [...(prev.medications || []), newMed.trim()] }));
+      setNewMed('');
+    }
+  };
+
+  const handleRemoveMed = (idx: number) => {
+    setFormData(prev => ({
+      ...prev,
+      medications: (prev.medications || []).filter((_, i) => i !== idx),
+    }));
   };
 
   const inputClass = `w-full rounded-xl px-3.5 py-2.5 text-xs outline-none transition-all ${
@@ -147,6 +174,19 @@ export const EditEmergencyModal: React.FC<EditEmergencyModalProps> = ({
               </select>
             </div>
 
+            {formData.requiresGuideOrStaff && (
+              <div className="sm:col-span-2">
+                <label className={labelClass}>Detalhes do Guia / Apoio Necessário</label>
+                <input
+                  type="text"
+                  value={formData.guideDetails || ''}
+                  onChange={(e) => setFormData(prev => ({ ...prev, guideDetails: e.target.value }))}
+                  placeholder="Ex: Apoio no aquecimento e transporte de equipamentos"
+                  className={inputClass}
+                />
+              </div>
+            )}
+
             {/* Tipo de Mobilidade */}
             <div className="sm:col-span-2">
               <label className={labelClass}>Descrição de Mobilidade / Prótese / Órtese</label>
@@ -237,7 +277,7 @@ export const EditEmergencyModal: React.FC<EditEmergencyModalProps> = ({
                 <button
                   type="button"
                   onClick={handleAddAllergy}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold"
+                  className="px-4 py-2 bg-fplp-blue hover:bg-fplp-blue-600 text-white rounded-xl text-xs font-bold"
                 >
                   Adicionar
                 </button>
@@ -251,6 +291,41 @@ export const EditEmergencyModal: React.FC<EditEmergencyModalProps> = ({
                   >
                     <span>{alg}</span>
                     <button type="button" onClick={() => handleRemoveAllergy(idx)} className="hover:text-red-800">
+                      <X size={13} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Medicamentos */}
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Medicamentos em Uso Contínuo</label>
+              <div className="flex gap-2 mb-2">
+                <input
+                  type="text"
+                  placeholder="Ex: Nenhum / medicamento + dosagem..."
+                  value={newMed}
+                  onChange={(e) => setNewMed(e.target.value)}
+                  className={inputClass}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddMed(); } }}
+                />
+                <button
+                  type="button"
+                  onClick={handleAddMed}
+                  className="px-4 py-2 bg-fplp-blue hover:bg-fplp-blue-600 text-white rounded-xl text-xs font-bold"
+                >
+                  Adicionar
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(formData.medications || []).map((med, idx) => (
+                  <span
+                    key={idx}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold border border-blue-500/20"
+                  >
+                    <span>{med}</span>
+                    <button type="button" onClick={() => handleRemoveMed(idx)} className="hover:text-blue-800">
                       <X size={13} />
                     </button>
                   </span>
@@ -275,7 +350,7 @@ export const EditEmergencyModal: React.FC<EditEmergencyModalProps> = ({
             </button>
             <button
               type="submit"
-              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-fplp-red hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-red-950/40 active:scale-95"
+              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-fplp-red hover:bg-fplp-red-600 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-red-950/40 active:scale-95"
             >
               <Save size={16} />
               <span>Salvar Ficha Médica</span>

@@ -159,6 +159,8 @@ export interface MedicalDocument {
   expiryDate: string;
   crmOrDoctor: string;
   fileSize: string;
+  fileUrl?: string;
+  filePath?: string;
 }
 
 export interface EmergencyInfo {

@@ -38,7 +38,11 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   onShowToast,
   theme
 }) => {
-  const nextEvent = athlete.events.find(e => e.status === 'registered') || athlete.events[0];
+  const firstName = (athlete.name || 'Atleta').trim().split(/\s+/)[0] || 'Atleta';
+  const academicLabel = (athlete.academicDegree || athlete.profession || '').split('(')[0].trim();
+  const modalities = athlete.modalities || [];
+  const events = athlete.events || [];
+  const nextEvent = events.find(e => e.status === 'registered') || events[0];
 
   const handleRequestDeclaration = () => {
     onShowToast(
@@ -108,16 +112,16 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               </div>
 
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-oswald font-black uppercase tracking-wide leading-tight">
-                Bem-vindo, {athlete.name.split(' ')[0]}!
+                Bem-vindo, {firstName}!
               </h1>
               
               <p className={`text-xs sm:text-sm font-medium max-w-xl mx-auto ${theme === 'dark' ? 'text-gray-300' : 'text-slate-600'}`}>
-                {athlete.club} • {athlete.academicDegree.split('(')[0]}
+                {[athlete.club, academicLabel].filter(Boolean).join(' • ') || 'Área do Paratleta FPLP'}
               </p>
 
               {/* Modality Chips Centered */}
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1.5">
-                {athlete.modalities.map(m => (
+                {modalities.map(m => (
                   <span 
                     key={m.id} 
                     className={`text-[11px] font-bold px-3 py-1.5 rounded-xl border flex items-center gap-1.5 shadow-2xs ${
@@ -138,7 +142,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <div className="flex flex-wrap items-center justify-center gap-2.5 w-full max-w-lg mx-auto pt-2">
             <button
               onClick={onOpenCardModal}
-              className="flex-1 sm:flex-initial flex items-center justify-center space-x-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
+              className="flex-1 sm:flex-initial flex items-center justify-center space-x-2 px-5 py-2.5 rounded-xl bg-fplp-blue hover:bg-fplp-blue-600 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
             >
               <QrCode size={17} />
               <span>Carteira Digital</span>
@@ -310,34 +314,36 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </div>
 
             <h3 className="text-xl sm:text-2xl font-oswald font-black uppercase tracking-wide">
-              {nextEvent.title}
+              {nextEvent?.title || 'Nenhum evento próximo cadastrado'}
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-xs">
               <div className={`p-3 rounded-xl border ${theme === 'dark' ? 'bg-white/5 border-white/5' : 'bg-slate-50 border-slate-100'}`}>
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Data do Evento</span>
-                <strong className="text-sm block">{nextEvent.date}</strong>
+                <strong className="text-sm block">{nextEvent?.date || '—'}</strong>
               </div>
               <div className={`p-3 rounded-xl border ${theme === 'dark' ? 'bg-white/5 border-white/5' : 'bg-slate-50 border-slate-100'}`}>
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Local</span>
-                <strong className="text-sm truncate block">{nextEvent.location}</strong>
+                <strong className="text-sm truncate block">{nextEvent?.location || '—'}</strong>
               </div>
               <div className={`p-3 rounded-xl border ${theme === 'dark' ? 'bg-white/5 border-white/5' : 'bg-slate-50 border-slate-100'}`}>
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Sua Categoria</span>
-                <strong className="text-sm block">{nextEvent.category}</strong>
+                <strong className="text-sm block">{nextEvent?.category || '—'}</strong>
               </div>
               <div className={`p-3 rounded-xl border ${theme === 'dark' ? 'bg-white/5 border-white/5' : 'bg-slate-50 border-slate-100'}`}>
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Pontuação Ranking</span>
-                <strong className="text-amber-500 text-sm block">+{nextEvent.rankingPointsWeight} pts (Peso 1000)</strong>
+                <strong className="text-amber-500 text-sm block">
+                  {nextEvent ? `+${nextEvent.rankingPointsWeight} pts (Peso 1000)` : '—'}
+                </strong>
               </div>
             </div>
           </div>
 
           <div className="mt-6 pt-4 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center space-x-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                {nextEvent.result || 'Inscrição Ativa & Atestado Vinculado'}
+              <span className={`w-2.5 h-2.5 rounded-full ${nextEvent ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}></span>
+              <span className={`text-xs font-bold uppercase tracking-wider ${nextEvent ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}`}>
+                {nextEvent?.result || (nextEvent ? 'Inscrição Ativa & Atestado Vinculado' : 'Sem inscrição ativa no momento')}
               </span>
             </div>
 

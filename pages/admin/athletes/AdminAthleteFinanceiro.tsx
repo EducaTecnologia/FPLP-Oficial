@@ -101,16 +101,26 @@ interface AdminAthleteFinanceiroProps {
 }
 
 export const AdminAthleteFinanceiro: React.FC<AdminAthleteFinanceiroProps> = ({ onShowToast }) => {
-  const { athletes, theme } = useAdminData();
+  const {
+    athletes,
+    theme,
+    feeRecords,
+    addFeeRecord,
+    updateFeeRecord,
+    deleteFeeRecord,
+  } = useAdminData();
   const themeConfig = getAdminTheme(theme);
 
-  const [fees, setFees] = useState<FeeRecord[]>(() => {
-    const saved = localStorage.getItem('fplp_athlete_financial_records');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) {}
-    }
-    return INITIAL_FEES;
-  });
+  const fees = feeRecords.map((f) => ({
+    ...f,
+    paymentMethod: (f.paymentMethod || 'PIX') as FeeRecord['paymentMethod'],
+    scholarshipGrant: typeof f.scholarshipGrant === 'string'
+      ? f.scholarshipGrant
+      : f.scholarshipGrant
+        ? 'Bolsa Atleta'
+        : undefined,
+    status: f.status as FeeRecord['status'],
+  })) as FeeRecord[];
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'paid' | 'pending' | 'exempt'>('all');
@@ -133,13 +143,6 @@ export const AdminAthleteFinanceiro: React.FC<AdminAthleteFinanceiroProps> = ({ 
     scholarshipGrant: ''
   });
 
-  const saveToStorage = (newFees: FeeRecord[]) => {
-    setFees(newFees);
-    try {
-      localStorage.setItem('fplp_athlete_financial_records', JSON.stringify(newFees));
-    } catch (e) {}
-  };
-
   const filteredFees = fees.filter(f => {
     const matchesSearch = f.athleteName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           f.federationCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -148,7 +151,6 @@ export const AdminAthleteFinanceiro: React.FC<AdminAthleteFinanceiroProps> = ({ 
     return matchesSearch && matchesStatus;
   });
 
-  // Handler: Cadastrar Cobrança
   const handleCreateFee = (e: React.FormEvent) => {
     e.preventDefault();
     const athlete = athletes.find(a => a.id === form.athleteId) || athletes[0];
@@ -157,8 +159,7 @@ export const AdminAthleteFinanceiro: React.FC<AdminAthleteFinanceiroProps> = ({ 
       return;
     }
 
-    const newFee: FeeRecord = {
-      id: `fee-${Date.now()}`,
+    addFeeRecord({
       athleteId: athlete.id,
       athleteName: athlete.name,
       federationCode: athlete.federationCode || athlete.registrationNumber || 'FPLP-2026',
@@ -167,34 +168,29 @@ export const AdminAthleteFinanceiro: React.FC<AdminAthleteFinanceiroProps> = ({ 
       dueDate: form.dueDate,
       paidDate: form.status === 'paid' ? new Date().toLocaleDateString('pt-BR') : undefined,
       paymentMethod: form.paymentMethod,
-      status: form.status,
-      scholarshipGrant: form.scholarshipGrant,
+      status: form.status as any,
+      scholarshipGrant: Boolean(form.scholarshipGrant) || form.paymentMethod === 'Isento (Bolsa Atleta)',
       receiptNumber: `REC-FPLP-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-      pixCode: `00020126580014br.gov.bcb.pix0136fplp-cobranca-${Date.now()}5204000053039865405${Number(form.amount).toFixed(2)}5802BR5925FEDERACAO PARAENSE LUTAS6009BELEM`
-    };
-
-    const updated = [newFee, ...fees];
-    saveToStorage(updated);
+      pixCode: `00020126580014br.gov.bcb.pix0136fplp-cobranca-${Date.now()}5204000053039865405${Number(form.amount).toFixed(2)}5802BR5925FEDERACAO PARAENSE LUTAS6009BELEM`,
+    });
     onShowToast('success', 'Lançamento Concluído', `Cobrança gerada para ${athlete.name}.`);
     setNewModalOpen(false);
   };
 
-  // Handler: Salvar Edição / Baixa
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editFee) return;
-
-    const updated = fees.map(f => f.id === editFee.id ? editFee : f);
-    saveToStorage(updated);
+    updateFeeRecord(editFee.id, {
+      ...editFee,
+      scholarshipGrant: Boolean(editFee.scholarshipGrant),
+    } as any);
     onShowToast('success', 'Financeiro Atualizado', `Lançamento de ${editFee.athleteName} atualizado.`);
     setEditFee(null);
   };
 
-  // Handler: Excluir
   const handleConfirmDelete = () => {
     if (!deleteFee) return;
-    const updated = fees.filter(f => f.id !== deleteFee.id);
-    saveToStorage(updated);
+    deleteFeeRecord(deleteFee.id);
     onShowToast('warning', 'Lançamento Removido', `A cobrança de ${deleteFee.athleteName} foi cancelada.`);
     setDeleteFee(null);
   };

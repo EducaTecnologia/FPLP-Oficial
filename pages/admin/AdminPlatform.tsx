@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { AdminDashboardOverview } from './AdminDashboardOverview';
 import { AdminHomeManagement } from './AdminHomeManagement';
@@ -14,15 +15,54 @@ import { AdminCompetitions } from './AdminCompetitions';
 import { AdminNews } from './AdminNews';
 import { AdminGallery } from './AdminGallery';
 import { AdminContact } from './AdminContact';
-import { AdminAthletes } from './AdminAthletes';
 import { AdminSocialMedia } from './AdminSocialMedia';
-import { AdminParathletesArea } from './AdminParathletesArea';
 import { AdminSettings } from './AdminSettings';
+import { AdminAffiliation } from './AdminAffiliation';
+import { AdminPageContent } from './AdminPageContent';
 import { Toast, ToastMessage } from '../../components/dashboard/Toast';
 
+const VALID_TABS = new Set([
+  'overview',
+  'home-management',
+  'portal-redes-sociais',
+  'federacao',
+  'modalidades',
+  'competicoes',
+  'noticias',
+  'galeria',
+  'contato',
+  'filiacoes',
+  'conteudo-paginas',
+  'atleta-visao-geral',
+  'atleta-perfil-rankings',
+  'atleta-medico-laudos',
+  'atleta-competicoes',
+  'atleta-financeiro',
+  'atleta-suporte',
+  'atletas',
+  'gestao-paratletas',
+  'configuracoes',
+]);
+
 export const AdminPlatform: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<string>('overview');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabFromUrl = searchParams.get('tab') || 'overview';
+  const [activeTab, setActiveTabState] = useState<string>(
+    VALID_TABS.has(tabFromUrl) ? tabFromUrl : 'overview'
+  );
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  useEffect(() => {
+    const next = searchParams.get('tab') || 'overview';
+    if (VALID_TABS.has(next) && next !== activeTab) {
+      setActiveTabState(next);
+    }
+  }, [searchParams, activeTab]);
+
+  const setActiveTab = (tab: string) => {
+    setActiveTabState(tab);
+    setSearchParams(tab === 'overview' ? {} : { tab }, { replace: true });
+  };
 
   const showToast = (type: 'success' | 'warning' | 'info' | 'error', title: string, message: string) => {
     setToast({
@@ -53,8 +93,11 @@ export const AdminPlatform: React.FC = () => {
         return <AdminGallery onShowToast={showToast} />;
       case 'contato':
         return <AdminContact onShowToast={showToast} />;
+      case 'filiacoes':
+        return <AdminAffiliation onShowToast={showToast} />;
+      case 'conteudo-paginas':
+        return <AdminPageContent onShowToast={showToast} />;
       
-      // Gestão do Atleta & Paratleta (6 Módulos com telas individuais)
       case 'atleta-visao-geral':
         return <AdminAthleteVisaoGeral onNavigateTab={(tab) => setActiveTab(tab)} onShowToast={showToast} />;
       case 'atleta-perfil-rankings':
@@ -68,7 +111,6 @@ export const AdminPlatform: React.FC = () => {
       case 'atleta-suporte':
         return <AdminAthleteSuporte onShowToast={showToast} />;
       
-      // Retrocompatibilidade
       case 'atletas':
         return <AdminAthletePerfilRankings onShowToast={showToast} />;
       case 'gestao-paratletas':
@@ -92,4 +134,3 @@ export const AdminPlatform: React.FC = () => {
     </AdminLayout>
   );
 };
-

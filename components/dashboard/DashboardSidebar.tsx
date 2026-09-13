@@ -157,7 +157,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                   </div>
 
                   {!isCollapsed && item.badge && (
-                    <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black shrink-0">
+                    <span className="px-2 py-0.5 rounded-full bg-fplp-blue text-white text-[10px] font-black shrink-0">
                       {item.badge}
                     </span>
                   )}

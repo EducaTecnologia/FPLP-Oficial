@@ -55,6 +55,7 @@ export interface AthleteData {
   professionalProfile?: ProfessionalProfile;
 
   // Admin and alias fields
+  userId?: string;
   registrationNumber?: string;
   modality?: string;
   belt?: string;

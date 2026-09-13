@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   X, 
   Save, 
@@ -25,6 +25,7 @@ import {
   Navigation
 } from 'lucide-react';
 import { AthleteData } from '../../data/mockAthleteData';
+import { athletesApi } from '../../lib/athletesApi';
 
 const BRAZILIAN_STATES = [
   { uf: 'AC', name: 'Acre' },
@@ -60,9 +61,37 @@ interface EditProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   athlete: AthleteData;
-  onSave: (updated: Partial<AthleteData>) => void;
+  onSave: (updated: Partial<AthleteData>) => void | Promise<void>;
   theme: 'light' | 'dark' | 'contrast';
 }
+
+const buildFormFromAthlete = (athlete: AthleteData) => ({
+  name: athlete.name || '',
+  nickname: athlete.nickname || '',
+  email: athlete.email || '',
+  phone: athlete.phone || '',
+  cep: athlete.cep || '',
+  address: athlete.address || '',
+  addressNumber: athlete.addressNumber || '',
+  complement: athlete.complement || '',
+  neighborhood: athlete.neighborhood || '',
+  city: athlete.city || '',
+  state: athlete.state || 'PA',
+  instagram: athlete.instagram || '',
+  club: athlete.club || '',
+  coach: athlete.coach || '',
+  academicDegree: athlete.academicDegree || athlete.professionalProfile?.academicDegree || '',
+  profession: athlete.profession || athlete.professionalProfile?.profession || '',
+  organization: athlete.organization || '',
+  socialProjects: athlete.socialProjects || '',
+  photoUrl: athlete.photoUrl || athlete.avatar || '',
+  crefNumber: athlete.professionalProfile?.crefNumber || '',
+  workplace: athlete.professionalProfile?.workplace || '',
+  workLocation: athlete.professionalProfile?.workLocation || '',
+  workRegime: athlete.professionalProfile?.workRegime || '',
+  yearsOfExperience: athlete.professionalProfile?.yearsOfExperience || '',
+  summary: athlete.professionalProfile?.summary || athlete.socialProjects || '',
+});
 
 export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   isOpen,
@@ -74,34 +103,10 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   const [activeTab, setActiveTab] = useState<'athlete' | 'professional'>('athlete');
   const addressNumberInputRef = useRef<HTMLInputElement>(null);
 
-  const [formData, setFormData] = useState({
-    name: athlete.name,
-    nickname: athlete.nickname,
-    email: athlete.email,
-    phone: athlete.phone,
-    cep: athlete.cep || '66093-180',
-    address: athlete.address || 'Travessa Mauriti',
-    addressNumber: athlete.addressNumber || '2450',
-    complement: athlete.complement || 'Apto 402',
-    neighborhood: athlete.neighborhood || 'Marco',
-    city: athlete.city || 'Belém',
-    state: athlete.state || 'PA',
-    instagram: athlete.instagram,
-    club: athlete.club,
-    coach: athlete.coach,
-    academicDegree: athlete.academicDegree,
-    profession: athlete.profession,
-    organization: athlete.organization,
-    socialProjects: athlete.socialProjects,
-    photoUrl: athlete.photoUrl,
-    // Professional extended fields
-    crefNumber: athlete.professionalProfile?.crefNumber || 'CREF 008942-G/PA',
-    workplace: athlete.professionalProfile?.workplace || 'Instituto Pará Campeão & BioSport Prime',
-    workLocation: athlete.professionalProfile?.workLocation || 'Belém / PA (Marco & UEPA)',
-    workRegime: athlete.professionalProfile?.workRegime || 'CLT & Personal Trainer',
-    yearsOfExperience: athlete.professionalProfile?.yearsOfExperience || '7 anos de atuação',
-    summary: athlete.professionalProfile?.summary || athlete.socialProjects,
-  });
+  const [formData, setFormData] = useState(() => buildFormFromAthlete(athlete));
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // CEP Auto-fill status
   const [isFetchingCep, setIsFetchingCep] = useState(false);
@@ -109,6 +114,17 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
     type: 'idle' | 'loading' | 'success' | 'error';
     message?: string;
   }>({ type: 'idle' });
+
+  // Recarrega o formulário somente ao abrir o modal (evita apagar digitação)
+  useEffect(() => {
+    if (!isOpen) return;
+    setFormData(buildFormFromAthlete(athlete));
+    setPhotoFile(null);
+    setSaveError(null);
+    setActiveTab('athlete');
+    setCepStatus({ type: 'idle' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -220,51 +236,100 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const photoUrl = URL.createObjectURL(file);
-      setFormData(prev => ({ ...prev, photoUrl }));
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setSaveError('Selecione uma imagem (JPG, PNG ou WEBP).');
+      return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      setSaveError('A foto deve ter no máximo 5 MB.');
+      return;
+    }
+    setSaveError(null);
+    if (formData.photoUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(formData.photoUrl);
+    }
+    setPhotoFile(file);
+    setFormData(prev => ({ ...prev, photoUrl: URL.createObjectURL(file) }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Merge back into athlete & professionalProfile
-    const updated: Partial<AthleteData> = {
-      name: formData.name,
-      nickname: formData.nickname,
-      email: formData.email,
-      phone: formData.phone,
-      cep: formData.cep,
-      address: formData.address,
-      addressNumber: formData.addressNumber,
-      complement: formData.complement,
-      neighborhood: formData.neighborhood,
-      city: formData.city,
-      state: formData.state,
-      instagram: formData.instagram,
-      club: formData.club,
-      coach: formData.coach,
-      academicDegree: formData.academicDegree,
-      profession: formData.profession,
-      organization: formData.organization,
-      socialProjects: formData.socialProjects,
-      photoUrl: formData.photoUrl,
-      professionalProfile: athlete.professionalProfile ? {
-        ...athlete.professionalProfile,
-        crefNumber: formData.crefNumber,
-        workplace: formData.workplace,
-        workLocation: formData.workLocation,
-        workRegime: formData.workRegime,
-        yearsOfExperience: formData.yearsOfExperience,
-        summary: formData.summary,
-        profession: formData.profession,
-        academicDegree: formData.academicDegree
-      } : undefined
-    };
+    if (!athlete.id) {
+      setSaveError('Perfil do atleta ainda não carregou. Tente novamente.');
+      return;
+    }
 
-    onSave(updated);
-    onClose();
+    setIsSaving(true);
+    setSaveError(null);
+
+    try {
+      let photoUrl = formData.photoUrl;
+      if (photoFile) {
+        photoUrl = await athletesApi.uploadAthletePhoto(athlete.id, photoFile);
+      } else if (photoUrl.startsWith('blob:')) {
+        photoUrl = athlete.photoUrl || athlete.avatar || '';
+      }
+
+      const updated: Partial<AthleteData> = {
+        name: formData.name,
+        nickname: formData.nickname,
+        email: formData.email,
+        phone: formData.phone,
+        cep: formData.cep,
+        address: formData.address,
+        addressNumber: formData.addressNumber,
+        complement: formData.complement,
+        neighborhood: formData.neighborhood,
+        city: formData.city,
+        state: formData.state,
+        instagram: formData.instagram,
+        club: formData.club,
+        coach: formData.coach,
+        academicDegree: formData.academicDegree,
+        profession: formData.profession,
+        organization: formData.organization,
+        socialProjects: formData.socialProjects,
+        photoUrl,
+        avatar: photoUrl,
+        professionalProfile: {
+          ...(athlete.professionalProfile || {
+            academicDegree: '',
+            profession: '',
+            crefNumber: '',
+            crefStatus: 'active' as const,
+            workplace: '',
+            workLocation: '',
+            workRegime: '',
+            yearsOfExperience: '',
+            summary: '',
+            specialties: [],
+            education: [],
+            certifications: [],
+            experience: [],
+            socialInitiatives: [],
+            hardSkills: [],
+            softSkills: [],
+            languages: [],
+          }),
+          academicDegree: formData.academicDegree,
+          profession: formData.profession,
+          crefNumber: formData.crefNumber,
+          workplace: formData.workplace,
+          workLocation: formData.workLocation,
+          workRegime: formData.workRegime,
+          yearsOfExperience: formData.yearsOfExperience,
+          summary: formData.summary,
+        },
+      };
+
+      await onSave(updated);
+      onClose();
+    } catch (err: any) {
+      setSaveError(err?.message || 'Não foi possível salvar o perfil.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const inputClass = `w-full rounded-xl px-3.5 py-2.5 text-xs outline-none transition-all ${
@@ -545,7 +610,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                       type="button"
                       onClick={() => fetchAddressByCep()}
                       disabled={isFetchingCep}
-                      className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-fplp-red hover:bg-red-700 disabled:opacity-50 text-white text-xs font-black uppercase tracking-wider transition-all shadow-sm active:scale-95 shrink-0"
+                      className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-fplp-red hover:bg-fplp-red-600 disabled:opacity-50 text-white text-xs font-black uppercase tracking-wider transition-all shadow-sm active:scale-95 shrink-0"
                       title="Buscar dados do CEP"
                     >
                       {isFetchingCep ? (
@@ -775,6 +840,13 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
             </div>
           )}
 
+          {saveError && (
+            <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-xs text-red-600 dark:text-red-400">
+              <AlertCircle size={16} className="shrink-0 mt-0.5" />
+              <span>{saveError}</span>
+            </div>
+          )}
+
           {/* Action Buttons */}
           <div className={`pt-4 border-t flex items-center justify-end space-x-2.5 ${
             theme === 'dark' ? 'border-white/10' : 'border-slate-200'
@@ -782,6 +854,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
             <button
               type="button"
               onClick={onClose}
+              disabled={isSaving}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
                 theme === 'dark' ? 'bg-white/10 hover:bg-white/20 text-white' : 'bg-slate-200 hover:bg-slate-300 text-slate-800'
               }`}
@@ -790,10 +863,11 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
             </button>
             <button
               type="submit"
-              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-fplp-red hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-red-950/40 active:scale-95"
+              disabled={isSaving}
+              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-fplp-red hover:bg-fplp-red-600 disabled:opacity-60 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-red-950/40 active:scale-95"
             >
-              <Save size={16} />
-              <span>Salvar Alterações</span>
+              {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+              <span>{isSaving ? 'Salvando…' : 'Salvar Alterações'}</span>
             </button>
           </div>
         </form>

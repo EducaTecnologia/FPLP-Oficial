@@ -1,235 +1,286 @@
-
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, User, ArrowLeft, CheckCircle, ArrowRight, Loader2, Sparkles, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Eye, EyeOff, Lock, User, ArrowLeft, CheckCircle, ArrowRight, Loader2 } from 'lucide-react';
 import { LOGO_URL } from '../constants';
+import { useAuth } from '../context/AuthContext';
 
+/** Login exclusivo da Área do Atleta / Filiado */
 const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isFormLoading, setIsFormLoading] = useState(false);
-  const [isAdminLoading, setIsAdminLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const { signIn, signOut, refreshRoles, user, isAdmin, isAthlete, loading: authLoading, passwordRecoveryPending } =
+    useAuth();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const fromPath = (location.state as { from?: string } | null)?.from;
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (passwordRecoveryPending) {
+      navigate('/redefinir-senha?portal=athlete', { replace: true });
+      return;
+    }
+    if (user && isAdmin && !isAthlete) {
+      navigate('/admin/login', { replace: true });
+      return;
+    }
+    if (user && (isAthlete || (!isAdmin && user))) {
+      const safeFrom =
+        fromPath && fromPath !== '/login' && !fromPath.startsWith('/admin')
+          ? fromPath
+          : '/dashboard';
+      navigate(safeFrom, { replace: true });
+    }
+  }, [authLoading, user, isAdmin, isAthlete, passwordRecoveryPending, fromPath, navigate]);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     setIsFormLoading(true);
-    setTimeout(() => {
+    const result = await signIn(email.trim(), password);
+    if (result.error) {
       setIsFormLoading(false);
-      navigate('/dashboard');
-    }, 1000);
+      setError(result.error);
+      return;
+    }
+
+    const roles = await refreshRoles();
+    const adminOnly =
+      roles.some((r) =>
+        ['super_admin', 'secretario_tecnico', 'medico_avaliador', 'ouvidor'].includes(r)
+      ) && !roles.includes('atleta');
+
+    setIsFormLoading(false);
+
+    if (adminOnly) {
+      await signOut();
+      setError('Esta conta é administrativa. Use o login em /admin/login.');
+      return;
+    }
+
+    const safeFrom =
+      fromPath &&
+      fromPath !== '/login' &&
+      !fromPath.startsWith('/admin')
+        ? fromPath
+        : '/dashboard';
+    navigate(safeFrom, { replace: true });
   };
 
-  const handleGoogleLogin = () => {
+  const handleGoogleLogin = async () => {
+    setError(null);
     setIsGoogleLoading(true);
-    setTimeout(() => {
-      setIsGoogleLoading(false);
-      navigate('/dashboard');
-    }, 1000);
+    setIsGoogleLoading(false);
+    setError('Login com Google ainda não está habilitado. Use e-mail e senha.');
   };
 
-  const handleAdminAccess = () => {
-    setIsAdminLoading(true);
-    setTimeout(() => {
-      setIsAdminLoading(false);
-      navigate('/admin');
-    }, 600);
-  };
-
-  const BACKGROUND_IMAGE = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgGWXKPR_nM0pokAH91_L8Pjxf40W5l0iT7INIYTxwDHucSPfS93TCmpaZ2CwqBYCCUi8zGxh8a2n_RpBqfD_XIH8m-w7oQB3mBTp_kHIJwtCQMHcUgU4MlMYt6fM-0YXoz8iJo5EJ7sgs_/s1600/esta%25C3%25A7%25C3%25A3o-das-docas-belem-do-para.jpg";
+  const BACKGROUND_IMAGE =
+    'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgGWXKPR_nM0pokAH91_L8Pjxf40W5l0iT7INIYTxwDHucSPfS93TCmpaZ2CwqBYCCUi8zGxh8a2n_RpBqfD_XIH8m-w7oQB3mBTp_kHIJwtCQMHcUgU4MlMYt6fM-0YXoz8iJo5EJ7sgs_/s1600/esta%25C3%25A7%25C3%25A3o-das-docas-belem-do-para.jpg';
 
   return (
     <div className="min-h-screen w-full flex bg-gray-50">
-      
-      {/* Lado Esquerdo - Visual Institucional */}
       <div className="hidden lg:flex w-1/2 bg-[#050511] relative overflow-hidden flex-col justify-between p-16 text-white">
-        {/* Imagem de Fundo com Overlay */}
         <div className="absolute inset-0 z-0">
-           <img 
-             src={BACKGROUND_IMAGE} 
-             className="w-full h-full object-cover opacity-40 mix-blend-overlay" 
-             alt="Belém do Pará - Estação das Docas"
-           />
-           <div className="absolute inset-0 bg-gradient-to-br from-[#0D47A1]/90 to-black/80"></div>
-           <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+          <img
+            src={BACKGROUND_IMAGE}
+            className="w-full h-full object-cover opacity-40 mix-blend-overlay"
+            alt="Belém do Pará - Estação das Docas"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#0D47A1]/90 to-black/80"></div>
+          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
         </div>
 
-        {/* Conteúdo Sobreposto */}
         <div className="relative z-10">
-           <Link to="/" className="inline-flex items-center space-x-2 text-white/50 hover:text-white transition-colors mb-12">
-              <ArrowLeft size={20} />
-              <span className="text-sm font-bold uppercase tracking-widest">Voltar para o site</span>
-           </Link>
-           <div className="mb-8">
-             <img src={LOGO_URL} alt="FPLP" className="h-24 w-auto mb-8" />
-             <h1 className="text-5xl font-oswald font-bold uppercase leading-tight mb-4">
-               Gestão inteligente para<br/>
-               <span className="text-fplp-red">o esporte paraense.</span>
-             </h1>
-             <p className="text-lg opacity-60 font-light max-w-md">
-               Acesse o portal do filiado para gerenciar inscrições, acompanhar a classificação funcional, visualizar rankings oficiais e manter sua documentação médica em dia.
-             </p>
-           </div>
+          <Link
+            to="/"
+            className="inline-flex items-center space-x-2 text-white/50 hover:text-white transition-colors mb-12"
+          >
+            <ArrowLeft size={20} />
+            <span className="text-sm font-bold uppercase tracking-widest">Voltar para o site</span>
+          </Link>
+          <div className="mb-8">
+            <img src={LOGO_URL} alt="FPLP" className="h-24 w-auto mb-8" />
+            <h1 className="text-5xl font-oswald font-bold uppercase leading-tight mb-4">
+              Portal do filiado
+              <br />
+              <span className="text-fplp-red">e do paratleta.</span>
+            </h1>
+            <p className="text-lg opacity-60 font-light max-w-md">
+              Gerencie inscrições, classificação funcional, rankings oficiais e documentação médica na Área do
+              Atleta da FPLP.
+            </p>
+          </div>
         </div>
 
         <div className="relative z-10 flex gap-4">
-           <div className="flex items-center space-x-2 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm border border-white/5">
-              <CheckCircle size={16} className="text-green-400" />
-              <span className="text-xs font-bold uppercase tracking-wider">Ambiente Seguro</span>
-           </div>
-           <div className="flex items-center space-x-2 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm border border-white/5">
-              <Lock size={16} className="text-green-400" />
-              <span className="text-xs font-bold uppercase tracking-wider">Criptografia LGPD</span>
-           </div>
+          <div className="flex items-center space-x-2 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm border border-white/5">
+            <CheckCircle size={16} className="text-green-400" />
+            <span className="text-xs font-bold uppercase tracking-wider">Ambiente Seguro</span>
+          </div>
+          <div className="flex items-center space-x-2 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm border border-white/5">
+            <Lock size={16} className="text-green-400" />
+            <span className="text-xs font-bold uppercase tracking-wider">Criptografia LGPD</span>
+          </div>
         </div>
       </div>
 
-      {/* Lado Direito - Formulário */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 md:p-16 relative">
         <div className="w-full max-w-md bg-white p-8 md:p-10 rounded-2xl shadow-2xl border border-gray-100 animate-in slide-in-from-right duration-500 relative">
-           
-           {/* Mobile Back Button Styled */}
-           <div className="lg:hidden absolute top-4 left-4">
-              <Link to="/" className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 rounded-full border border-gray-100 text-gray-500 hover:text-fplp-red transition-all">
-                <ArrowLeft size={16} />
-                <span className="text-[10px] font-bold uppercase tracking-wider">Voltar</span>
+          <div className="lg:hidden absolute top-4 left-4">
+            <Link
+              to="/"
+              className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 rounded-full border border-gray-100 text-gray-500 hover:text-fplp-red transition-all"
+            >
+              <ArrowLeft size={16} />
+              <span className="text-[10px] font-bold uppercase tracking-wider">Voltar</span>
+            </Link>
+          </div>
+
+          <div className="text-center mb-8 md:mb-10">
+            <div className="lg:hidden flex justify-center mb-6 pt-6">
+              <img src={LOGO_URL} alt="FPLP" className="h-14 w-auto" />
+            </div>
+            <h2 className="text-2xl md:text-3xl font-oswald font-bold uppercase text-gray-900 mb-2">
+              Área do Atleta
+            </h2>
+            <p className="text-xs md:text-sm text-gray-500">
+              Digite suas credenciais para acessar o dashboard do filiado
+            </p>
+          </div>
+
+          {error && (
+            <div className="mb-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700 font-medium">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="space-y-5 md:space-y-6">
+            <div className="space-y-2">
+              <label className="text-xs font-bold uppercase text-gray-400 ml-1">E-mail</label>
+              <div className="relative group">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <User size={18} className="text-gray-300 group-focus-within:text-fplp-blue transition-colors" />
+                </div>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  placeholder="Ex: atleta@email.com"
+                  className="w-full bg-gray-50 border border-gray-100 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-fplp-blue focus:border-fplp-blue block pl-11 p-3 outline-none transition-all"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex justify-between items-center ml-1">
+                <label className="text-xs font-bold uppercase text-gray-400">Senha</label>
+                <Link
+                  to="/esqueceu-senha"
+                  className="text-[10px] md:text-xs font-bold text-fplp-blue hover:text-fplp-red transition-colors"
+                >
+                  Esqueceu a senha?
+                </Link>
+              </div>
+              <div className="relative group">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <Lock size={18} className="text-gray-300 group-focus-within:text-fplp-blue transition-colors" />
+                </div>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  placeholder="••••••••"
+                  className="w-full bg-gray-50 border border-gray-100 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-fplp-blue focus:border-fplp-blue block pl-11 pr-11 p-3 outline-none transition-all"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-300 hover:text-gray-500 cursor-pointer"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isFormLoading || isGoogleLoading}
+              className="w-full text-white bg-[#050511] hover:bg-black font-bold rounded-lg text-sm px-5 py-4 text-center uppercase tracking-widest transition-all shadow-md flex items-center justify-center group disabled:opacity-75 cursor-pointer active:scale-98"
+            >
+              {isFormLoading ? (
+                <div className="flex items-center space-x-2">
+                  <Loader2 size={18} className="animate-spin text-fplp-red" />
+                  <span>Autenticando...</span>
+                </div>
+              ) : (
+                <>
+                  Entrar na Área do Atleta{' '}
+                  <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="mt-6 text-center">
+            <p className="text-sm text-gray-500">
+              Ainda não tem conta?{' '}
+              <Link to="/cadastro" className="text-fplp-blue font-bold hover:underline">
+                Registre-se agora
               </Link>
-           </div>
+            </p>
+          </div>
 
-           <div className="text-center mb-8 md:mb-10">
-              <div className="lg:hidden flex justify-center mb-6 pt-6">
-                 <img src={LOGO_URL} alt="FPLP" className="h-14 w-auto" />
-              </div>
-              <h2 className="text-2xl md:text-3xl font-oswald font-bold uppercase text-gray-900 mb-2">Área do Filiado &amp; Atleta</h2>
-              <p className="text-xs md:text-sm text-gray-500">Digite suas credenciais ou entre com Google para acessar o Dashboard</p>
-           </div>
-
-           <form onSubmit={handleLogin} className="space-y-5 md:space-y-6">
-              <div className="space-y-2">
-                 <label className="text-xs font-bold uppercase text-gray-400 ml-1">E-mail ou CPF</label>
-                 <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                       <User size={18} className="text-gray-300 group-focus-within:text-fplp-blue transition-colors" />
-                    </div>
-                    <input 
-                      type="text" 
-                      defaultValue="lucas.silva.paratleta@fplp.com.br"
-                      placeholder="Ex: atleta@email.com" 
-                      className="w-full bg-gray-50 border border-gray-100 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-fplp-blue focus:border-fplp-blue block pl-11 p-3 outline-none transition-all"
+          <div className="mt-6 pt-6 border-t border-gray-100 flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              disabled={isGoogleLoading || isFormLoading}
+              className="w-full flex items-center justify-center gap-3 bg-white text-gray-700 border-2 border-gray-200 hover:border-gray-300 font-bold rounded-xl text-xs sm:text-sm px-5 py-3.5 hover:bg-gray-50 transition-all shadow-sm active:scale-98 disabled:opacity-75 cursor-pointer"
+            >
+              {isGoogleLoading ? (
+                <div className="flex items-center space-x-2 py-0.5">
+                  <Loader2 size={18} className="animate-spin text-fplp-blue" />
+                  <span className="text-gray-900 font-bold">Conectando Conta Google...</span>
+                </div>
+              ) : (
+                <>
+                  <svg className="w-5 h-5 shrink-0" aria-hidden="true" viewBox="0 0 24 24">
+                    <path
+                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                      fill="#4285F4"
                     />
-                 </div>
-              </div>
-
-              <div className="space-y-2">
-                 <div className="flex justify-between items-center ml-1">
-                    <label className="text-xs font-bold uppercase text-gray-400">Senha</label>
-                    <Link to="/esqueceu-senha" className="text-[10px] md:text-xs font-bold text-fplp-blue hover:text-fplp-red transition-colors">Esqueceu a senha?</Link>
-                 </div>
-                 <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                       <Lock size={18} className="text-gray-300 group-focus-within:text-fplp-blue transition-colors" />
-                    </div>
-                    <input 
-                      type={showPassword ? "text" : "password"} 
-                      defaultValue="••••••••" 
-                      placeholder="••••••••" 
-                      className="w-full bg-gray-50 border border-gray-100 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-fplp-blue focus:border-fplp-blue block pl-11 pr-11 p-3 outline-none transition-all"
+                    <path
+                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                      fill="#34A853"
                     />
-                    <button 
-                      type="button" 
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-300 hover:text-gray-500 cursor-pointer"
-                    >
-                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                 </div>
-              </div>
+                    <path
+                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                      fill="#FBBC05"
+                    />
+                    <path
+                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                      fill="#EA4335"
+                    />
+                  </svg>
+                  <span>Entrar com Google</span>
+                </>
+              )}
+            </button>
 
-              <button 
-                type="submit" 
-                disabled={isFormLoading || isGoogleLoading}
-                className="w-full text-white bg-[#050511] hover:bg-black font-bold rounded-lg text-sm px-5 py-4 text-center uppercase tracking-widest transition-all shadow-md flex items-center justify-center group disabled:opacity-75 cursor-pointer active:scale-98"
-              >
-                {isFormLoading ? (
-                  <div className="flex items-center space-x-2">
-                    <Loader2 size={18} className="animate-spin text-fplp-red" />
-                    <span>Autenticando na Plataforma...</span>
-                  </div>
-                ) : (
-                  <>
-                    Entrar na Plataforma <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
-                  </>
-                )}
-              </button>
-           </form>
-
-           <div className="mt-6 text-center">
-              <p className="text-sm text-gray-500">
-                 Ainda não tem conta? <Link to="/cadastro" className="text-fplp-blue font-bold hover:underline">Registre-se agora</Link>
-              </p>
-           </div>
-           
-           <div className="mt-6 pt-6 border-t border-gray-100 flex flex-col gap-3">
-              <button 
-                type="button" 
-                onClick={handleGoogleLogin}
-                disabled={isGoogleLoading || isFormLoading}
-                className="w-full flex items-center justify-center gap-3 bg-white text-gray-700 border-2 border-gray-200 hover:border-gray-300 font-bold rounded-xl text-xs sm:text-sm px-5 py-3.5 hover:bg-gray-50 transition-all shadow-sm active:scale-98 disabled:opacity-75 cursor-pointer relative overflow-hidden"
-              >
-                 {isGoogleLoading ? (
-                   <div className="flex items-center space-x-2 py-0.5">
-                     <Loader2 size={18} className="animate-spin text-blue-600" />
-                     <span className="text-gray-900 font-bold">Conectando Conta Google (Mock Auth)...</span>
-                   </div>
-                 ) : (
-                   <>
-                     <svg className="w-5 h-5 shrink-0" aria-hidden="true" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
-                     <span>Entrar com Google</span>
-                     <span className="hidden sm:inline-block ml-auto text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-black uppercase tracking-wider">
-                       Mock Auth
-                     </span>
-                   </>
-                 )}
-              </button>
-
-              {/* Botão de Acesso à Plataforma Administrativa */}
-              <button 
-                id="admin-platform-access-button"
-                type="button" 
-                onClick={handleAdminAccess}
-                disabled={isAdminLoading || isGoogleLoading || isFormLoading}
-                className="w-full flex items-center justify-between gap-3 bg-gradient-to-r from-[#050511] via-fplp-blue to-[#002244] text-white hover:brightness-110 border border-blue-900/60 font-bold rounded-xl text-xs sm:text-sm px-4 sm:px-5 py-3.5 shadow-md active:scale-98 disabled:opacity-75 cursor-pointer relative overflow-hidden transition-all group"
-              >
-                 {isAdminLoading ? (
-                   <div className="flex items-center justify-center space-x-2 py-0.5 w-full">
-                     <Loader2 size={18} className="animate-spin text-amber-400" />
-                     <span className="text-white font-bold">Acessando Plataforma Administrativa...</span>
-                   </div>
-                 ) : (
-                   <>
-                     <div className="flex items-center gap-3 min-w-0">
-                       <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform shrink-0">
-                         <ShieldCheck size={18} />
-                       </div>
-                       <div className="text-left min-w-0">
-                         <p className="font-bold text-white text-xs sm:text-sm leading-tight truncate">Plataforma Administrativa</p>
-                         <p className="text-[10px] text-blue-200 font-normal truncate">Gestão do Site, Modalidades, Notícias &amp; Paratletas</p>
-                       </div>
-                     </div>
-                     <div className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-300 bg-amber-400/10 border border-amber-400/20 px-2.5 py-1 rounded-md shrink-0 ml-2">
-                       <span>Acessar</span>
-                       <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
-                     </div>
-                   </>
-                 )}
-              </button>
-           </div>
-           
-           <div className="mt-8 text-center">
-              <p className="text-[10px] text-gray-400 uppercase tracking-wider">
-                 © 2026 FPLP Systems • Federação Paraense de Lutas e Paradesportos
-              </p>
-           </div>
+            <p className="text-[10px] text-center text-gray-400">
+              Equipe FPLP?{' '}
+              <Link to="/admin/login" className="text-fplp-blue font-bold hover:underline">
+                Acesso administrativo
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -237,4 +288,3 @@ const Login: React.FC = () => {
 };
 
 export default Login;
-

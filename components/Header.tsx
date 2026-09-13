@@ -52,7 +52,7 @@ const Header: React.FC = () => {
   };
 
   const handleSearchClick = () => setShowSearch(true);
-  const handleRankingClick = () => navigate('/competicoes#rankings');
+  const handleRankingClick = () => navigate({ pathname: '/competicoes', hash: 'rankings' });
   const handleCalendarClick = () => navigate('/competicoes');
   const handleLoginClick = () => {
     setIsMobileMenuOpen(false);
@@ -331,7 +331,7 @@ const Header: React.FC = () => {
               </button>
               <button 
                 onClick={() => { setIsMobileMenuOpen(false); navigate('/cadastro'); }} 
-                className="w-full text-center py-3 text-xs font-black uppercase tracking-wider bg-fplp-red hover:bg-red-700 text-white rounded transition-all shadow-md"
+                className="w-full text-center py-3 text-xs font-black uppercase tracking-wider bg-fplp-red hover:bg-fplp-red-600 text-white rounded transition-all shadow-md"
               >
                 Cadastre-se
               </button>

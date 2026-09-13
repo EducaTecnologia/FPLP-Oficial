@@ -132,7 +132,7 @@ export const AccessibilityBar: React.FC<AccessibilityBarProps> = ({
             onClick={() => setTheme('dark')}
             className={`flex items-center space-x-1 px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
               theme === 'dark'
-                ? 'bg-blue-600 text-white shadow-xs'
+                ? 'bg-fplp-blue text-white shadow-xs'
                 : theme === 'contrast'
                   ? 'text-black hover:bg-yellow-300'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'

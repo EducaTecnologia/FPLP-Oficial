@@ -113,16 +113,17 @@ interface AdminAthleteMedicoLaudosProps {
 }
 
 export const AdminAthleteMedicoLaudos: React.FC<AdminAthleteMedicoLaudosProps> = ({ onShowToast }) => {
-  const { athletes, theme } = useAdminData();
+  const {
+    athletes,
+    theme,
+    medicalRecords,
+    addMedicalRecord,
+    updateMedicalRecord,
+    deleteMedicalRecord,
+  } = useAdminData();
   const themeConfig = getAdminTheme(theme);
 
-  const [records, setRecords] = useState<MedicalRecord[]>(() => {
-    const saved = localStorage.getItem('fplp_athlete_medical_records');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) {}
-    }
-    return INITIAL_MEDICAL_RECORDS;
-  });
+  const records = medicalRecords as unknown as MedicalRecord[];
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'approved' | 'under_review' | 'pending' | 'rejected'>('all');
@@ -151,13 +152,6 @@ export const AdminAthleteMedicoLaudos: React.FC<AdminAthleteMedicoLaudosProps> =
     notes: ''
   });
 
-  const saveToStorage = (newRecords: MedicalRecord[]) => {
-    setRecords(newRecords);
-    try {
-      localStorage.setItem('fplp_athlete_medical_records', JSON.stringify(newRecords));
-    } catch (e) {}
-  };
-
   const filteredRecords = records.filter(r => {
     const matchesSearch = r.athleteName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           r.federationCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -175,11 +169,18 @@ export const AdminAthleteMedicoLaudos: React.FC<AdminAthleteMedicoLaudosProps> =
       return;
     }
 
-    const newRec: MedicalRecord = {
-      id: `med-${Date.now()}`,
-      athleteId: `ath-${Date.now()}`,
-      athleteName: form.athleteName,
-      federationCode: form.federationCode || `FPLP-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+    const matched = athletes.find(
+      (a) => a.name.toLowerCase() === form.athleteName.toLowerCase() || a.federationCode === form.federationCode
+    );
+    if (!matched) {
+      onShowToast('error', 'Atleta não encontrado', 'Selecione um atleta já cadastrado no sistema.');
+      return;
+    }
+
+    addMedicalRecord({
+      athleteId: matched.id,
+      athleteName: matched.name,
+      federationCode: matched.federationCode,
       modality: form.modality,
       disabilityType: form.disabilityType,
       functionalClass: form.functionalClass,
@@ -188,12 +189,10 @@ export const AdminAthleteMedicoLaudos: React.FC<AdminAthleteMedicoLaudosProps> =
       cid: form.cid || 'CID-10 Geral',
       issueDate: form.issueDate,
       validUntil: form.validUntil,
-      status: form.status,
-      notes: form.notes
-    };
-
-    const updated = [newRec, ...records];
-    saveToStorage(updated);
+      status: form.status as any,
+      notes: form.notes,
+      fileUrl: '',
+    });
     onShowToast('success', 'Laudo Homologado', `Avaliação funcional registrada para ${form.athleteName}.`);
     setNewModalOpen(false);
   };
@@ -202,9 +201,7 @@ export const AdminAthleteMedicoLaudos: React.FC<AdminAthleteMedicoLaudosProps> =
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editRecord) return;
-
-    const updated = records.map(r => r.id === editRecord.id ? editRecord : r);
-    saveToStorage(updated);
+    updateMedicalRecord(editRecord.id, editRecord as any);
     onShowToast('success', 'Parecer Atualizado', `O laudo médico de ${editRecord.athleteName} foi salvo.`);
     setEditRecord(null);
   };
@@ -212,8 +209,7 @@ export const AdminAthleteMedicoLaudos: React.FC<AdminAthleteMedicoLaudosProps> =
   // Handler: Excluir com Confirmação
   const handleConfirmDelete = () => {
     if (!deleteRecord) return;
-    const updated = records.filter(r => r.id !== deleteRecord.id);
-    saveToStorage(updated);
+    deleteMedicalRecord(deleteRecord.id);
     onShowToast('warning', 'Laudo Removido', `O registro de ${deleteRecord.athleteName} foi excluído.`);
     setDeleteRecord(null);
   };
