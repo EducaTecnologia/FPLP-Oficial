@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff, Lock, User, ArrowLeft, CheckCircle, ArrowRight, Loader2 } from 'lucide-react';
 import { LOGO_URL } from '../constants';
@@ -14,27 +14,51 @@ const Login: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const { signIn, refreshRoles } = useAuth();
+  const { signIn, signOut, refreshRoles, user, isAdmin, isAthlete, loading: authLoading, passwordRecoveryPending } =
+    useAuth();
 
   const fromPath = (location.state as { from?: string } | null)?.from;
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (passwordRecoveryPending) {
+      navigate('/redefinir-senha?portal=athlete', { replace: true });
+      return;
+    }
+    if (user && isAdmin && !isAthlete) {
+      navigate('/admin/login', { replace: true });
+      return;
+    }
+    if (user && (isAthlete || (!isAdmin && user))) {
+      const safeFrom =
+        fromPath && fromPath !== '/login' && !fromPath.startsWith('/admin')
+          ? fromPath
+          : '/dashboard';
+      navigate(safeFrom, { replace: true });
+    }
+  }, [authLoading, user, isAdmin, isAthlete, passwordRecoveryPending, fromPath, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setIsFormLoading(true);
     const result = await signIn(email.trim(), password);
-    setIsFormLoading(false);
     if (result.error) {
+      setIsFormLoading(false);
       setError(result.error);
       return;
     }
 
     const roles = await refreshRoles();
-    const isAdmin = roles.some((r) =>
-      ['super_admin', 'secretario_tecnico', 'medico_avaliador', 'ouvidor'].includes(r)
-    );
+    const adminOnly =
+      roles.some((r) =>
+        ['super_admin', 'secretario_tecnico', 'medico_avaliador', 'ouvidor'].includes(r)
+      ) && !roles.includes('atleta');
 
-    if (isAdmin && !roles.includes('atleta')) {
+    setIsFormLoading(false);
+
+    if (adminOnly) {
+      await signOut();
       setError('Esta conta é administrativa. Use o login em /admin/login.');
       return;
     }

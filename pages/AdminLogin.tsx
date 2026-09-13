@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff, Lock, ShieldCheck, ArrowLeft, CheckCircle, ArrowRight, Loader2 } from 'lucide-react';
 import { LOGO_URL } from '../constants';
@@ -8,15 +8,38 @@ import { useAuth } from '../context/AuthContext';
 const AdminLogin: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isFormLoading, setIsFormLoading] = useState(false);
-  const [email, setEmail] = useState('admin@fplp.com.br');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const { signIn, refreshRoles } = useAuth();
+  const { signIn, signOut, refreshRoles, user, isAdmin, loading: authLoading, passwordRecoveryPending } =
+    useAuth();
 
   const fromPath = (location.state as { from?: string; reason?: string } | null)?.from;
   const adminReason = (location.state as { reason?: string } | null)?.reason === 'admin';
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (passwordRecoveryPending) {
+      navigate('/redefinir-senha?portal=admin', { replace: true });
+      return;
+    }
+    if (user && isAdmin) {
+      const safeFrom =
+        fromPath && fromPath.startsWith('/admin') && fromPath !== '/admin/login'
+          ? fromPath
+          : '/admin';
+      navigate(safeFrom, { replace: true });
+    }
+  }, [authLoading, user, isAdmin, passwordRecoveryPending, fromPath, navigate]);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (adminReason && user && !isAdmin) {
+      void signOut();
+    }
+  }, [adminReason, user, isAdmin, authLoading, signOut]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,12 +53,13 @@ const AdminLogin: React.FC = () => {
     }
 
     const roles = await refreshRoles();
-    const isAdmin = roles.some((r) =>
+    const hasAdmin = roles.some((r) =>
       ['super_admin', 'secretario_tecnico', 'medico_avaliador', 'ouvidor'].includes(r)
     );
     setIsFormLoading(false);
 
-    if (!isAdmin) {
+    if (!hasAdmin) {
+      await signOut();
       setError('Sua conta não tem permissão administrativa. Use o login do atleta em /login.');
       return;
     }
@@ -127,7 +151,8 @@ const AdminLogin: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  placeholder="admin@fplp.com.br"
+                  autoComplete="username"
+                  placeholder="seu.email@fplp.com.br"
                   className="w-full bg-gray-50 border border-gray-100 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-fplp-blue focus:border-fplp-blue block pl-11 p-3 outline-none transition-all"
                 />
               </div>
@@ -152,6 +177,7 @@ const AdminLogin: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  autoComplete="current-password"
                   placeholder="••••••••"
                   className="w-full bg-gray-50 border border-gray-100 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-fplp-blue focus:border-fplp-blue block pl-11 pr-11 p-3 outline-none transition-all"
                 />
@@ -167,7 +193,7 @@ const AdminLogin: React.FC = () => {
 
             <button
               type="submit"
-              disabled={isFormLoading}
+              disabled={isFormLoading || authLoading}
               className="w-full text-white bg-fplp-blue hover:bg-fplp-blue-600 font-bold rounded-lg text-sm px-5 py-4 text-center uppercase tracking-widest transition-all shadow-md flex items-center justify-center group disabled:opacity-75"
             >
               {isFormLoading ? (

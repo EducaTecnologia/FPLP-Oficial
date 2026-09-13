@@ -14,7 +14,7 @@ export const ProtectedRoute: React.FC<Props> = ({
   requireAdmin = false,
   requireAuth = true,
 }) => {
-  const { user, loading, isAdmin } = useAuth();
+  const { user, loading, isAdmin, passwordRecoveryPending } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -28,9 +28,20 @@ export const ProtectedRoute: React.FC<Props> = ({
     );
   }
 
+  if (passwordRecoveryPending) {
+    const portal = requireAdmin || location.pathname.startsWith('/admin') ? 'admin' : 'athlete';
+    return <Navigate to={`/redefinir-senha?portal=${portal}`} replace />;
+  }
+
   if (requireAuth && !user) {
     const loginPath = requireAdmin ? '/admin/login' : '/login';
-    return <Navigate to={loginPath} replace state={{ from: location.pathname, reason: requireAdmin ? 'admin' : undefined }} />;
+    return (
+      <Navigate
+        to={loginPath}
+        replace
+        state={{ from: location.pathname, reason: requireAdmin ? 'admin' : undefined }}
+      />
+    );
   }
 
   if (requireAdmin && !isAdmin) {

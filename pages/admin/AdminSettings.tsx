@@ -41,10 +41,14 @@ export const AdminSettings: React.FC<AdminSettingsProps> = ({ onShowToast }) => 
   const [userRole, setUserRole] = useState<AdminUser['role']>('technical_secretary');
   const [userRoleLabel, setUserRoleLabel] = useState('Secretário Técnico');
 
-  const handleSaveGeneral = (e: React.FormEvent) => {
+  const handleSaveGeneral = async (e: React.FormEvent) => {
     e.preventDefault();
-    updatePlatformSettings(formData);
-    onShowToast('success', 'Configurações Salvas', 'Os dados da Plataforma FPLP foram atualizados com sucesso.');
+    try {
+      await updatePlatformSettings(formData);
+      onShowToast('success', 'Configurações Salvas', 'Os dados da Plataforma FPLP foram atualizados com sucesso.');
+    } catch (err: any) {
+      onShowToast('error', 'Falha ao salvar', err?.message || 'Não foi possível salvar as configurações.');
+    }
   };
 
   const handleCreateUser = async (e: React.FormEvent) => {

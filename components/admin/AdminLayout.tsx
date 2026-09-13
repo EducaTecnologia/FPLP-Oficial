@@ -48,8 +48,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   setActiveTab
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { athletes, contactMessages, socialLinks, theme, setTheme } = useAdminData();
-  const { signOut } = useAuth();
+  const { athletes, contactMessages, socialLinks, theme, setTheme, cmsReady, cmsLoading } = useAdminData();
+  const { signOut, user } = useAuth();
   const navigate = useNavigate();
 
   const unreadMessagesCount = contactMessages.filter(m => m.status === 'unread').length;
@@ -560,6 +560,22 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
           {/* Page Content Body */}
           <div className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+            {!cmsLoading && !cmsReady && (
+              <div className={`mb-4 rounded-xl border px-4 py-3 text-sm ${
+                isContrast
+                  ? 'border-yellow-400 bg-black text-yellow-300'
+                  : isLight
+                    ? 'border-amber-300 bg-amber-50 text-amber-900'
+                    : 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+              }`}>
+                Não foi possível sincronizar o CMS com o Supabase. Alterações podem não persistir até a conexão ser restabelecida.
+              </div>
+            )}
+            {user?.email && (
+              <div className={`mb-4 text-xs ${isContrast ? 'text-yellow-300/80' : isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                Sessão admin: <span className="font-semibold">{user.email}</span>
+              </div>
+            )}
             {children}
           </div>
         </main>

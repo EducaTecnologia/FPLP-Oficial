@@ -15,6 +15,7 @@ import Legal from './pages/Legal';
 import Login from './pages/Login';
 import AdminLogin from './pages/AdminLogin';
 import ForgotPassword from './pages/ForgotPassword';
+import UpdatePassword from './pages/UpdatePassword';
 import Register from './pages/Register';
 import { AthleteDashboard } from './pages/dashboard/AthleteDashboard';
 import { AdminPlatform } from './pages/admin/AdminPlatform';
@@ -41,6 +42,10 @@ const PageMetaSync = () => {
       '/admin/login': {
         title: 'Login Administrativo | FPLP',
         desc: 'Acesso restrito à plataforma administrativa da Federação Paraense de Lutas e Paradesportos.',
+      },
+      '/redefinir-senha': {
+        title: 'Definir nova senha | FPLP',
+        desc: 'Defina ou redefina sua senha de acesso à plataforma FPLP.',
       },
       '/dashboard': {
         title: 'Área do Paratleta | Painel Oficial FPLP',
@@ -156,9 +161,9 @@ const App: React.FC = () => {
                 </ProtectedRoute>
               }
             />
-
             <Route path="/login" element={<Login />} />
             <Route path="/esqueceu-senha" element={<ForgotPassword />} />
+            <Route path="/redefinir-senha" element={<UpdatePassword />} />
             <Route path="/cadastro" element={<Register />} />
 
             <Route

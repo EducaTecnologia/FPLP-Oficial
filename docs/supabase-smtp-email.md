@@ -135,14 +135,20 @@ Necessário para os links dos e-mails abrirem o portal certo (`/login` ou `/admi
 | Site URL | `http://localhost:5173` | `https://seudominio.com.br` |
 | Redirect URLs | `http://localhost:5173/**` | `https://seudominio.com.br/**` |
 
-Inclua também as rotas de login explicitamente:
+Inclua também as rotas explicitamente:
 
 - `http://localhost:5173/login`
 - `http://localhost:5173/admin/login`
+- `http://localhost:5173/redefinir-senha`
+- `http://localhost:5173/redefinir-senha?portal=admin`
+- `http://localhost:5173/redefinir-senha?portal=athlete`
 - `https://seudominio.com.br/login`
 - `https://seudominio.com.br/admin/login`
+- `https://seudominio.com.br/redefinir-senha`
+- `https://seudominio.com.br/redefinir-senha?portal=admin`
+- `https://seudominio.com.br/redefinir-senha?portal=athlete`
 
-A Edge Function `convidar-admin` envia `redirectTo` com base na origem atual do navegador (`window.location.origin/admin/login`).
+A Edge Function `convidar-admin` e o “Esqueci a senha” redirecionam para `/redefinir-senha?portal=admin` (ou `athlete`), onde o usuário define a nova senha antes de entrar.
 
 ---
 
@@ -194,16 +200,26 @@ Em **Authentication** → **Providers** → **Email**:
 
 1. Garanta `.env.local` com URL e anon key do projeto.
 2. Suba o app (`npm run dev`).
-3. Abra `/esqueceu-senha`, use um e-mail real cadastrado.
+3. Abra `/esqueceu-senha?portal=admin` (admin) ou `/esqueceu-senha` (atleta).
 4. Confira a caixa de entrada (e spam).
+5. O link deve abrir `/redefinir-senha?portal=...` para definir a nova senha.
+6. Depois, faça login em `/admin/login` ou `/login`.
 
 ### B) Convite de admin
 
-1. Login com `admin@fplp.com.br` (ou outro `super_admin`).
+1. Login com `admin@fplp.com.br` (ou outro `super_admin`) em `/admin/login`.
 2. Admin → **Configurações** → aba **Usuários** → **Convidar Administrador**.
 3. Informe nome, e-mail e perfil.
-4. O convidado deve receber o e-mail **Invite** do Supabase e definir senha.
-5. Depois do login, o papel já estará em `papeis_usuario`.
+4. O convidado recebe o e-mail **Invite**, abre `/redefinir-senha?portal=admin`, define a senha e entra no admin.
+5. O papel já estará em `papeis_usuario`.
+
+### Checklist de entrega ao cliente (Admin)
+
+- [ ] Site URL + Redirect URLs com `/admin/login` e `/redefinir-senha*`
+- [ ] SMTP customizado ativo (e-mails de invite/reset)
+- [ ] Edge Function `convidar-admin` publicada
+- [ ] Pelo menos um `super_admin` ativo
+- [ ] Teste: login admin, convite, reset de senha, salvar Configurações
 
 ### C) Cadastro público
 

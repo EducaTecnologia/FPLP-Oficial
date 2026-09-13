@@ -23,6 +23,8 @@ type AuthContextValue = {
   roles: AppRole[];
   isAdmin: boolean;
   isAthlete: boolean;
+  passwordRecoveryPending: boolean;
+  clearPasswordRecovery: () => void;
   signIn: (email: string, password: string) => Promise<{ error?: string }>;
   signUp: (input: {
     email: string;
@@ -35,6 +37,7 @@ type AuthContextValue = {
     email: string,
     options?: { portal?: 'admin' | 'athlete' }
   ) => Promise<{ error?: string }>;
+  updatePassword: (password: string) => Promise<{ error?: string }>;
   refreshRoles: () => Promise<AppRole[]>;
 };
 
@@ -52,6 +55,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [roles, setRoles] = useState<AppRole[]>([]);
   const [loading, setLoading] = useState(true);
+  const [passwordRecoveryPending, setPasswordRecoveryPending] = useState(false);
 
   const refreshRoles = useCallback(async (userId?: string): Promise<AppRole[]> => {
     const uid = userId || user?.id;
@@ -77,6 +81,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return next;
   }, [user?.id]);
 
+  const clearPasswordRecovery = useCallback(() => {
+    setPasswordRecoveryPending(false);
+  }, []);
+
   useEffect(() => {
     let mounted = true;
 
@@ -98,13 +106,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     void init();
 
-    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+    const { data: sub } = supabase.auth.onAuthStateChange(async (event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setPasswordRecoveryPending(true);
+      }
+      // Convite / magic link também abre sessão para definir senha
+      if (event === 'SIGNED_IN' && typeof window !== 'undefined') {
+        const path = window.location.pathname;
+        if (path.startsWith('/redefinir-senha')) {
+          setPasswordRecoveryPending(true);
+        }
+      }
+
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
       if (nextSession?.user) {
         await refreshRoles(nextSession.user.id);
       } else {
         setRoles([]);
+        setPasswordRecoveryPending(false);
       }
       setLoading(false);
     });
@@ -139,7 +159,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
     if (error) return { error: error.message };
 
-    // Papel padrão atleta (quando sessão já vem confirmada)
     if (data.user) {
       await supabase.from('papeis_usuario').upsert(
         {
@@ -164,12 +183,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signOut = async () => {
     await supabase.auth.signOut();
     setRoles([]);
+    setPasswordRecoveryPending(false);
   };
 
   const resetPassword = async (email: string, options?: { portal?: 'admin' | 'athlete' }) => {
-    const path = options?.portal === 'admin' ? '/admin/login' : '/login';
-    const redirectTo = `${window.location.origin}${path}`;
+    const portal = options?.portal === 'admin' ? 'admin' : 'athlete';
+    const redirectTo = `${window.location.origin}/redefinir-senha?portal=${portal}`;
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) return { error: error.message };
+    return {};
+  };
+
+  const updatePassword = async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
     if (error) return { error: error.message };
     return {};
   };
@@ -182,13 +208,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       roles,
       isAdmin: roles.some((r) => ADMIN_ROLES.includes(r)),
       isAthlete: roles.includes('atleta') || (!roles.some((r) => ADMIN_ROLES.includes(r)) && !!user),
+      passwordRecoveryPending,
+      clearPasswordRecovery,
       signIn,
       signUp,
       signOut,
       resetPassword,
+      updatePassword,
       refreshRoles: async () => refreshRoles(),
     }),
-    [session, user, loading, roles, refreshRoles]
+    [session, user, loading, roles, passwordRecoveryPending, clearPasswordRecovery, refreshRoles]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

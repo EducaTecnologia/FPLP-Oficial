@@ -240,7 +240,7 @@ interface AdminDataContextType {
 
   // Platform & System Settings
   platformSettings: PlatformSettings;
-  updatePlatformSettings: (settings: Partial<PlatformSettings>) => void;
+  updatePlatformSettings: (settings: Partial<PlatformSettings>) => Promise<void>;
 
   // Admin Users & Permissions (perfis + papeis_usuario)
   adminUsers: AdminUser[];
@@ -925,9 +925,9 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   // Platform Settings Methods
-  const updatePlatformSettings = (settings: Partial<PlatformSettings>) => {
+  const updatePlatformSettings = async (settings: Partial<PlatformSettings>) => {
     setPlatformSettings(prev => ({ ...prev, ...settings }));
-    void cmsApi.updatePlatformSettings(settings).catch(console.error);
+    await cmsApi.updatePlatformSettings(settings);
     addAuditLog({
       user: 'Administrador Geral',
       action: 'Alteração de Configurações',

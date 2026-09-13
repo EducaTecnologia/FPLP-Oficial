@@ -87,7 +87,7 @@ export const adminUsersApi = {
   }): Promise<{ user: AdminUser; message: string; invited: boolean }> => {
     const papel = toDbPapel(input.role);
     const rotulo = input.roleLabel || defaultLabel(input.role);
-    const redirectTo = `${window.location.origin}/admin/login`;
+    const redirectTo = `${window.location.origin}/redefinir-senha?portal=admin`;
 
     const { data, error } = await supabase.functions.invoke('convidar-admin', {
       body: {
