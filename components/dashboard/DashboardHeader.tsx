@@ -10,6 +10,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { AthleteData } from '../../data/mockAthleteData';
 import { LOGO_URL } from '../../constants';
+import { useAuth } from '../../context/AuthContext';
 
 interface DashboardHeaderProps {
   athlete: AthleteData;
@@ -37,11 +38,21 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   setTheme
 }) => {
   const navigate = useNavigate();
+  const { signOut } = useAuth();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const handleLogout = () => {
-    navigate('/login');
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    setShowProfileMenu(false);
+    try {
+      await signOut();
+      navigate('/login', { replace: true });
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   return (

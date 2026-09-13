@@ -6,3 +6,5 @@ dist
 docs/supabase-keys.txt
 *.log
 .DS_Store
+.vercel
+.env*

@@ -4,6 +4,8 @@ import { Eye, EyeOff, Lock, ShieldCheck, ArrowLeft, CheckCircle, ArrowRight, Loa
 import { LOGO_URL } from '../constants';
 import { useAuth } from '../context/AuthContext';
 
+const ADMIN_ROLES = ['super_admin', 'secretario_tecnico', 'medico_avaliador', 'ouvidor'] as const;
+
 /** Login exclusivo da Plataforma Administrativa */
 const AdminLogin: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -13,18 +15,26 @@ const AdminLogin: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const { signIn, signOut, refreshRoles, user, isAdmin, loading: authLoading, passwordRecoveryPending } =
-    useAuth();
+  const {
+    signIn,
+    signOut,
+    user,
+    isAdmin,
+    rolesReady,
+    loading: authLoading,
+    passwordRecoveryPending,
+  } = useAuth();
 
   const fromPath = (location.state as { from?: string; reason?: string } | null)?.from;
   const adminReason = (location.state as { reason?: string } | null)?.reason === 'admin';
 
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading || !rolesReady) return;
     if (passwordRecoveryPending) {
       navigate('/redefinir-senha?portal=admin', { replace: true });
       return;
     }
+    // Já autenticado como admin → entra no painel
     if (user && isAdmin) {
       const safeFrom =
         fromPath && fromPath.startsWith('/admin') && fromPath !== '/admin/login'
@@ -32,43 +42,37 @@ const AdminLogin: React.FC = () => {
           : '/admin';
       navigate(safeFrom, { replace: true });
     }
-  }, [authLoading, user, isAdmin, passwordRecoveryPending, fromPath, navigate]);
-
-  useEffect(() => {
-    if (authLoading) return;
-    if (adminReason && user && !isAdmin) {
-      void signOut();
-    }
-  }, [adminReason, user, isAdmin, authLoading, signOut]);
+  }, [authLoading, rolesReady, user, isAdmin, passwordRecoveryPending, fromPath, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setIsFormLoading(true);
-    const result = await signIn(email.trim(), password);
-    if (result.error) {
+
+    try {
+      const result = await signIn(email.trim(), password);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+
+      const roles = result.roles || [];
+      const hasAdmin = roles.some((r) => (ADMIN_ROLES as readonly string[]).includes(r));
+
+      if (!hasAdmin) {
+        await signOut();
+        setError('Sua conta não tem permissão administrativa. Use o login do atleta em /login.');
+        return;
+      }
+
+      const safeFrom =
+        fromPath && fromPath.startsWith('/admin') && fromPath !== '/admin/login'
+          ? fromPath
+          : '/admin';
+      navigate(safeFrom, { replace: true });
+    } finally {
       setIsFormLoading(false);
-      setError(result.error);
-      return;
     }
-
-    const roles = await refreshRoles();
-    const hasAdmin = roles.some((r) =>
-      ['super_admin', 'secretario_tecnico', 'medico_avaliador', 'ouvidor'].includes(r)
-    );
-    setIsFormLoading(false);
-
-    if (!hasAdmin) {
-      await signOut();
-      setError('Sua conta não tem permissão administrativa. Use o login do atleta em /login.');
-      return;
-    }
-
-    const safeFrom =
-      fromPath && fromPath.startsWith('/admin') && fromPath !== '/admin/login'
-        ? fromPath
-        : '/admin';
-    navigate(safeFrom, { replace: true });
   };
 
   return (
@@ -130,9 +134,26 @@ const AdminLogin: React.FC = () => {
             <p className="text-xs md:text-sm text-gray-500">Somente perfis autorizados da FPLP</p>
           </div>
 
-          {(error || adminReason) && (
+          {(error || (adminReason && !user)) && (
             <div className="mb-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700 font-medium">
               {error || 'Acesso administrativo requer login com perfil de administrador.'}
+            </div>
+          )}
+
+          {user && rolesReady && !isAdmin && (
+            <div className="mb-4 rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-xs text-amber-800 font-medium">
+              Você está logado como atleta/filiado. Para administrar o site, use uma conta com perfil admin — ou{' '}
+              <button
+                type="button"
+                className="underline font-bold"
+                onClick={async () => {
+                  await signOut();
+                  setError(null);
+                }}
+              >
+                sair desta conta
+              </button>
+              .
             </div>
           )}
 
