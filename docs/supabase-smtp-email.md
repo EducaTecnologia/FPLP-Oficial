@@ -132,8 +132,8 @@ Necessário para os links dos e-mails abrirem o portal certo (`/login` ou `/admi
 
 | Campo | Desenvolvimento | Produção |
 |-------|-----------------|----------|
-| Site URL | `http://localhost:5173` | `https://seudominio.com.br` |
-| Redirect URLs | `http://localhost:5173/**` | `https://seudominio.com.br/**` |
+| Site URL | `http://localhost:5173` | `https://fplp-pa.vercel.app` |
+| Redirect URLs | `http://localhost:5173/**` | `https://fplp-pa.vercel.app/**` |
 
 Inclua também as rotas explicitamente:
 
@@ -142,11 +142,11 @@ Inclua também as rotas explicitamente:
 - `http://localhost:5173/redefinir-senha`
 - `http://localhost:5173/redefinir-senha?portal=admin`
 - `http://localhost:5173/redefinir-senha?portal=athlete`
-- `https://seudominio.com.br/login`
-- `https://seudominio.com.br/admin/login`
-- `https://seudominio.com.br/redefinir-senha`
-- `https://seudominio.com.br/redefinir-senha?portal=admin`
-- `https://seudominio.com.br/redefinir-senha?portal=athlete`
+- `https://fplp-pa.vercel.app/login`
+- `https://fplp-pa.vercel.app/admin/login`
+- `https://fplp-pa.vercel.app/redefinir-senha`
+- `https://fplp-pa.vercel.app/redefinir-senha?portal=admin`
+- `https://fplp-pa.vercel.app/redefinir-senha?portal=athlete`
 
 A Edge Function `convidar-admin` e o “Esqueci a senha” redirecionam para `/redefinir-senha?portal=admin` (ou `athlete`), onde o usuário define a nova senha antes de entrar.
 

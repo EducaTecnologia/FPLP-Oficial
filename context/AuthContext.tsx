@@ -20,12 +20,14 @@ type AuthContextValue = {
   session: Session | null;
   user: User | null;
   loading: boolean;
+  /** false enquanto os papéis do usuário autenticado ainda não foram carregados */
+  rolesReady: boolean;
   roles: AppRole[];
   isAdmin: boolean;
   isAthlete: boolean;
   passwordRecoveryPending: boolean;
   clearPasswordRecovery: () => void;
-  signIn: (email: string, password: string) => Promise<{ error?: string }>;
+  signIn: (email: string, password: string) => Promise<{ error?: string; roles?: AppRole[] }>;
   signUp: (input: {
     email: string;
     password: string;
@@ -55,15 +57,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [roles, setRoles] = useState<AppRole[]>([]);
   const [loading, setLoading] = useState(true);
+  const [rolesReady, setRolesReady] = useState(false);
   const [passwordRecoveryPending, setPasswordRecoveryPending] = useState(false);
 
   const refreshRoles = useCallback(async (userId?: string): Promise<AppRole[]> => {
     const uid = userId || user?.id;
     if (!uid || !isSupabaseConfigured) {
       setRoles([]);
+      setRolesReady(true);
       return [];
     }
 
+    setRolesReady(false);
     const { data, error } = await supabase
       .from('papeis_usuario')
       .select('papel, status')
@@ -73,11 +78,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (error) {
       console.error('[FPLP Auth] papeis_usuario', error);
       setRoles([]);
+      setRolesReady(true);
       return [];
     }
 
     const next = (data || []).map((r: { papel: AppRole }) => r.papel);
     setRoles(next);
+    setRolesReady(true);
     return next;
   }, [user?.id]);
 
@@ -91,6 +98,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const init = async () => {
       if (!isSupabaseConfigured) {
         setLoading(false);
+        setRolesReady(true);
         return;
       }
 
@@ -100,8 +108,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(data.session?.user ?? null);
       if (data.session?.user) {
         await refreshRoles(data.session.user.id);
+      } else {
+        setRoles([]);
+        setRolesReady(true);
       }
-      setLoading(false);
+      if (mounted) setLoading(false);
     };
 
     void init();
@@ -110,7 +121,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (event === 'PASSWORD_RECOVERY') {
         setPasswordRecoveryPending(true);
       }
-      // Convite / magic link também abre sessão para definir senha
       if (event === 'SIGNED_IN' && typeof window !== 'undefined') {
         const path = window.location.pathname;
         if (path.startsWith('/redefinir-senha')) {
@@ -120,10 +130,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
+
       if (nextSession?.user) {
-        await refreshRoles(nextSession.user.id);
+        // Evita deadlocks conhecidos do Supabase: não await longo dentro do callback
+        void refreshRoles(nextSession.user.id);
       } else {
         setRoles([]);
+        setRolesReady(true);
         setPasswordRecoveryPending(false);
       }
       setLoading(false);
@@ -136,9 +149,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [refreshRoles]);
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: error.message };
-    return {};
+    setRolesReady(false);
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setRolesReady(true);
+      return { error: error.message };
+    }
+    const uid = data.user?.id;
+    const nextRoles = uid ? await refreshRoles(uid) : [];
+    return { roles: nextRoles };
   };
 
   const signUp = async (input: {
@@ -181,9 +200,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    // Limpa estado local imediatamente para o UI não “voltar” ao painel
+    setSession(null);
+    setUser(null);
     setRoles([]);
+    setRolesReady(true);
     setPasswordRecoveryPending(false);
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error('[FPLP Auth] signOut', error);
+    }
   };
 
   const resetPassword = async (email: string, options?: { portal?: 'admin' | 'athlete' }) => {
@@ -200,14 +226,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return {};
   };
 
+  const isAdmin = roles.some((r) => ADMIN_ROLES.includes(r));
+  const isAthlete = roles.includes('atleta') || (!isAdmin && !!user);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       session,
       user,
       loading,
+      rolesReady,
       roles,
-      isAdmin: roles.some((r) => ADMIN_ROLES.includes(r)),
-      isAthlete: roles.includes('atleta') || (!roles.some((r) => ADMIN_ROLES.includes(r)) && !!user),
+      isAdmin,
+      isAthlete,
       passwordRecoveryPending,
       clearPasswordRecovery,
       signIn,
@@ -217,7 +247,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       updatePassword,
       refreshRoles: async () => refreshRoles(),
     }),
-    [session, user, loading, roles, passwordRecoveryPending, clearPasswordRecovery, refreshRoles]
+    [
+      session,
+      user,
+      loading,
+      rolesReady,
+      roles,
+      isAdmin,
+      isAthlete,
+      passwordRecoveryPending,
+      clearPasswordRecovery,
+      refreshRoles,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

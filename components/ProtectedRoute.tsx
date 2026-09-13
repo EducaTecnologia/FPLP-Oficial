@@ -14,10 +14,10 @@ export const ProtectedRoute: React.FC<Props> = ({
   requireAdmin = false,
   requireAuth = true,
 }) => {
-  const { user, loading, isAdmin, passwordRecoveryPending } = useAuth();
+  const { user, loading, isAdmin, rolesReady, passwordRecoveryPending } = useAuth();
   const location = useLocation();
 
-  if (loading) {
+  if (loading || (user && !rolesReady)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="flex flex-col items-center gap-3 text-gray-500">
@@ -44,7 +44,8 @@ export const ProtectedRoute: React.FC<Props> = ({
     );
   }
 
-  if (requireAdmin && !isAdmin) {
+  // Só bloqueia admin após papéis carregados (evita logout falso por corrida)
+  if (requireAdmin && user && rolesReady && !isAdmin) {
     return (
       <Navigate
         to="/admin/login"

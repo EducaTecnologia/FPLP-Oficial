@@ -14,13 +14,13 @@ const Login: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const { signIn, signOut, refreshRoles, user, isAdmin, isAthlete, loading: authLoading, passwordRecoveryPending } =
+  const { signIn, signOut, user, isAdmin, isAthlete, rolesReady, loading: authLoading, passwordRecoveryPending } =
     useAuth();
 
   const fromPath = (location.state as { from?: string } | null)?.from;
 
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading || !rolesReady) return;
     if (passwordRecoveryPending) {
       navigate('/redefinir-senha?portal=athlete', { replace: true });
       return;
@@ -29,47 +29,49 @@ const Login: React.FC = () => {
       navigate('/admin/login', { replace: true });
       return;
     }
-    if (user && (isAthlete || (!isAdmin && user))) {
+    if (user && isAthlete) {
       const safeFrom =
         fromPath && fromPath !== '/login' && !fromPath.startsWith('/admin')
           ? fromPath
           : '/dashboard';
       navigate(safeFrom, { replace: true });
     }
-  }, [authLoading, user, isAdmin, isAthlete, passwordRecoveryPending, fromPath, navigate]);
+  }, [authLoading, rolesReady, user, isAdmin, isAthlete, passwordRecoveryPending, fromPath, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setIsFormLoading(true);
-    const result = await signIn(email.trim(), password);
-    if (result.error) {
+
+    try {
+      const result = await signIn(email.trim(), password);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+
+      const roles = result.roles || [];
+      const adminOnly =
+        roles.some((r) =>
+          ['super_admin', 'secretario_tecnico', 'medico_avaliador', 'ouvidor'].includes(r)
+        ) && !roles.includes('atleta');
+
+      if (adminOnly) {
+        await signOut();
+        setError('Esta conta é administrativa. Use o login em /admin/login.');
+        return;
+      }
+
+      const safeFrom =
+        fromPath &&
+        fromPath !== '/login' &&
+        !fromPath.startsWith('/admin')
+          ? fromPath
+          : '/dashboard';
+      navigate(safeFrom, { replace: true });
+    } finally {
       setIsFormLoading(false);
-      setError(result.error);
-      return;
     }
-
-    const roles = await refreshRoles();
-    const adminOnly =
-      roles.some((r) =>
-        ['super_admin', 'secretario_tecnico', 'medico_avaliador', 'ouvidor'].includes(r)
-      ) && !roles.includes('atleta');
-
-    setIsFormLoading(false);
-
-    if (adminOnly) {
-      await signOut();
-      setError('Esta conta é administrativa. Use o login em /admin/login.');
-      return;
-    }
-
-    const safeFrom =
-      fromPath &&
-      fromPath !== '/login' &&
-      !fromPath.startsWith('/admin')
-        ? fromPath
-        : '/dashboard';
-    navigate(safeFrom, { replace: true });
   };
 
   const handleGoogleLogin = async () => {
