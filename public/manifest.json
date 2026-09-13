@@ -1,0 +1,24 @@
+{
+  "name": "FPLP - Federação Paraense de Lutas e Paradesportos",
+  "short_name": "FPLP",
+  "description": "Portal oficial da Federação Paraense de Lutas e Paradesportos",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0D47A1",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "https://lh3.googleusercontent.com/d/1yzWLoH_4j_wpv4UAFfEMDv1Blm19Ww9Q",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://lh3.googleusercontent.com/d/1yzWLoH_4j_wpv4UAFfEMDv1Blm19Ww9Q",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
