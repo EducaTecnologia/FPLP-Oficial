@@ -280,7 +280,7 @@ export const AthleteDashboard: React.FC = () => {
         onOpenVLibras={() => setIsVLibrasModalOpen(true)}
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={() => setIsSidebarCollapsed(prev => !prev)}
-        unreadCount={athlete.notifications.filter(n => !n.read).length}
+        unreadCount={(athlete.notifications || []).filter(n => !n.read).length}
         theme={theme}
       />
 
@@ -307,7 +307,7 @@ export const AthleteDashboard: React.FC = () => {
           onToggleSidebarMobile={() => setIsMobileSidebarOpen(prev => !prev)}
           isSidebarCollapsed={isSidebarCollapsed}
           onToggleCollapseSidebar={() => setIsSidebarCollapsed(prev => !prev)}
-          unreadNotificationsCount={athlete.notifications.filter(n => !n.read).length}
+          unreadNotificationsCount={(athlete.notifications || []).filter(n => !n.read).length}
           onNavigateTab={(tab) => setActiveTab(tab)}
           theme={theme}
           setTheme={handleThemeChange}
@@ -397,7 +397,7 @@ export const AthleteDashboard: React.FC = () => {
       <DashboardBottomNav
         activeTab={activeTab}
         onSelectTab={(tab) => setActiveTab(tab)}
-        unreadCount={athlete.notifications.filter(n => !n.read).length}
+        unreadCount={(athlete.notifications || []).filter(n => !n.read).length}
         theme={theme}
       />
 
@@ -432,6 +432,7 @@ export const AthleteDashboard: React.FC = () => {
 
       {/* Edit Profile Modal */}
       <EditProfileModal
+        key={`edit-profile-${athlete.id || 'pending'}`}
         isOpen={isEditProfileOpen}
         onClose={() => setIsEditProfileOpen(false)}
         athlete={athlete}
@@ -441,6 +442,7 @@ export const AthleteDashboard: React.FC = () => {
 
       {/* Edit Emergency & Medical Info Modal */}
       <EditEmergencyModal
+        key={`edit-emergency-${athlete.id || 'pending'}`}
         isOpen={isEditEmergencyOpen}
         onClose={() => setIsEditEmergencyOpen(false)}
         emergencyInfo={athlete.emergencyInfo}

@@ -38,7 +38,7 @@ export const SupportMessages: React.FC<SupportMessagesProps> = ({
     const userMsg: SupportChatMessage = {
       id: `msg-${Date.now()}`,
       sender: athlete.name,
-      senderRole: `Paratleta Filiado #${athlete.federationCode.split('-').pop()}`,
+      senderRole: `Paratleta Filiado #${(athlete.federationCode || 'FPLP').split('-').pop()}`,
       avatar: athlete.photoUrl,
       text: messageText,
       timestamp: 'Agora mesmo',

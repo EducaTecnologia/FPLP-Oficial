@@ -52,7 +52,7 @@ const Header: React.FC = () => {
   };
 
   const handleSearchClick = () => setShowSearch(true);
-  const handleRankingClick = () => navigate('/competicoes#rankings');
+  const handleRankingClick = () => navigate({ pathname: '/competicoes', hash: 'rankings' });
   const handleCalendarClick = () => navigate('/competicoes');
   const handleLoginClick = () => {
     setIsMobileMenuOpen(false);

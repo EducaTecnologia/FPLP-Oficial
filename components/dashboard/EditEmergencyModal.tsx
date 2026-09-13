@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, 
   Save, 
@@ -29,6 +29,19 @@ export const EditEmergencyModal: React.FC<EditEmergencyModalProps> = ({
   const [formData, setFormData] = useState<EmergencyInfo>({ ...emergencyInfo });
   const [newAllergy, setNewAllergy] = useState('');
   const [newMed, setNewMed] = useState('');
+
+  // Recarrega somente ao abrir (evita resetar enquanto o usuário edita)
+  useEffect(() => {
+    if (!isOpen) return;
+    setFormData({
+      ...emergencyInfo,
+      allergies: [...(emergencyInfo.allergies || [])],
+      medications: [...(emergencyInfo.medications || [])],
+    });
+    setNewAllergy('');
+    setNewMed('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

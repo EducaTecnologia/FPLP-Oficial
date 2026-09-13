@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
     const nome = (body.nome || "").trim() || email.split("@")[0];
     const papel = (body.papel || "secretario_tecnico").trim();
     const rotulo = (body.rotulo || "Administrador").trim();
-    const redirectTo = body.redirectTo || "http://localhost:5173/#/login";
+    const redirectTo = body.redirectTo || "http://localhost:5173/admin/login";
 
     if (!email.includes("@")) {
       return json({ error: "E-mail inválido" }, 400);

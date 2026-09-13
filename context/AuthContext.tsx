@@ -31,7 +31,10 @@ type AuthContextValue = {
     cpf?: string;
   }) => Promise<{ error?: string; needsEmailConfirmation?: boolean }>;
   signOut: () => Promise<void>;
-  resetPassword: (email: string) => Promise<{ error?: string }>;
+  resetPassword: (
+    email: string,
+    options?: { portal?: 'admin' | 'athlete' }
+  ) => Promise<{ error?: string }>;
   refreshRoles: () => Promise<AppRole[]>;
 };
 
@@ -163,8 +166,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setRoles([]);
   };
 
-  const resetPassword = async (email: string) => {
-    const redirectTo = `${window.location.origin}${window.location.pathname}#/login`;
+  const resetPassword = async (email: string, options?: { portal?: 'admin' | 'athlete' }) => {
+    const path = options?.portal === 'admin' ? '/admin/login' : '/login';
+    const redirectTo = `${window.location.origin}${path}`;
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
     if (error) return { error: error.message };
     return {};

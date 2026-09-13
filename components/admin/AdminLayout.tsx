@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { LOGO_URL } from '../../constants';
 import { useAdminData } from '../../context/AdminDataContext';
+import { useAuth } from '../../context/AuthContext';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -48,6 +49,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { athletes, contactMessages, socialLinks, theme, setTheme } = useAdminData();
+  const { signOut } = useAuth();
   const navigate = useNavigate();
 
   const unreadMessagesCount = contactMessages.filter(m => m.status === 'unread').length;
@@ -411,7 +413,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             </Link>
 
             <button
-              onClick={() => navigate('/login')}
+              onClick={async () => {
+                await signOut();
+                navigate('/admin/login', { replace: true });
+              }}
               className={`w-full flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
                 isContrast ? 'text-white hover:bg-red-600 hover:text-white' : isLight ? 'text-rose-600 hover:bg-rose-50' : 'text-rose-400 hover:bg-rose-950/40 hover:text-rose-300'
               }`}

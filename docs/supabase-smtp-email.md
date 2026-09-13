@@ -3,7 +3,7 @@
 Guia prático para o projeto **fplp** (`vpuzyhjtojudryfqwolp`) enviar e-mails reais de:
 
 - cadastro / confirmação de conta
-- recuperação de senha (`/#/esqueceu-senha`)
+- recuperação de senha (`/esqueceu-senha`)
 - **convite de administrador** (Edge Function `convidar-admin`)
 
 Documentação oficial: [Send emails with custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
@@ -30,14 +30,14 @@ Com SMTP próprio, o Auth passa a enviar para **qualquer endereço**. Após ativ
 
 | Fluxo no app | Endpoint / ação Supabase | Template Auth |
 |--------------|--------------------------|---------------|
-| Cadastro (`/#/cadastro`) | `signUp` | Confirm signup |
-| Esqueci a senha (`/#/esqueceu-senha`) | `resetPasswordForEmail` | Reset password |
+| Cadastro (`/cadastro`) | `signUp` | Confirm signup |
+| Esqueci a senha (`/esqueceu-senha`) | `resetPasswordForEmail` | Reset password |
 | Convidar admin (Admin → Configurações → Usuários) | `inviteUserByEmail` (Edge Function) | Invite user |
 
-Redirects usados pelo frontend (hash router):
+Redirects usados pelo frontend (BrowserRouter):
 
-- Login após convite/reset: `{origem_do_site}/#/login`  
-  Ex.: `http://localhost:5173/#/login` ou `https://seudominio.com.br/#/login`
+- Login após convite/reset: `{origem_do_site}/login`  
+  Ex.: `http://localhost:5173/login` ou `https://seudominio.com.br/login`
 
 ---
 
@@ -124,7 +124,7 @@ curl -X PATCH "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
 
 ## Passo 3 — URL do site e Redirect URLs
 
-Necessário para os links dos e-mails abrirem o portal certo (hash `#/login`).
+Necessário para os links dos e-mails abrirem o portal certo (`/login` ou `/admin/login`).
 
 1. **Authentication** → **URL Configuration**  
    `https://supabase.com/dashboard/project/vpuzyhjtojudryfqwolp/auth/url-configuration`
@@ -135,12 +135,14 @@ Necessário para os links dos e-mails abrirem o portal certo (hash `#/login`).
 | Site URL | `http://localhost:5173` | `https://seudominio.com.br` |
 | Redirect URLs | `http://localhost:5173/**` | `https://seudominio.com.br/**` |
 
-Inclua também URLs com hash se o painel exigir entradas explícitas, por exemplo:
+Inclua também as rotas de login explicitamente:
 
-- `http://localhost:5173/#/login`
-- `https://seudominio.com.br/#/login`
+- `http://localhost:5173/login`
+- `http://localhost:5173/admin/login`
+- `https://seudominio.com.br/login`
+- `https://seudominio.com.br/admin/login`
 
-A Edge Function `convidar-admin` envia `redirectTo` com base na origem atual do navegador (`window.location.origin...#/login`).
+A Edge Function `convidar-admin` envia `redirectTo` com base na origem atual do navegador (`window.location.origin/admin/login`).
 
 ---
 
@@ -192,7 +194,7 @@ Em **Authentication** → **Providers** → **Email**:
 
 1. Garanta `.env.local` com URL e anon key do projeto.
 2. Suba o app (`npm run dev`).
-3. Abra `/#/esqueceu-senha`, use um e-mail real cadastrado.
+3. Abra `/esqueceu-senha`, use um e-mail real cadastrado.
 4. Confira a caixa de entrada (e spam).
 
 ### B) Convite de admin
@@ -205,7 +207,7 @@ Em **Authentication** → **Providers** → **Email**:
 
 ### C) Cadastro público
 
-1. `/#/cadastro` com e-mail novo.
+1. `/cadastro` com e-mail novo.
 2. Se “Confirm email” estiver ativo, a conta só autentica após o clique no link.
 
 ---

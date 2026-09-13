@@ -29,11 +29,18 @@ export const ProtectedRoute: React.FC<Props> = ({
   }
 
   if (requireAuth && !user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    const loginPath = requireAdmin ? '/admin/login' : '/login';
+    return <Navigate to={loginPath} replace state={{ from: location.pathname, reason: requireAdmin ? 'admin' : undefined }} />;
   }
 
   if (requireAdmin && !isAdmin) {
-    return <Navigate to="/login" replace state={{ from: location.pathname, reason: 'admin' }} />;
+    return (
+      <Navigate
+        to="/admin/login"
+        replace
+        state={{ from: location.pathname, reason: 'admin' }}
+      />
+    );
   }
 
   return <>{children}</>;

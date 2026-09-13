@@ -85,7 +85,7 @@ export const SettingsSupport: React.FC<SettingsSupportProps> = ({
     {
       id: '1',
       sender: 'support',
-      text: `Olá, ${athlete.name.split(' ')[0]}! Bem-vindo ao canal de atendimento oficial da Federação Paraense de Lutas (FPLP). Como podemos ajudar você hoje? Você pode enviar dúvidas, laudos ou comprovantes em anexo (PDF ou imagem).`,
+      text: `Olá, ${(athlete.name || 'Atleta').trim().split(/\s+/)[0] || 'Atleta'}! Bem-vindo ao canal de atendimento oficial da Federação Paraense de Lutas (FPLP). Como podemos ajudar você hoje? Você pode enviar dúvidas, laudos ou comprovantes em anexo (PDF ou imagem).`,
       time: '09:00'
     },
     {

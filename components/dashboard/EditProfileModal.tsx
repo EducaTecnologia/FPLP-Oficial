@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   X, 
   Save, 
@@ -64,6 +64,34 @@ interface EditProfileModalProps {
   theme: 'light' | 'dark' | 'contrast';
 }
 
+const buildFormFromAthlete = (athlete: AthleteData) => ({
+  name: athlete.name || '',
+  nickname: athlete.nickname || '',
+  email: athlete.email || '',
+  phone: athlete.phone || '',
+  cep: athlete.cep || '',
+  address: athlete.address || '',
+  addressNumber: athlete.addressNumber || '',
+  complement: athlete.complement || '',
+  neighborhood: athlete.neighborhood || '',
+  city: athlete.city || '',
+  state: athlete.state || 'PA',
+  instagram: athlete.instagram || '',
+  club: athlete.club || '',
+  coach: athlete.coach || '',
+  academicDegree: athlete.academicDegree || athlete.professionalProfile?.academicDegree || '',
+  profession: athlete.profession || athlete.professionalProfile?.profession || '',
+  organization: athlete.organization || '',
+  socialProjects: athlete.socialProjects || '',
+  photoUrl: athlete.photoUrl || athlete.avatar || '',
+  crefNumber: athlete.professionalProfile?.crefNumber || '',
+  workplace: athlete.professionalProfile?.workplace || '',
+  workLocation: athlete.professionalProfile?.workLocation || '',
+  workRegime: athlete.professionalProfile?.workRegime || '',
+  yearsOfExperience: athlete.professionalProfile?.yearsOfExperience || '',
+  summary: athlete.professionalProfile?.summary || athlete.socialProjects || '',
+});
+
 export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   isOpen,
   onClose,
@@ -74,34 +102,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   const [activeTab, setActiveTab] = useState<'athlete' | 'professional'>('athlete');
   const addressNumberInputRef = useRef<HTMLInputElement>(null);
 
-  const [formData, setFormData] = useState({
-    name: athlete.name,
-    nickname: athlete.nickname,
-    email: athlete.email,
-    phone: athlete.phone,
-    cep: athlete.cep || '66093-180',
-    address: athlete.address || 'Travessa Mauriti',
-    addressNumber: athlete.addressNumber || '2450',
-    complement: athlete.complement || 'Apto 402',
-    neighborhood: athlete.neighborhood || 'Marco',
-    city: athlete.city || 'Belém',
-    state: athlete.state || 'PA',
-    instagram: athlete.instagram,
-    club: athlete.club,
-    coach: athlete.coach,
-    academicDegree: athlete.academicDegree,
-    profession: athlete.profession,
-    organization: athlete.organization,
-    socialProjects: athlete.socialProjects,
-    photoUrl: athlete.photoUrl,
-    // Professional extended fields
-    crefNumber: athlete.professionalProfile?.crefNumber || 'CREF 008942-G/PA',
-    workplace: athlete.professionalProfile?.workplace || 'Instituto Pará Campeão & BioSport Prime',
-    workLocation: athlete.professionalProfile?.workLocation || 'Belém / PA (Marco & UEPA)',
-    workRegime: athlete.professionalProfile?.workRegime || 'CLT & Personal Trainer',
-    yearsOfExperience: athlete.professionalProfile?.yearsOfExperience || '7 anos de atuação',
-    summary: athlete.professionalProfile?.summary || athlete.socialProjects,
-  });
+  const [formData, setFormData] = useState(() => buildFormFromAthlete(athlete));
 
   // CEP Auto-fill status
   const [isFetchingCep, setIsFetchingCep] = useState(false);
@@ -109,6 +110,16 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
     type: 'idle' | 'loading' | 'success' | 'error';
     message?: string;
   }>({ type: 'idle' });
+
+  // Recarrega o formulário somente ao abrir o modal (evita apagar digitação)
+  useEffect(() => {
+    if (!isOpen) return;
+    setFormData(buildFormFromAthlete(athlete));
+    setActiveTab('athlete');
+    setCepStatus({ type: 'idle' });
+    // athlete intencional: captura o snapshot no momento da abertura
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -250,17 +261,28 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       organization: formData.organization,
       socialProjects: formData.socialProjects,
       photoUrl: formData.photoUrl,
-      professionalProfile: athlete.professionalProfile ? {
-        ...athlete.professionalProfile,
+      avatar: formData.photoUrl,
+      professionalProfile: {
+        ...(athlete.professionalProfile || {
+          academicDegree: '',
+          profession: '',
+          crefNumber: '',
+          crefStatus: 'active',
+          workplace: '',
+          workLocation: '',
+          workRegime: '',
+          yearsOfExperience: '',
+          summary: '',
+        }),
+        academicDegree: formData.academicDegree,
+        profession: formData.profession,
         crefNumber: formData.crefNumber,
         workplace: formData.workplace,
         workLocation: formData.workLocation,
         workRegime: formData.workRegime,
         yearsOfExperience: formData.yearsOfExperience,
         summary: formData.summary,
-        profession: formData.profession,
-        academicDegree: formData.academicDegree
-      } : undefined
+      },
     };
 
     onSave(updated);
