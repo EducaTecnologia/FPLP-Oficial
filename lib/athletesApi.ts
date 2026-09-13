@@ -8,6 +8,7 @@ import {
   mapMedalRow,
   medalToDb,
   mapDocRow,
+  athleteDocToDb,
   mapEmergency,
   emergencyToDb,
   mapStats,
@@ -30,9 +31,19 @@ import {
   type FeeRecordRow,
   type SupportTicketRow,
 } from './athletesMappers';
+import type { MedicalDocument } from '../types';
 
 const logErr = (scope: string, error: unknown) => {
   console.error(`[FPLP Atletas] ${scope}`, error);
+};
+
+const sanitizeFileName = (name: string) =>
+  name.replace(/[^\w.\-()+ ]+/g, '_').replace(/\s+/g, '_').slice(0, 80);
+
+const formatFileSize = (bytes: number) => {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${bytes} B`;
 };
 
 export type AthletesBundle = {
@@ -160,7 +171,7 @@ export const athletesApi = {
       affiliationStatus: input.affiliationStatus || input.status || 'pending',
     });
 
-    const { data, error } = await supabase.from('atletas').insert(core).select('*').single();
+    const { data, error } = await supabase.from('atletas').insert(core as any).select('*').single();
     if (error) throw error;
 
     const atletaId = data.id as string;
@@ -252,7 +263,7 @@ export const athletesApi = {
       if (error) throw error;
     }
 
-    // Replace modalities/medals/documents when full arrays provided
+    // Replace modalities/medals when full arrays provided
     if (Array.isArray(updated.modalities)) {
       await supabase.from('atleta_modalidades').delete().eq('atleta_id', id);
       if (updated.modalities.length) {
@@ -267,6 +278,131 @@ export const athletesApi = {
         await supabase.from('medalhas').insert(updated.medals.map((m: any) => medalToDb(m, id)));
       }
     }
+  },
+
+  /** Vincula o usuário autenticado ao cadastro de atleta (por email) se ainda não vinculado. */
+  ensureAthleteLinked: async (): Promise<string | null> => {
+    const { data, error } = await supabase.rpc('fn_vincular_atleta_sessao');
+    if (error) {
+      logErr('ensureAthleteLinked', error);
+      throw error;
+    }
+    return (data as string | null) || null;
+  },
+
+  uploadAthletePhoto: async (athleteId: string, file: File): Promise<string> => {
+    if (!file.type.startsWith('image/')) {
+      throw new Error('Envie uma imagem (JPG, PNG ou WEBP).');
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('A foto deve ter no máximo 5 MB.');
+    }
+    const ext = file.name.includes('.') ? file.name.split('.').pop() : 'jpg';
+    const path = `${athleteId}/avatar-${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from('fotos-atletas').upload(path, file, {
+      cacheControl: '3600',
+      upsert: true,
+      contentType: file.type || 'image/jpeg',
+    });
+    if (error) {
+      logErr('uploadAthletePhoto', error);
+      throw error;
+    }
+    const { data } = supabase.storage.from('fotos-atletas').getPublicUrl(path);
+    return data.publicUrl;
+  },
+
+  uploadMedicalDocumentFile: async (athleteId: string, file: File): Promise<{ url: string; path: string; sizeLabel: string }> => {
+    const allowed =
+      file.type === 'application/pdf' ||
+      file.type.startsWith('image/') ||
+      /\.(pdf|png|jpe?g|webp)$/i.test(file.name);
+    if (!allowed) {
+      throw new Error('Envie PDF ou imagem (JPG/PNG/WEBP).');
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      throw new Error('O arquivo deve ter no máximo 10 MB.');
+    }
+    const path = `${athleteId}/${Date.now()}-${sanitizeFileName(file.name)}`;
+    const { error } = await supabase.storage.from('documentos-medicos').upload(path, file, {
+      cacheControl: '3600',
+      upsert: false,
+      contentType: file.type || undefined,
+    });
+    if (error) {
+      logErr('uploadMedicalDocumentFile', error);
+      throw error;
+    }
+
+    const { data: signed, error: signErr } = await supabase.storage
+      .from('documentos-medicos')
+      .createSignedUrl(path, 60 * 60 * 24 * 365);
+    if (signErr) {
+      logErr('signMedicalDocument', signErr);
+    }
+
+    return {
+      url: signed?.signedUrl || path,
+      path,
+      sizeLabel: `${formatFileSize(file.size)}${file.type.includes('pdf') || file.name.toLowerCase().endsWith('.pdf') ? ' PDF' : ''}`,
+    };
+  },
+
+  addAthleteDocument: async (
+    athleteId: string,
+    doc: Omit<MedicalDocument, 'id'> & { file?: File }
+  ): Promise<MedicalDocument> => {
+    let fileUrl = doc.fileUrl || '';
+    let fileSize = doc.fileSize || '';
+    if (doc.file) {
+      const uploaded = await athletesApi.uploadMedicalDocumentFile(athleteId, doc.file);
+      fileUrl = uploaded.url;
+      fileSize = uploaded.sizeLabel;
+    }
+    const { data, error } = await supabase
+      .from('documentos_medicos')
+      .insert(
+        athleteDocToDb({
+          ...doc,
+          athleteId,
+          fileUrl,
+          fileSize,
+          status: doc.status || 'pending',
+        })
+      )
+      .select('*')
+      .single();
+    if (error) throw error;
+    return mapDocRow(data);
+  },
+
+  updateAthleteDocument: async (athleteId: string, doc: MedicalDocument): Promise<void> => {
+    const payload = {
+      titulo: doc.title,
+      categoria: doc.category,
+      status: doc.status,
+      data_emissao: doc.issueDate,
+      data_validade: doc.expiryDate,
+      crm_medico: doc.crmOrDoctor,
+      nome_medico: doc.crmOrDoctor,
+      tamanho_arquivo: doc.fileSize,
+      arquivo_url: doc.fileUrl || '',
+    };
+    const { error } = await supabase
+      .from('documentos_medicos')
+      .update(payload)
+      .eq('id', doc.id)
+      .eq('atleta_id', athleteId);
+    if (error) throw error;
+  },
+
+  deleteAthleteDocument: async (athleteId: string, docId: string): Promise<void> => {
+    const { error } = await supabase
+      .from('documentos_medicos')
+      .delete()
+      .eq('id', docId)
+      .eq('atleta_id', athleteId);
+    if (error) throw error;
   },
 
   deleteAthlete: async (id: string) => {

@@ -223,6 +223,16 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                     <span>Certificado Criptografado</span>
                   </div>
                   <span className="text-[9px] text-slate-400">Arquivo: {document.fileSize}</span>
+                  {document.fileUrl ? (
+                    <a
+                      href={document.fileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-flex text-[10px] font-bold text-fplp-blue hover:underline"
+                    >
+                      Abrir arquivo original
+                    </a>
+                  ) : null}
                 </div>
               </div>
 

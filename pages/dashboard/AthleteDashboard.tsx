@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { AthleteData } from '../../data/mockAthleteData';
 import { EMPTY_ATHLETE } from '../../lib/athletesMappers';
+import { athletesApi } from '../../lib/athletesApi';
 import { AccessibilityBar } from '../../components/dashboard/AccessibilityBar';
 import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { DashboardSidebar } from '../../components/dashboard/DashboardSidebar';
@@ -27,7 +28,7 @@ import { SettingsSupport } from './SettingsSupport';
 import { MedicalDocument, EmergencyInfo, AthleteEvent } from '../../types';
 
 export const AthleteDashboard: React.FC = () => {
-  const { athletes, selectedAthlete, updateAthlete, theme: globalTheme, setTheme: setGlobalTheme } = useAdminData();
+  const { athletes, updateAthlete, refreshAthletes, theme: globalTheme, setTheme: setGlobalTheme } = useAdminData();
   const { user } = useAuth();
 
   const linkedAthlete = useMemo(() => {
@@ -39,7 +40,8 @@ export const AthleteDashboard: React.FC = () => {
     return athletes.find((a) => (a.email || '').toLowerCase() === email) || null;
   }, [athletes, user]);
 
-  const [athlete, setAthlete] = useState<AthleteData>(linkedAthlete || selectedAthlete || EMPTY_ATHLETE);
+  const [athlete, setAthlete] = useState<AthleteData>(linkedAthlete || EMPTY_ATHLETE);
+  const [profileReady, setProfileReady] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('visao-geral');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -56,12 +58,29 @@ export const AthleteDashboard: React.FC = () => {
   }, [globalTheme]);
 
   useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        await athletesApi.ensureAthleteLinked();
+        if (!cancelled) await refreshAthletes();
+      } catch (e) {
+        console.error('[FPLP] vínculo atleta', e);
+      } finally {
+        if (!cancelled) setProfileReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshAthletes, user?.id]);
+
+  useEffect(() => {
     if (linkedAthlete) {
       setAthlete(linkedAthlete);
-    } else if (selectedAthlete?.id) {
-      setAthlete(selectedAthlete);
+    } else if (profileReady && user) {
+      setAthlete(EMPTY_ATHLETE);
     }
-  }, [linkedAthlete, selectedAthlete]);
+  }, [linkedAthlete, profileReady, user]);
 
   const handleThemeChange = (newTheme: 'light' | 'dark' | 'contrast') => {
     setTheme(newTheme);
@@ -98,106 +117,124 @@ export const AthleteDashboard: React.FC = () => {
     });
   };
 
-  // CRUD Handlers with context synchronization
-  const handleSaveProfile = (updatedProfile: Partial<AthleteData>) => {
-    setAthlete(prev => {
-      const merged: AthleteData = {
-        ...prev,
-        ...updatedProfile,
-        professionalProfile: updatedProfile.professionalProfile 
-          ? { ...prev.professionalProfile, ...updatedProfile.professionalProfile }
-          : prev.professionalProfile
-      };
-      updateAthlete(prev.id, merged);
-      return merged;
-    });
+  const persistErrorMessage = (err: unknown) =>
+    (err as any)?.message || 'Não foi possível salvar. Tente novamente.';
+
+  const handleSaveProfile = async (updatedProfile: Partial<AthleteData>) => {
+    if (!athlete.id) throw new Error('Perfil do atleta não encontrado.');
+    const merged: AthleteData = {
+      ...athlete,
+      ...updatedProfile,
+      professionalProfile: updatedProfile.professionalProfile
+        ? { ...athlete.professionalProfile, ...updatedProfile.professionalProfile }
+        : athlete.professionalProfile,
+    };
+    setAthlete(merged);
+    await updateAthlete(athlete.id, updatedProfile);
     showToast('Perfil Atualizado', 'Seus dados cadastrais foram salvos com sucesso.', 'success');
   };
 
-  const handleUpdateAthlete = (updated: Partial<AthleteData>) => {
-    setAthlete(prev => {
-      const merged: AthleteData = {
-        ...prev,
-        ...updated,
-        professionalProfile: updated.professionalProfile !== undefined
-          ? updated.professionalProfile
-          : prev.professionalProfile
-      };
-      updateAthlete(prev.id, merged);
-      return merged;
-    });
+  const handleUpdateAthlete = async (updated: Partial<AthleteData>) => {
+    if (!athlete.id) {
+      showToast('Erro', 'Perfil do atleta não encontrado.', 'warning');
+      return;
+    }
+    const merged: AthleteData = {
+      ...athlete,
+      ...updated,
+      professionalProfile: updated.professionalProfile !== undefined
+        ? updated.professionalProfile
+        : athlete.professionalProfile,
+    };
+    setAthlete(merged);
+    try {
+      await updateAthlete(athlete.id, updated);
+      showToast('Perfil Atualizado', 'Alterações salvas com sucesso.', 'success');
+    } catch (err) {
+      showToast('Erro ao salvar', persistErrorMessage(err), 'warning');
+    }
   };
 
-  const handleSaveEmergency = (updatedInfo: EmergencyInfo) => {
-    setAthlete(prev => {
-      const merged: AthleteData = {
-        ...prev,
-        emergencyInfo: updatedInfo
-      };
-      updateAthlete(prev.id, merged);
-      return merged;
-    });
-    showToast('Ficha de Emergência Atualizada', 'Informações médicas e contatos atualizados.', 'success');
+  const handleSaveEmergency = async (updatedInfo: EmergencyInfo) => {
+    if (!athlete.id) {
+      showToast('Erro', 'Perfil do atleta não encontrado.', 'warning');
+      return;
+    }
+    setAthlete(prev => ({ ...prev, emergencyInfo: updatedInfo }));
+    try {
+      await updateAthlete(athlete.id, { emergencyInfo: updatedInfo });
+      showToast('Ficha de Emergência Atualizada', 'Informações médicas e contatos atualizados.', 'success');
+    } catch (err) {
+      showToast('Erro ao salvar', persistErrorMessage(err), 'warning');
+    }
   };
 
-  const handleAddDocument = (newDoc: MedicalDocument) => {
-    setAthlete(prev => {
-      const merged: AthleteData = {
-        ...prev,
-        documents: [newDoc, ...prev.documents]
-      };
-      updateAthlete(prev.id, merged);
-      return merged;
-    });
+  const handleAddDocument = async (newDoc: Omit<MedicalDocument, 'id'> & { file?: File }) => {
+    if (!athlete.id) {
+      showToast('Erro', 'Perfil do atleta não encontrado.', 'warning');
+      throw new Error('Perfil do atleta não encontrado.');
+    }
+    const saved = await athletesApi.addAthleteDocument(athlete.id, newDoc);
+    setAthlete(prev => ({ ...prev, documents: [saved, ...(prev.documents || [])] }));
+    await refreshAthletes();
   };
 
-  const handleSaveDocEdit = (updatedDoc: MedicalDocument) => {
-    setAthlete(prev => {
-      const merged: AthleteData = {
+  const handleSaveDocEdit = async (updatedDoc: MedicalDocument) => {
+    if (!athlete.id) {
+      showToast('Erro', 'Perfil do atleta não encontrado.', 'warning');
+      return;
+    }
+    try {
+      await athletesApi.updateAthleteDocument(athlete.id, updatedDoc);
+      setAthlete(prev => ({
         ...prev,
-        documents: prev.documents.map(d => d.id === updatedDoc.id ? updatedDoc : d)
-      };
-      updateAthlete(prev.id, merged);
-      return merged;
-    });
-    showToast('Documento Atualizado', `O laudo "${updatedDoc.title}" foi editado com sucesso.`, 'success');
+        documents: (prev.documents || []).map(d => (d.id === updatedDoc.id ? updatedDoc : d)),
+      }));
+      await refreshAthletes();
+      showToast('Documento Atualizado', `O laudo "${updatedDoc.title}" foi editado com sucesso.`, 'success');
+    } catch (err) {
+      showToast('Erro ao salvar', persistErrorMessage(err), 'warning');
+    }
   };
 
-  const handleConfirmDeleteDoc = () => {
-    if (docToDelete) {
-      setAthlete(prev => {
-        const merged: AthleteData = {
-          ...prev,
-          documents: prev.documents.filter(d => d.id !== docToDelete.id)
-        };
-        updateAthlete(prev.id, merged);
-        return merged;
-      });
+  const handleConfirmDeleteDoc = async () => {
+    if (!docToDelete || !athlete.id) return;
+    try {
+      await athletesApi.deleteAthleteDocument(athlete.id, docToDelete.id);
+      setAthlete(prev => ({
+        ...prev,
+        documents: (prev.documents || []).filter(d => d.id !== docToDelete.id),
+      }));
+      await refreshAthletes();
       showToast('Documento Removido', `O documento "${docToDelete.title}" foi excluído do Vault.`, 'info');
       setDocToDelete(null);
       setIsDeleteDocOpen(false);
+    } catch (err) {
+      showToast('Erro ao excluir', persistErrorMessage(err), 'warning');
     }
   };
 
   const handleRegisterEvent = (eventId: string) => {
-    setAthlete(prev => {
-      const merged: AthleteData = {
-        ...prev,
-        events: prev.events.map(ev => {
-          if (ev.id === eventId) {
-            return {
-              ...ev,
-              status: 'registered' as const,
-              result: 'Inscrição Confirmada • Chave de Luta'
-            };
-          }
-          return ev;
-        })
-      };
-      updateAthlete(prev.id, merged);
-      return merged;
-    });
-    showToast('Inscrição Realizada!', 'Sua vaga no torneio foi homologada com atestado e peso confirmados.', 'success');
+    setAthlete(prev => ({
+      ...prev,
+      events: prev.events.map(ev => {
+        if (ev.id === eventId) {
+          return {
+            ...ev,
+            status: 'registered' as const,
+            result: 'Inscrição Confirmada • Chave de Luta'
+          };
+        }
+        return ev;
+      })
+    }));
+    // Inscrições de calendário ainda não têm endpoint dedicado no update do atleta;
+    // mantém feedback local e orienta o atleta.
+    showToast(
+      'Interesse registrado',
+      'Sua inscrição foi marcada neste painel. A homologação oficial segue pela secretaria/evento.',
+      'info'
+    );
   };
 
   const handleOpenShare = (title: string, url: string, description?: string) => {
@@ -319,6 +356,18 @@ export const AthleteDashboard: React.FC = () => {
           role="main"
           id="main-content"
         >
+          {profileReady && !athlete.id && (
+            <div className={`mb-5 rounded-2xl border px-4 py-3 text-sm ${
+              theme === 'contrast'
+                ? 'border-yellow-400 bg-black text-yellow-300'
+                : theme === 'dark'
+                  ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+                  : 'border-amber-300 bg-amber-50 text-amber-900'
+            }`}>
+              Nenhum cadastro de atleta está vinculado a esta conta. Confirme se o e-mail do login é o mesmo do cadastro FPLP ou fale com a secretaria.
+            </div>
+          )}
+
           {activeTab === 'visao-geral' && (
             <DashboardOverview
               athlete={athlete}

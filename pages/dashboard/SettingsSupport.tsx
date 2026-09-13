@@ -39,9 +39,13 @@ import {
   ToggleRight,
   Sliders,
   Smartphone,
-  Check
+  Check,
+  Lock,
+  KeyRound,
+  Loader2
 } from 'lucide-react';
 import { AthleteData } from '../../data/mockAthleteData';
+import { supabase } from '../../lib/supabase';
 
 interface SettingsSupportProps {
   athlete: AthleteData;
@@ -77,8 +81,11 @@ export const SettingsSupport: React.FC<SettingsSupportProps> = ({
   onOpenVLibras,
   onShowToast
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'accessibility' | 'channels' | 'chat' | 'notifications' | 'faq' | 'terms'>('accessibility');
+  const [activeSubTab, setActiveSubTab] = useState<'accessibility' | 'account' | 'channels' | 'chat' | 'notifications' | 'faq' | 'terms'>('accessibility');
   const [isReading, setIsReading] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   // Chat State
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -306,6 +313,13 @@ export const SettingsSupport: React.FC<SettingsSupportProps> = ({
       badge: 'WCAG 2.1'
     },
     {
+      id: 'account' as const,
+      label: 'Conta & Senha',
+      shortDesc: 'Segurança do login',
+      icon: Lock,
+      badge: 'Auth'
+    },
+    {
       id: 'chat' as const,
       label: 'Chat & Anexos',
       shortDesc: 'PDFs e Imagens',
@@ -339,6 +353,30 @@ export const SettingsSupport: React.FC<SettingsSupportProps> = ({
       icon: FileText
     }
   ];
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 8) {
+      onShowToast('Senha fraca', 'Use no mínimo 8 caracteres.', 'warning');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      onShowToast('Senhas diferentes', 'A confirmação não confere com a nova senha.', 'warning');
+      return;
+    }
+    setIsChangingPassword(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+      setNewPassword('');
+      setConfirmPassword('');
+      onShowToast('Senha atualizada', 'Sua senha de acesso foi alterada com sucesso.', 'success');
+    } catch (err: any) {
+      onShowToast('Erro', err?.message || 'Não foi possível alterar a senha.', 'warning');
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
 
   return (
     <div className="space-y-5 sm:space-y-7 animate-in fade-in duration-300">
@@ -637,6 +675,110 @@ export const SettingsSupport: React.FC<SettingsSupportProps> = ({
             </div>
           </div>
 
+        </div>
+      )}
+
+      {/* TAB: CONTA & SENHA */}
+      {activeSubTab === 'account' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 animate-in fade-in">
+          <div className={`p-5 sm:p-6 rounded-3xl border ${
+            theme === 'contrast'
+              ? 'bg-neutral-950 border-yellow-400 text-yellow-300'
+              : theme === 'dark'
+                ? 'bg-[#0B1020] border-white/15 text-white'
+                : 'bg-white border-slate-200 text-slate-900 shadow-sm'
+          }`}>
+            <div className="flex items-center space-x-3 mb-4">
+              <div className="p-2.5 rounded-xl bg-fplp-red/10 text-fplp-red">
+                <KeyRound size={20} />
+              </div>
+              <div>
+                <h3 className="text-base font-bold">Alterar senha de acesso</h3>
+                <p className="text-xs text-slate-400">Atualize a senha da conta vinculada ao e-mail do atleta.</p>
+              </div>
+            </div>
+
+            <form onSubmit={handleChangePassword} className="space-y-3.5">
+              <div>
+                <label className="text-[10px] font-black uppercase tracking-wider block mb-1.5 text-slate-500">Nova senha</label>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  minLength={8}
+                  required
+                  autoComplete="new-password"
+                  className={`w-full rounded-xl px-3.5 py-2.5 text-sm outline-none border ${
+                    theme === 'contrast'
+                      ? 'bg-black border-yellow-400 text-yellow-300'
+                      : theme === 'dark'
+                        ? 'bg-white/5 border-white/15 text-white'
+                        : 'bg-white border-slate-300 text-slate-900'
+                  }`}
+                  placeholder="Mínimo 8 caracteres"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-black uppercase tracking-wider block mb-1.5 text-slate-500">Confirmar nova senha</label>
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  minLength={8}
+                  required
+                  autoComplete="new-password"
+                  className={`w-full rounded-xl px-3.5 py-2.5 text-sm outline-none border ${
+                    theme === 'contrast'
+                      ? 'bg-black border-yellow-400 text-yellow-300'
+                      : theme === 'dark'
+                        ? 'bg-white/5 border-white/15 text-white'
+                        : 'bg-white border-slate-300 text-slate-900'
+                  }`}
+                  placeholder="Repita a nova senha"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isChangingPassword}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-fplp-red hover:bg-fplp-red-600 disabled:opacity-60 text-white text-xs font-black uppercase tracking-wider"
+              >
+                {isChangingPassword ? <Loader2 size={14} className="animate-spin" /> : <Lock size={14} />}
+                {isChangingPassword ? 'Salvando…' : 'Atualizar senha'}
+              </button>
+            </form>
+          </div>
+
+          <div className={`p-5 sm:p-6 rounded-3xl border ${
+            theme === 'contrast'
+              ? 'bg-neutral-950 border-yellow-400 text-yellow-300'
+              : theme === 'dark'
+                ? 'bg-[#0B1020] border-white/15 text-white'
+                : 'bg-white border-slate-200 text-slate-900 shadow-sm'
+          }`}>
+            <div className="flex items-center space-x-3 mb-3">
+              <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-500">
+                <ShieldCheck size={20} />
+              </div>
+              <div>
+                <h3 className="text-base font-bold">Dados da conta</h3>
+                <p className="text-xs text-slate-400">Informações usadas no login e na carteira digital.</p>
+              </div>
+            </div>
+            <dl className="space-y-3 text-sm">
+              <div>
+                <dt className="text-[10px] font-black uppercase tracking-wider text-slate-500">Nome</dt>
+                <dd className="font-semibold">{athlete.name || '—'}</dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-black uppercase tracking-wider text-slate-500">E-mail</dt>
+                <dd className="font-semibold break-all">{athlete.email || '—'}</dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-black uppercase tracking-wider text-slate-500">Código FPLP</dt>
+                <dd className="font-semibold">{athlete.federationCode || '—'}</dd>
+              </div>
+            </dl>
+          </div>
         </div>
       )}
 

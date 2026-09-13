@@ -210,7 +210,7 @@ interface AdminDataContextType {
   selectedAthlete: AthleteData;
   setSelectedAthleteId: (id: string) => void;
   addAthlete: (athlete: any) => void;
-  updateAthlete: (id: string, athlete: Partial<AthleteData> | any) => void;
+  updateAthlete: (id: string, athlete: Partial<AthleteData> | any) => Promise<void>;
   deleteAthlete: (id: string) => void;
   approveMedicalDocument: (athleteId: string, docId: string) => void;
   medicalRecords: MedicalRecordRow[];
@@ -799,7 +799,10 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }).catch(console.error);
   };
 
-  const updateAthlete = (id: string, updated: Partial<AthleteData> | any) => {
+  const updateAthlete = async (id: string, updated: Partial<AthleteData> | any) => {
+    if (!id) {
+      throw new Error('Atleta sem identificador — não é possível salvar.');
+    }
     setAthletes(prev => prev.map(a => {
       if (a.id !== id) return a;
       const merged = { ...a, ...updated };
@@ -808,9 +811,22 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       if (updated.registrationNumber) merged.federationCode = updated.registrationNumber;
       if (updated.federationCode) merged.registrationNumber = updated.federationCode;
       if (updated.avatar) merged.photoUrl = updated.avatar;
+      if (updated.photoUrl) merged.avatar = updated.photoUrl;
+      if (updated.professionalProfile) {
+        merged.professionalProfile = { ...a.professionalProfile, ...updated.professionalProfile };
+      }
+      if (updated.emergencyInfo) merged.emergencyInfo = updated.emergencyInfo;
+      if (updated.documents) merged.documents = updated.documents;
       return merged;
     }));
-    void athletesApi.updateAthlete(id, updated).then(() => refreshAthletes()).catch(console.error);
+    try {
+      await athletesApi.updateAthlete(id, updated);
+      await refreshAthletes();
+    } catch (e) {
+      console.error(e);
+      await refreshAthletes();
+      throw e;
+    }
   };
 
   const deleteAthlete = (id: string) => {

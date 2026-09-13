@@ -25,8 +25,8 @@ import { MedicalDocument, EmergencyInfo } from '../../types';
 
 interface MedicalClassificationProps {
   athlete: AthleteData;
-  onAddDocument: (doc: MedicalDocument) => void;
-  onUpdateDocument: (doc: MedicalDocument) => void;
+  onAddDocument: (doc: Omit<MedicalDocument, 'id'> & { file?: File }) => void | Promise<void>;
+  onUpdateDocument: (doc: MedicalDocument) => void | Promise<void>;
   onDeleteDocument: (docId: string) => void;
   onOpenEditDoc: (doc: MedicalDocument) => void;
   onOpenViewDoc: (doc: MedicalDocument) => void;
@@ -69,54 +69,54 @@ export const MedicalClassification: React.FC<MedicalClassificationProps> = ({
     }
   };
 
-  const handleSimulatedUpload = (e: React.FormEvent) => {
+  const handleUploadDocument = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newDocTitle.trim()) {
       onShowToast('Atenção', 'Informe o título do laudo ou atestado antes de enviar.', 'warning');
       return;
     }
+    if (!selectedFile) {
+      onShowToast('Atenção', 'Selecione o arquivo PDF ou imagem do documento.', 'warning');
+      return;
+    }
 
     setIsUploading(true);
-    setUploadProgress(15);
+    setUploadProgress(20);
 
-    const interval = setInterval(() => {
-      setUploadProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsUploading(false);
-          const fileSizeFormatted = selectedFile 
-            ? `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB PDF` 
-            : '2.1 MB PDF';
+    try {
+      const progressTimer = window.setInterval(() => {
+        setUploadProgress((prev) => (prev >= 85 ? prev : prev + 12));
+      }, 200);
 
-          const newDoc: MedicalDocument = {
-            id: `doc-${Date.now()}`,
-            title: newDocTitle,
-            category: newDocCategory,
-            status: 'approved',
-            issueDate: new Date().toLocaleDateString('pt-BR'),
-            expiryDate: '12/2026',
-            crmOrDoctor: newDocDoctor || 'Dr. Fernando Arcoverde (CRM/PA 8944)',
-            fileSize: fileSizeFormatted
-          };
-
-          onAddDocument(newDoc);
-          setNewDocTitle('');
-          setNewDocDoctor('');
-          setSelectedFile(null);
-          setUploadProgress(0);
-          if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-          }
-          onShowToast(
-            'Documento Anexado com Sucesso!',
-            'O laudo foi homologado no seu Vault Médico oficial da FPLP.',
-            'success'
-          );
-          return 0;
-        }
-        return prev + 30;
+      await onAddDocument({
+        title: newDocTitle.trim(),
+        category: newDocCategory,
+        status: 'pending',
+        issueDate: new Date().toLocaleDateString('pt-BR'),
+        expiryDate: '',
+        crmOrDoctor: newDocDoctor.trim() || '',
+        fileSize: '',
+        file: selectedFile,
       });
-    }, 250);
+
+      window.clearInterval(progressTimer);
+      setUploadProgress(100);
+      setNewDocTitle('');
+      setNewDocDoctor('');
+      setSelectedFile(null);
+      setUploadProgress(0);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      onShowToast(
+        'Documento enviado!',
+        'O arquivo foi anexado ao Vault Médico e aguarda homologação da junta.',
+        'success'
+      );
+    } catch (err: any) {
+      onShowToast('Falha no envio', err?.message || 'Não foi possível enviar o documento.', 'warning');
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(0);
+    }
   };
 
   const handleDownloadReport = () => {
@@ -442,7 +442,7 @@ export const MedicalClassification: React.FC<MedicalClassificationProps> = ({
               <span>Anexar Novo Laudo / Atestado</span>
             </h3>
 
-            <form onSubmit={handleSimulatedUpload} className="space-y-4">
+            <form onSubmit={handleUploadDocument} className="space-y-4">
               <div>
                 <label className={labelClass}>Categoria do Documento</label>
                 <select 

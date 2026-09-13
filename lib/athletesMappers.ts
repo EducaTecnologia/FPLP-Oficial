@@ -160,6 +160,20 @@ export const mapDocRow = (row: any): MedicalDocument => ({
   expiryDate: row.data_validade || '',
   crmOrDoctor: row.crm_medico || row.nome_medico || '',
   fileSize: row.tamanho_arquivo || '',
+  fileUrl: row.arquivo_url || '',
+});
+
+export const athleteDocToDb = (doc: Partial<MedicalDocument> & { athleteId: string }) => ({
+  atleta_id: doc.athleteId,
+  titulo: doc.title || 'Documento médico',
+  categoria: doc.category || 'Atestado de Aptidão',
+  status: doc.status || 'pending',
+  data_emissao: doc.issueDate || '',
+  data_validade: doc.expiryDate || '',
+  crm_medico: doc.crmOrDoctor || '',
+  nome_medico: doc.crmOrDoctor || null,
+  tamanho_arquivo: doc.fileSize || '',
+  arquivo_url: doc.fileUrl || '',
 });
 
 export const mapMedicalRecord = (row: any, athlete?: { nome?: string; codigo_federacao?: string; modalidade_principal?: string }): MedicalRecordRow => ({
@@ -431,43 +445,56 @@ export const ticketToDb = (t: Partial<SupportTicketRow>) => ({
   status: t.status || 'open',
 });
 
-export const athleteCoreToDb = (a: Partial<AthleteData>) => ({
-  nome: a.name,
-  apelido: a.nickname ?? null,
-  foto_url: a.photoUrl || a.avatar || a.avatarUrl || '',
-  codigo_federacao: a.federationCode || a.registrationNumber,
-  cpf: a.cpf ?? '',
-  rg: a.rg ?? null,
-  data_nascimento: a.birthDate ?? null,
-  genero: a.gender ?? null,
-  ano_filiacao: a.affiliationYear ?? null,
-  status_filiacao: a.affiliationStatus || a.status || 'pending',
-  email: a.email ?? '',
-  telefone: a.phone ?? '',
-  cidade: a.city ?? null,
-  estado: a.state ?? null,
-  endereco: typeof a.address === 'string' ? a.address : '',
-  numero: a.addressNumber ?? null,
-  bairro: a.neighborhood ?? null,
-  complemento: a.complement ?? null,
-  cep: a.cep ?? null,
-  instagram: a.instagram ?? null,
-  strava: a.strava ?? null,
-  clube: a.club ?? '',
-  tecnico: a.coach ?? '',
-  grau_academico: a.academicDegree ?? null,
-  profissao: a.profession ?? null,
-  organizacao: a.organization ?? null,
-  projetos_sociais: a.socialProjects ?? null,
-  modalidade_principal: a.modality ?? null,
-  faixa: a.belt ?? null,
-  classe_funcional: a.functionalClassification || a.functionalClass || null,
-  eh_paratleta: a.isParathlete ?? false,
-  tipo_deficiencia: a.disabilityType ?? null,
-  status_medico: a.medicalStatus ?? null,
-  validade_atestado: a.medicalCertificateExpiry || a.validUntil || null,
-  pontos: a.points ?? 0,
-});
+/** Só inclui colunas presentes no patch (evita zerar campos em update parcial). */
+export const athleteCoreToDb = (a: Partial<AthleteData>) => {
+  const row: Record<string, unknown> = {};
+  if (a.name !== undefined) row.nome = a.name;
+  if (a.nickname !== undefined) row.apelido = a.nickname ?? null;
+  if (a.photoUrl !== undefined || a.avatar !== undefined || a.avatarUrl !== undefined) {
+    row.foto_url = a.photoUrl || a.avatar || a.avatarUrl || '';
+  }
+  if (a.federationCode !== undefined || a.registrationNumber !== undefined) {
+    row.codigo_federacao = a.federationCode || a.registrationNumber;
+  }
+  if (a.cpf !== undefined) row.cpf = a.cpf ?? '';
+  if (a.rg !== undefined) row.rg = a.rg ?? null;
+  if (a.birthDate !== undefined) row.data_nascimento = a.birthDate ?? null;
+  if (a.gender !== undefined) row.genero = a.gender ?? null;
+  if (a.affiliationYear !== undefined) row.ano_filiacao = a.affiliationYear ?? null;
+  if (a.affiliationStatus !== undefined || a.status !== undefined) {
+    row.status_filiacao = a.affiliationStatus || a.status || 'pending';
+  }
+  if (a.email !== undefined) row.email = a.email ?? '';
+  if (a.phone !== undefined) row.telefone = a.phone ?? '';
+  if (a.city !== undefined) row.cidade = a.city ?? null;
+  if (a.state !== undefined) row.estado = a.state ?? null;
+  if (a.address !== undefined) row.endereco = typeof a.address === 'string' ? a.address : '';
+  if (a.addressNumber !== undefined) row.numero = a.addressNumber ?? null;
+  if (a.neighborhood !== undefined) row.bairro = a.neighborhood ?? null;
+  if (a.complement !== undefined) row.complemento = a.complement ?? null;
+  if (a.cep !== undefined) row.cep = a.cep ?? null;
+  if (a.instagram !== undefined) row.instagram = a.instagram ?? null;
+  if (a.strava !== undefined) row.strava = a.strava ?? null;
+  if (a.club !== undefined) row.clube = a.club ?? '';
+  if (a.coach !== undefined) row.tecnico = a.coach ?? '';
+  if (a.academicDegree !== undefined) row.grau_academico = a.academicDegree ?? null;
+  if (a.profession !== undefined) row.profissao = a.profession ?? null;
+  if (a.organization !== undefined) row.organizacao = a.organization ?? null;
+  if (a.socialProjects !== undefined) row.projetos_sociais = a.socialProjects ?? null;
+  if (a.modality !== undefined) row.modalidade_principal = a.modality ?? null;
+  if (a.belt !== undefined) row.faixa = a.belt ?? null;
+  if (a.functionalClassification !== undefined || a.functionalClass !== undefined) {
+    row.classe_funcional = a.functionalClassification || a.functionalClass || null;
+  }
+  if (a.isParathlete !== undefined) row.eh_paratleta = a.isParathlete ?? false;
+  if (a.disabilityType !== undefined) row.tipo_deficiencia = a.disabilityType ?? null;
+  if (a.medicalStatus !== undefined) row.status_medico = a.medicalStatus ?? null;
+  if (a.medicalCertificateExpiry !== undefined || a.validUntil !== undefined) {
+    row.validade_atestado = a.medicalCertificateExpiry || a.validUntil || null;
+  }
+  if (a.points !== undefined) row.pontos = a.points ?? 0;
+  return row;
+};
 
 export const mapAthlete = (
   row: any,
