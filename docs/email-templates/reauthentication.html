@@ -1,0 +1,103 @@
+<!--
+  FPLP — Template: Reautenticação (Reauthentication)
+  Uso: Authentication → Email Templates → Reauthentication
+  Assunto: {{ .Token }} é seu código de verificação — FPLP
+  Variáveis: {{ .Token }} {{ .SiteURL }} {{ .Email }}
+-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Código de verificação — FPLP</title>
+  <style type="text/css">
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+    @media only screen and (max-width: 620px) {
+      .email-container { width: 100% !important; }
+      .mobile-pad { padding-left: 24px !important; padding-right: 24px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0; padding:0; background-color:#F1F5F9; font-family: Arial, Helvetica, sans-serif;">
+  <div style="display:none; font-size:1px; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;">
+    Seu código de verificação FPLP: {{ .Token }}. Use-o para confirmar uma operação sensível.
+  </div>
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F1F5F9;">
+    <tr>
+      <td align="center" style="padding: 32px 16px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" class="email-container" style="width:600px; max-width:600px; background-color:#FFFFFF; border-radius:16px; overflow:hidden; box-shadow:0 8px 30px rgba(11,19,41,0.08);">
+          <tr>
+            <td style="height:6px; background: linear-gradient(90deg, #0D47A1 0%, #0D47A1 55%, #D32F2F 55%, #D32F2F 100%); font-size:0; line-height:0;">&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="background-color:#050511; padding:36px 40px 32px 40px;" class="mobile-pad">
+              <img src="https://lh3.googleusercontent.com/d/1yzWLoH_4j_wpv4UAFfEMDv1Blm19Ww9Q" alt="FPLP" width="72" style="display:block; width:72px; height:auto; margin-bottom:20px;" />
+              <p style="margin:0 0 6px 0; font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:rgba(255,255,255,0.45); font-weight:700;">Portal oficial · Verificação de identidade</p>
+              <h1 style="margin:0; font-size:28px; line-height:1.2; font-weight:800; text-transform:uppercase; color:#FFFFFF; letter-spacing:0.5px;">
+                Código de<br /><span style="color:#D32F2F;">verificação</span>
+              </h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:40px 40px 16px 40px;" class="mobile-pad">
+              <p style="margin:0 0 16px 0; font-size:16px; line-height:1.6; color:#0F172A;">Olá,</p>
+              <p style="margin:0 0 16px 0; font-size:15px; line-height:1.7; color:#334155;">
+                Para concluir uma operação sensível no <strong style="color:#0D47A1;">Portal FPLP</strong>
+                (como alterar senha ou dados críticos), confirme sua identidade com o código abaixo.
+              </p>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#0B1329; border-radius:12px; margin: 8px 0 24px 0;">
+                <tr>
+                  <td style="padding:28px 22px;" align="center">
+                    <p style="margin:0 0 12px 0; font-size:11px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.45);">Seu código</p>
+                    <p style="margin:0; font-size:40px; font-weight:800; letter-spacing:10px; color:#FFFFFF; font-family: Consolas, 'Courier New', monospace;">
+                      {{ .Token }}
+                    </p>
+                  </td>
+                </tr>
+              </table>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px;">
+                <tr>
+                  <td style="padding:20px 22px;">
+                    <p style="margin:0 0 10px 0; font-size:11px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:#0D47A1;">Como usar</p>
+                    <p style="margin:0; font-size:14px; line-height:1.65; color:#475569;">
+                      Digite o código na tela do portal. Ele expira em poucos minutos e não deve ser compartilhado com ninguém — inclusive pessoas que digam ser da FPLP.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 40px 36px 40px;" class="mobile-pad">
+              <p style="margin:0; font-size:13px; line-height:1.6; color:#94A3B8;">
+                Se você <strong style="color:#64748B;">não iniciou</strong> esta operação, ignore o e-mail e altere sua senha em
+                <a href="https://fplp-pa.vercel.app/login" style="color:#0D47A1; font-weight:700; text-decoration:none;">fplp-pa.vercel.app</a>.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#0B1329; padding:28px 40px;" class="mobile-pad">
+              <p style="margin:0 0 6px 0; font-size:13px; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; color:#FFFFFF;">FPLP · Paradesporto</p>
+              <p style="margin:0 0 16px 0; font-size:12px; line-height:1.6; color:rgba(255,255,255,0.55);">Federação Paraense de Lutas e Paradesportos<br />Belém · Pará · Brasil</p>
+              <p style="margin:0; font-size:11px; line-height:1.5; color:rgba(255,255,255,0.35);">
+                E-mail automático do Portal FPLP. Não responda.<br />
+                <a href="https://fplp-pa.vercel.app/contato" style="color:#93C5FD; text-decoration:none;">Página de contato</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" class="email-container" style="width:600px; max-width:600px;">
+          <tr>
+            <td align="center" style="padding:20px 16px 8px 16px;">
+              <p style="margin:0; font-size:11px; line-height:1.5; color:#94A3B8;">© 2026 Federação Paraense de Lutas e Paradesportos — Todos os direitos reservados.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

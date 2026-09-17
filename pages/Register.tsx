@@ -33,7 +33,15 @@ const Register: React.FC = () => {
       return;
     }
     if (result.needsEmailConfirmation) {
-      setInfo('Conta criada. Verifique seu e-mail para confirmar o cadastro e depois faça login.');
+      setInfo(
+        'Conta e cadastro de atleta criados. Verifique seu e-mail para confirmar e depois faça login na Área do Atleta.'
+      );
+      return;
+    }
+    if (result.hasAthleteProfile === false) {
+      setError(
+        'Conta criada, mas o cadastro de atleta não foi concluído. Tente novamente ou fale com a secretaria.'
+      );
       return;
     }
     navigate('/dashboard', { replace: true });

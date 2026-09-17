@@ -1,50 +1,59 @@
 # Deploy Vercel — FPLP (`fplp-pa`)
 
-Conta obrigatória: **suporte.appeduca@gmail.com** (CLI: `appeduca` / time `appeducas-projects`).
+**Conta obrigatória:** `suporte.appeduca@gmail.com`  
+**CLI:** `appeduca` · **Time:** `appeducas-projects` · **URL:** https://fplp-pa.vercel.app
 
-## Por que o build é bloqueado?
+Qualquer outra conta (ex.: `ale.inconnext@gmail.com`) **não** deve publicar este projeto.
 
-No plano **Hobby**, a Vercel exige que o **e-mail do autor do commit Git** seja de um membro do time.
-
-Se o commit local estiver com `ale.inconnext@gmail.com` (ou outro e-mail fora do time), aparece:
-
-> Fix Git Configuration — The commit author email is not a valid email address…
-
-A conta logada na Vercel pode estar correta (`suporte.appeduca@gmail.com`) e mesmo assim o deploy falha por causa do **autor do Git**.
-
-## Como publicar (recomendado)
+## Publicar (sempre)
 
 ```bash
 npm run deploy:vercel
 ```
 
-O script usa `--archive=tgz`, então o deploy é atribuído à **conta Vercel logada**, não ao e-mail do commit.
+O script:
 
-Confirme antes:
+1. Confere `npx vercel whoami` → precisa ser `appeduca`
+2. Aborta se a conta estiver errada
+3. Copia o projeto para uma pasta **temporária sem `.git`**
+4. Publica com `--archive=tgz` **sem metadados de commit** (evita o erro Hobby com `ale.inconnext@gmail.com`)
+
+Deploys via push no GitHub estão **desligados** em `vercel.json` (`git.deploymentEnabled: false`) para o mesmo erro não voltar pelo Git Integration.
+
+## Login correto
 
 ```bash
 npx vercel whoami
-# deve mostrar: appeduca
+# esperado: appeduca
+
+# se estiver errado:
+npx vercel logout
+npx vercel login   # suporte.appeduca@gmail.com
 ```
 
-URL de produção: https://fplp-pa.vercel.app
+## Por que o GitHub Deploy falha às vezes?
 
-## Se quiser commits Git também com o e-mail da conta
+No plano **Hobby**, a Vercel exige que o **autor do commit** seja membro do time. Commits com `ale.inconnext@gmail.com` geram:
 
-Só neste repositório (ajuste manual, se quiser):
+> Fix Git Configuration — The commit author email is not a valid email address…
+
+Por isso o fluxo oficial é **`npm run deploy:vercel`** (CLI + archive), não o push automático com e-mail pessoal.
+
+## Commits Git (opcional, só neste repo)
 
 ```bash
 git config user.email "suporte.appeduca@gmail.com"
 git config user.name "appeduca"
 ```
 
-Ou em um commit pontual, sem mudar a config:
+Ou pontual:
 
 ```bash
-git -c user.email="suporte.appeduca@gmail.com" -c user.name="appeduca" commit -m "sua mensagem"
+git -c user.email="suporte.appeduca@gmail.com" -c user.name="appeduca" commit -m "mensagem"
 ```
 
 ## Não fazer
 
-- Não publicar pela conta pessoal `ale.inconnext@gmail.com` neste projeto Hobby
-- Não depender de “Deploy via GitHub” com commits de outro e-mail — será bloqueado
+- Não publicar pela conta pessoal neste projeto Hobby
+- Não pular a checagem de `whoami`
+- Não usar Deploy via GitHub com commits de e-mail fora do time

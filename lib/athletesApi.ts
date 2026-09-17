@@ -280,9 +280,12 @@ export const athletesApi = {
     }
   },
 
-  /** Vincula o usuário autenticado ao cadastro de atleta (por email) se ainda não vinculado. */
+  /** Garante cadastro de atleta para a sessão (cria ou vincula por e-mail). */
   ensureAthleteLinked: async (): Promise<string | null> => {
-    const { data, error } = await supabase.rpc('fn_vincular_atleta_sessao');
+    const { data, error } = await supabase.rpc('fn_garantir_cadastro_atleta_sessao', {
+      p_nome: null,
+      p_cpf: null,
+    });
     if (error) {
       logErr('ensureAthleteLinked', error);
       throw error;

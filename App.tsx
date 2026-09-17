@@ -169,7 +169,7 @@ const App: React.FC = () => {
             <Route
               path="/dashboard"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute requireAthlete>
                   <AthleteDashboard />
                 </ProtectedRoute>
               }
@@ -177,7 +177,7 @@ const App: React.FC = () => {
             <Route
               path="/area-paratleta"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute requireAthlete>
                   <AthleteDashboard />
                 </ProtectedRoute>
               }
@@ -185,7 +185,7 @@ const App: React.FC = () => {
             <Route
               path="/area-atleta"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute requireAthlete>
                   <AthleteDashboard />
                 </ProtectedRoute>
               }

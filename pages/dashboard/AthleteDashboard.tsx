@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Navigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { AthleteData } from '../../data/mockAthleteData';
-import { EMPTY_ATHLETE } from '../../lib/athletesMappers';
 import { athletesApi } from '../../lib/athletesApi';
 import { AccessibilityBar } from '../../components/dashboard/AccessibilityBar';
 import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
@@ -29,7 +30,7 @@ import { MedicalDocument, EmergencyInfo, AthleteEvent } from '../../types';
 
 export const AthleteDashboard: React.FC = () => {
   const { athletes, updateAthlete, refreshAthletes, theme: globalTheme, setTheme: setGlobalTheme } = useAdminData();
-  const { user } = useAuth();
+  const { user, signOut, hasAthleteProfile } = useAuth();
 
   const linkedAthlete = useMemo(() => {
     if (!user) return null;
@@ -40,7 +41,7 @@ export const AthleteDashboard: React.FC = () => {
     return athletes.find((a) => (a.email || '').toLowerCase() === email) || null;
   }, [athletes, user]);
 
-  const [athlete, setAthlete] = useState<AthleteData>(linkedAthlete || EMPTY_ATHLETE);
+  const [athlete, setAthlete] = useState<AthleteData | null>(linkedAthlete);
   const [profileReady, setProfileReady] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('visao-geral');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -50,6 +51,25 @@ export const AthleteDashboard: React.FC = () => {
   const [theme, setTheme] = useState<'light' | 'dark' | 'contrast'>(globalTheme || 'light');
   const [fontSizeLevel, setFontSizeLevel] = useState(0); // -1, 0, 1, 2
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  // Modals state
+  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
+  const [isVLibrasModalOpen, setIsVLibrasModalOpen] = useState(false);
+  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [isEditEmergencyOpen, setIsEditEmergencyOpen] = useState(false);
+  const [isEditDocOpen, setIsEditDocOpen] = useState(false);
+  const [selectedDocForEdit, setSelectedDocForEdit] = useState<MedicalDocument | null>(null);
+  const [isViewDocOpen, setIsViewDocOpen] = useState(false);
+  const [selectedDocForView, setSelectedDocForView] = useState<MedicalDocument | null>(null);
+  const [isDeleteDocOpen, setIsDeleteDocOpen] = useState(false);
+  const [docToDelete, setDocToDelete] = useState<{ id: string; title: string } | null>(null);
+  const [isEventDetailsOpen, setIsEventDetailsOpen] = useState(false);
+  const [selectedEventForDetails, setSelectedEventForDetails] = useState<AthleteEvent | null>(null);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [shareData, setShareData] = useState<{ title: string; url: string; description?: string }>({
+    title: 'FPLP Paradesporto',
+    url: 'https://fplp.com.br'
+  });
 
   useEffect(() => {
     if (globalTheme) {
@@ -77,10 +97,18 @@ export const AthleteDashboard: React.FC = () => {
   useEffect(() => {
     if (linkedAthlete) {
       setAthlete(linkedAthlete);
-    } else if (profileReady && user) {
-      setAthlete(EMPTY_ATHLETE);
+    } else if (profileReady) {
+      setAthlete(null);
     }
-  }, [linkedAthlete, profileReady, user]);
+  }, [linkedAthlete, profileReady]);
+
+  const missingAthlete = profileReady && (!hasAthleteProfile || !athlete?.id);
+
+  useEffect(() => {
+    if (missingAthlete) {
+      void signOut();
+    }
+  }, [missingAthlete, signOut]);
 
   const handleThemeChange = (newTheme: 'light' | 'dark' | 'contrast') => {
     setTheme(newTheme);
@@ -88,25 +116,6 @@ export const AthleteDashboard: React.FC = () => {
       setGlobalTheme(newTheme);
     }
   };
-
-  // Modals state
-  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
-  const [isVLibrasModalOpen, setIsVLibrasModalOpen] = useState(false);
-  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
-  const [isEditEmergencyOpen, setIsEditEmergencyOpen] = useState(false);
-  const [isEditDocOpen, setIsEditDocOpen] = useState(false);
-  const [selectedDocForEdit, setSelectedDocForEdit] = useState<MedicalDocument | null>(null);
-  const [isViewDocOpen, setIsViewDocOpen] = useState(false);
-  const [selectedDocForView, setSelectedDocForView] = useState<MedicalDocument | null>(null);
-  const [isDeleteDocOpen, setIsDeleteDocOpen] = useState(false);
-  const [docToDelete, setDocToDelete] = useState<{ id: string; title: string } | null>(null);
-  const [isEventDetailsOpen, setIsEventDetailsOpen] = useState(false);
-  const [selectedEventForDetails, setSelectedEventForDetails] = useState<AthleteEvent | null>(null);
-  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-  const [shareData, setShareData] = useState<{ title: string; url: string; description?: string }>({
-    title: 'FPLP Paradesporto',
-    url: 'https://fplp.com.br'
-  });
 
   const showToast = (title: string, message: string, type: ToastMessage['type'] = 'success') => {
     setToast({
@@ -119,6 +128,31 @@ export const AthleteDashboard: React.FC = () => {
 
   const persistErrorMessage = (err: unknown) =>
     (err as any)?.message || 'Não foi possível salvar. Tente novamente.';
+
+  if (missingAthlete) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{
+          reason: 'no_athlete',
+          message:
+            'É necessário concluir o cadastro de atleta antes de acessar a área do filiado.',
+        }}
+      />
+    );
+  }
+
+  if (!athlete) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="flex flex-col items-center gap-3 text-gray-500">
+          <Loader2 className="animate-spin" size={28} />
+          <span className="text-xs font-bold uppercase tracking-widest">Carregando perfil...</span>
+        </div>
+      </div>
+    );
+  }
 
   const handleSaveProfile = async (updatedProfile: Partial<AthleteData>) => {
     if (!athlete.id) throw new Error('Perfil do atleta não encontrado.');
@@ -160,7 +194,7 @@ export const AthleteDashboard: React.FC = () => {
       showToast('Erro', 'Perfil do atleta não encontrado.', 'warning');
       return;
     }
-    setAthlete(prev => ({ ...prev, emergencyInfo: updatedInfo }));
+    setAthlete((prev) => (prev ? { ...prev, emergencyInfo: updatedInfo } : prev));
     try {
       await updateAthlete(athlete.id, { emergencyInfo: updatedInfo });
       showToast('Ficha de Emergência Atualizada', 'Informações médicas e contatos atualizados.', 'success');
@@ -175,7 +209,9 @@ export const AthleteDashboard: React.FC = () => {
       throw new Error('Perfil do atleta não encontrado.');
     }
     const saved = await athletesApi.addAthleteDocument(athlete.id, newDoc);
-    setAthlete(prev => ({ ...prev, documents: [saved, ...(prev.documents || [])] }));
+    setAthlete((prev) =>
+      prev ? { ...prev, documents: [saved, ...(prev.documents || [])] } : prev
+    );
     await refreshAthletes();
   };
 
@@ -186,10 +222,16 @@ export const AthleteDashboard: React.FC = () => {
     }
     try {
       await athletesApi.updateAthleteDocument(athlete.id, updatedDoc);
-      setAthlete(prev => ({
-        ...prev,
-        documents: (prev.documents || []).map(d => (d.id === updatedDoc.id ? updatedDoc : d)),
-      }));
+      setAthlete((prev) =>
+        prev
+          ? {
+              ...prev,
+              documents: (prev.documents || []).map((d) =>
+                d.id === updatedDoc.id ? updatedDoc : d
+              ),
+            }
+          : prev
+      );
       await refreshAthletes();
       showToast('Documento Atualizado', `O laudo "${updatedDoc.title}" foi editado com sucesso.`, 'success');
     } catch (err) {
@@ -201,10 +243,14 @@ export const AthleteDashboard: React.FC = () => {
     if (!docToDelete || !athlete.id) return;
     try {
       await athletesApi.deleteAthleteDocument(athlete.id, docToDelete.id);
-      setAthlete(prev => ({
-        ...prev,
-        documents: (prev.documents || []).filter(d => d.id !== docToDelete.id),
-      }));
+      setAthlete((prev) =>
+        prev
+          ? {
+              ...prev,
+              documents: (prev.documents || []).filter((d) => d.id !== docToDelete.id),
+            }
+          : prev
+      );
       await refreshAthletes();
       showToast('Documento Removido', `O documento "${docToDelete.title}" foi excluído do Vault.`, 'info');
       setDocToDelete(null);
@@ -215,19 +261,23 @@ export const AthleteDashboard: React.FC = () => {
   };
 
   const handleRegisterEvent = (eventId: string) => {
-    setAthlete(prev => ({
-      ...prev,
-      events: prev.events.map(ev => {
-        if (ev.id === eventId) {
-          return {
-            ...ev,
-            status: 'registered' as const,
-            result: 'Inscrição Confirmada • Chave de Luta'
-          };
-        }
-        return ev;
-      })
-    }));
+    setAthlete((prev) =>
+      prev
+        ? {
+            ...prev,
+            events: (prev.events || []).map((ev) => {
+              if (ev.id === eventId) {
+                return {
+                  ...ev,
+                  status: 'registered' as const,
+                  result: 'Inscrição Confirmada • Chave de Luta',
+                };
+              }
+              return ev;
+            }),
+          }
+        : prev
+    );
     // Inscrições de calendário ainda não têm endpoint dedicado no update do atleta;
     // mantém feedback local e orienta o atleta.
     showToast(
@@ -356,18 +406,6 @@ export const AthleteDashboard: React.FC = () => {
           role="main"
           id="main-content"
         >
-          {profileReady && !athlete.id && (
-            <div className={`mb-5 rounded-2xl border px-4 py-3 text-sm ${
-              theme === 'contrast'
-                ? 'border-yellow-400 bg-black text-yellow-300'
-                : theme === 'dark'
-                  ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
-                  : 'border-amber-300 bg-amber-50 text-amber-900'
-            }`}>
-              Nenhum cadastro de atleta está vinculado a esta conta. Confirme se o e-mail do login é o mesmo do cadastro FPLP ou fale com a secretaria.
-            </div>
-          )}
-
           {activeTab === 'visao-geral' && (
             <DashboardOverview
               athlete={athlete}

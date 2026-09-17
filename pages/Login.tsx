@@ -17,7 +17,16 @@ const Login: React.FC = () => {
   const { signIn, signOut, user, isAdmin, isAthlete, rolesReady, loading: authLoading, passwordRecoveryPending } =
     useAuth();
 
-  const fromPath = (location.state as { from?: string } | null)?.from;
+  const locationState = location.state as
+    | { from?: string; reason?: string; message?: string }
+    | null;
+  const fromPath = locationState?.from;
+
+  useEffect(() => {
+    if (locationState?.reason === 'no_athlete' && locationState.message) {
+      setError(locationState.message);
+    }
+  }, [locationState?.reason, locationState?.message]);
 
   useEffect(() => {
     if (authLoading || !rolesReady) return;
@@ -59,6 +68,14 @@ const Login: React.FC = () => {
       if (adminOnly) {
         await signOut();
         setError('Esta conta é administrativa. Use o login em /admin/login.');
+        return;
+      }
+
+      if (!result.hasAthleteProfile) {
+        await signOut();
+        setError(
+          'Não encontramos um cadastro de atleta para esta conta. Conclua o cadastro em Criar Conta ou fale com a secretaria.'
+        );
         return;
       }
 

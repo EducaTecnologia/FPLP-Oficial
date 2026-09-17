@@ -152,24 +152,25 @@ A Edge Function `convidar-admin` e o “Esqueci a senha” redirecionam para `/r
 
 ---
 
-## Passo 4 — Templates de e-mail (opcional, recomendado)
+## Passo 4 — Templates de e-mail (obrigatório em produção)
+
+Templates prontos com a identidade FPLP:
+
+- Confirmação de cadastro: [`docs/email-templates/confirm-signup.html`](./email-templates/confirm-signup.html)
+- Instruções + assunto: [`docs/email-templates/README.md`](./email-templates/README.md)
 
 1. **Authentication** → **Email Templates**
 2. Personalize pelo menos:
 
-| Template | Uso no FPLP |
-|----------|-------------|
-| **Invite user** | Convite de administrador |
-| **Reset password** | Esqueci a senha |
-| **Confirm signup** | Cadastro de atleta/filiado |
-
-Sugestões de conteúdo:
-
-- Assunto curto, sem marketing nem emojis em excesso
-- Uma CTA clara (“Definir senha” / “Confirmar e-mail”)
-- Sem misturar newsletter ou promoções no mesmo template
+| Template | Uso no FPLP | Assunto sugerido |
+|----------|-------------|------------------|
+| **Confirm signup** | Cadastro de atleta/filiado | `Confirme seu e-mail — Portal FPLP` |
+| **Invite user** | Convite de administrador | `Convite de acesso — Portal FPLP Admin` |
+| **Reset password** | Esqueci a senha | `Redefinir senha — Portal FPLP` |
 
 Variáveis úteis do Auth: `{{ .ConfirmationURL }}`, `{{ .SiteURL }}`, `{{ .Email }}`.
+
+No body, **não** deixe textos padrão com “Supabase” — use a marca FPLP.
 
 ---
 

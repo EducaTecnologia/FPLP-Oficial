@@ -1,0 +1,38 @@
+---
+description: Deploys Vercel do FPLP só com a conta suporte.appeduca@gmail.com
+alwaysApply: true
+---
+
+# Deploy Vercel — conta obrigatória
+
+Todo build/deploy deste projeto na Vercel **deve** usar a conta:
+
+- E-mail: `suporte.appeduca@gmail.com`
+- CLI username: `appeduca`
+- Team/scope: `appeducas-projects`
+- Projeto: `fplp-pa` → https://fplp-pa.vercel.app
+
+## Como publicar
+
+```bash
+npm run deploy:vercel
+```
+
+O script `scripts/deploy-vercel.ps1` valida `npx vercel whoami` e aborta se não for `appeduca`. Usa `--archive=tgz` para não depender do e-mail do commit Git.
+
+## Proibido
+
+- Deploy com conta pessoal (`ale.inconnext@gmail.com` ou outra)
+- `vercel --prod` sem checar `whoami`
+- Confiar em GitHub Integration com commits cujo autor não seja membro do time Hobby (será bloqueado)
+
+## Se a CLI estiver na conta errada
+
+```bash
+npx vercel logout
+npx vercel login   # suporte.appeduca@gmail.com
+npx vercel whoami  # deve mostrar: appeduca
+npm run deploy:vercel
+```
+
+Detalhes: `docs/vercel-deploy.md`
